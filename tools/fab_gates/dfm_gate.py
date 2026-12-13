@@ -45,6 +45,7 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
     degen = 0
     min_x = min_y = min_z = float("inf")
     max_x = max_y = max_z = float("-inf")
+    max_r_xy = 0.0
     tri_records: list[tuple[float, float, float]] = []  # (area, nz, tri_min_z)
 
     off = 84
@@ -61,6 +62,9 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
             if vx > max_x: max_x = vx
             if vy > max_y: max_y = vy
             if vz > max_z: max_z = vz
+            r_xy = math.hypot(vx, vy)
+            if r_xy > max_r_xy:
+                max_r_xy = r_xy
 
         signed_vol += (
             v0[0] * (v1[1] * v2[2] - v1[2] * v2[1])
@@ -112,6 +116,8 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
         "non_manifold_edges": non_manifold_edges,
         "winding_mismatches": winding_mismatches,
         "signed_volume_mm3": round(signed_vol, 2),
+        "volume_cm3": round(signed_vol / 1000.0, 2),
+        "max_radius_xy_mm": round(max_r_xy, 2),
         "outward_normals": signed_vol > 0 and winding_mismatches == 0,
         "degenerate_tris": degen,
         "overhang_gt45_pct": overhang_pct,
@@ -299,8 +305,12 @@ def render_multiview_png(stl_paths: list[Path], out_png: Path, width: int = 800,
     return out_png
 
 
-def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> dict[str, Any]:
-    """Run full v0.6 DFM topology/normal/overhang audit across STL files."""
+def run_dfm_gate(
+    stl_paths: list[Path],
+    render_png_path: Path | None = None,
+    max_radius_mm: float | None = None,
+) -> dict[str, Any]:
+    """Run full v0.8.8 DFM topology/normal/overhang/envelope/micro-part audit across STL files."""
     if not stl_paths:
         return {"status": "EMPTY", "stl_count": 0, "files": []}
 
@@ -310,8 +320,23 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
     total_wind = sum(f["winding_mismatches"] for f in files)
     bad_normals = [f["file"] for f in files if not f["outward_normals"]]
     high_overhang = [f["file"] for f in files if f["overhang_gt45_pct"] > 25.0]
+    micro_parts = [
+        {"file": f["file"], "volume_cm3": f["volume_cm3"]}
+        for f in files
+        if 0.0 < f["volume_cm3"] < 1.0
+    ]
+    envelope_violations: list[dict[str, Any]] = []
+    if max_radius_mm is not None and max_radius_mm > 0:
+        for f in files:
+            if f["max_radius_xy_mm"] > max_radius_mm + 0.05:
+                envelope_violations.append({
+                    "file": f["file"],
+                    "max_radius_xy_mm": f["max_radius_xy_mm"],
+                    "limit_mm": round(max_radius_mm, 2),
+                    "protrusion_mm": round(f["max_radius_xy_mm"] - max_radius_mm, 2),
+                })
 
-    if total_open > 0 or bad_normals:
+    if total_open > 0 or bad_normals or envelope_violations:
         status = "FAIL"
     elif total_over2 > 0:
         status = "WARN_NON_MANIFOLD"
@@ -319,6 +344,22 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
         status = "PASS"
 
     hints: list[str] = []
+    if envelope_violations:
+        viol_desc = ", ".join(
+            f"{v['file']} (r={v['max_radius_xy_mm']} > {v['limit_mm']} mm)" for v in envelope_violations
+        )
+        hints.append(
+            f"OUTER_ENVELOPE_PROTRUSION [FAIL]: {viol_desc}. Internal bulkheads, brackets, or ribs "
+            "must be intersected with the outer revolution/shell envelope so zero vertices poke through "
+            "the exterior wall (LSN-0030 / PIT-009)."
+        )
+    if micro_parts:
+        mp_desc = ", ".join(f"{m['file']} ({m['volume_cm3']} cm3)" for m in micro_parts)
+        hints.append(
+            f"FDM_MICRO_PARTS_LT_1CM3 [WARN]: {mp_desc}. Sub-1.0 cm3 FDM parts are fragile and prone "
+            "to bed detachment or layer delamination; consider integrating brackets/clamps into the main "
+            "base or bulkhead to cut part count and raise physical robustness."
+        )
     if len(files) >= 2:
         hints.append(
             "MATING_RETENTION: Verify every mating shell/lid pair has explicit mechanical retention "
@@ -348,6 +389,9 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
         "non_manifold_edges": total_over2,
         "winding_mismatches": total_wind,
         "all_outward_normals": len(bad_normals) == 0,
+        "max_radius_limit_mm": max_radius_mm,
+        "outer_envelope_violations": envelope_violations,
+        "fdm_micro_parts_lt_1cm3": micro_parts,
         "high_overhang_parts": high_overhang,
         "low_bottom_contact_parts": low_contact_parts,
         "mechanical_checklist_hints": hints,
@@ -360,9 +404,15 @@ def run_dfm_gate(stl_paths: list[Path], render_png_path: Path | None = None) -> 
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Zero-dependency 3D DFM & Multi-View QA Gate (v0.6)")
+    ap = argparse.ArgumentParser(description="Zero-dependency 3D DFM & Multi-View QA Gate (v0.8.8)")
     ap.add_argument("targets", nargs="+", help="STL file(s) or directory containing *.stl")
     ap.add_argument("--render", default=None, help="Optional output PNG path for 2x2 multi-view contact sheet")
+    ap.add_argument(
+        "--max-radius",
+        type=float,
+        default=None,
+        help="Optional radial outer-envelope limit in mm (XY distance from Z-axis); fails if any STL vertex exceeds limit + 0.05 mm",
+    )
     args = ap.parse_args()
 
     stls: list[Path] = []
@@ -372,7 +422,7 @@ def main() -> int:
             stls.extend(sorted(p.glob("*.stl")))
         elif p.is_file():
             stls.append(p)
-    res = run_dfm_gate(stls, Path(args.render) if args.render else None)
+    res = run_dfm_gate(stls, Path(args.render) if args.render else None, max_radius_mm=args.max_radius)
     summary = {k: v for k, v in res.items() if k != "files"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if res["status"] in ("PASS", "WARN_NON_MANIFOLD") else 1

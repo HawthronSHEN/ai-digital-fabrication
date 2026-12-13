@@ -4,6 +4,19 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.8.8] - 2026-12-12
+
+### Added
+- **Feature-Level Concept Fidelity & Outer-Envelope Containment Gates (`LSN-0030`)**:
+  - **`tools/fab_cad/ortho_measure.py`**: added PNG/JPG/WEBP magic-byte validation in `load_rgb_image()` (catching HTTP 502/515 CDN error pages saved as `.png`, `PIT-002`), added `scale_source_rule: "FRONT_OR_SIDE_ONLY"` and `top_view_scale_warning` in `analyze` (banning diameter calibration from inflated AI TOP panels, `PIT-001`), and added `feature_fidelity_reminder` in `compare` so agents never treat Silhouette IoU alone as feature-level alignment.
+  - **`tools/fab_gates/dfm_gate.py`**: added per-STL `max_radius_xy_mm` and `volume_cm3` telemetry, `--max-radius <mm>` radial outer-envelope containment hard gate (`FAIL` if internal bulkheads/ribs protrude past the exterior cylinder, `PIT-009`), and automatic `fdm_micro_parts_lt_1cm3` warnings to flag fragile sub-1.0 cm³ FDM parts for consolidation.
+  - **`tools/fab_cockpit/build_cockpit.py` & `manifest-schema.md`**: added optional `parts[].opacity` (`0.05`–`1.0`) with proper WebGL translucent pass ordering (rendering internal `CTX_VOLS` LED rings/PCBs before translucent lampshades/acrylic sleeves with crisp crease edges).
+  - **`catalog/seeed-cots/grove-nfc-pn532.yaml`**: added reusable Grove - NFC (PN532 v1.1, SKU `113020006`) COTS card recording the Wiki vs official EAGLE `.brd` dimension conflict (`E1_wiki_only`, `PIT-004`).
+  - **`knowledge/lessons/LSN-0030-feature-level-concept-fidelity-and-test7-benchmark.md`**: distilled all `test7` (`rfid-lock-lamp-box`) root-cause visual/structural audits and Fab Academy 2025 human-author benchmark findings, indexed in `knowledge/README.md` (30 lessons).
+
+### Changed
+- **Process Manufacturability Guardrail, External Openings Enumeration & Z-Band `visual_features` Contract** (`templates/ortho-3view-prompt-template.md`, `AGENTS.md`): upgraded Stage 1, Rule 2, and Rule 12 to enforce process-faithful concept rendering, mandatory external openings enumeration (`PIT-003`), `constraints.yaml` `visual_features` Z-band tracking (`±3 mm`, light-guide/LED co-location), `--max-radius` checks, and side-by-side FRONT vs translucent 3D viewport inspection.
+
 ## [0.8.7] - 2026-12-12
 
 ### Added

@@ -47,11 +47,28 @@ def _paeth(a: int, b: int, c: int) -> int:
 def load_rgb_image(path: Path, max_dim: int = 900) -> tuple[int, int, bytearray]:
     """Load PNG (natively) or JPG/WEBP (via macOS `sips` fallback) as RGB bytearray.
 
-    Optionally downsamples large images for fast pure-Python processing.
+    Performs magic-byte sanity checks before decoding so truncated/HTML CDN error responses
+    (e.g. HTTP 515 Bad Gateway saved as .png) fail with a clear actionable message.
     """
+    if not path.exists():
+        raise FileNotFoundError(f"Image not found: {path}")
+    raw_head = path.read_bytes()[:16]
+    if len(raw_head) < 8:
+        raise ValueError(f"Image file too small/corrupt ({len(raw_head)} B): {path}")
+    is_png_magic = raw_head[:8] == b"\x89PNG\r\n\x1a\n"
+    is_jpg_magic = raw_head[:3] == b"\xff\xd8\xff"
+    is_webp_magic = raw_head[:4] == b"RIFF" and raw_head[8:12] == b"WEBP"
+    if not (is_png_magic or is_jpg_magic or is_webp_magic):
+        preview = raw_head.decode("ascii", errors="replace").strip()
+        raise ValueError(
+            f"Invalid image magic bytes in {path.name} (starts with {preview!r}). "
+            "Likely a failed CDN/HTTP download (e.g. 502/515 error page). "
+            "Re-download with `curl --retry 3 --retry-all-errors` and verify PNG magic (89 50 4E 47)."
+        )
+
     src = path
     tmp_png: Path | None = None
-    if path.suffix.lower() != ".png":
+    if not is_png_magic:
         if shutil.which("sips"):
             tmp_dir = Path(tempfile.mkdtemp(prefix="ortho_"))
             tmp_png = tmp_dir / "conv.png"
@@ -63,7 +80,7 @@ def load_rgb_image(path: Path, max_dim: int = 900) -> tuple[int, int, bytearray]
             )
             src = tmp_png
         else:
-            raise RuntimeError(f"Pure-Python decoder requires PNG (got {path.suffix}); convert to PNG first.")
+            raise RuntimeError(f"Pure-Python decoder requires PNG (got non-PNG {path.suffix}); convert to PNG first.")
 
     try:
         data = src.read_bytes()
@@ -72,7 +89,7 @@ def load_rgb_image(path: Path, max_dim: int = 900) -> tuple[int, int, bytearray]
             shutil.rmtree(tmp_png.parent, ignore_errors=True)
 
     if data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(f"Invalid PNG signature: {path}")
+        raise ValueError(f"Invalid PNG signature after conversion: {path}")
 
     pos = 8
     width = height = bit_depth = color_type = interlace = 0
@@ -310,6 +327,7 @@ def cmd_analyze(args: argparse.Namespace) -> int:
         measured[lbl] = _measure_panel(cw, ch, crgb, outer_d_mm=args.outer_d)
 
     consistency: dict[str, Any] = {}
+    warnings: list[str] = []
     status = "PASS"
     if panels == 3:
         fw, fh = measured["front"]["width_px"], measured["front"]["height_px"]
@@ -324,15 +342,23 @@ def cmd_analyze(args: argparse.Namespace) -> int:
             "front_vs_side_width_err_pct": w_fs_err,
             "front_vs_top_width_err_pct": w_ft_err,
             "top_roundness_ratio": top_roundness,
+            "scale_source_rule": "FRONT_OR_SIDE_ONLY",
         }
         if h_err > 12.0 or w_fs_err > 12.0:
             status = "WARN_INCONSISTENT_ORTHO"
+        if w_ft_err > 10.0:
+            warnings.append(
+                f"top_view_scale_warning: TOP panel width deviates {w_ft_err}% from FRONT "
+                f"(TOP={tw}px vs FRONT={fw}px). NEVER calibrate outer diameter or inner radii from "
+                "the AI TOP panel; always calibrate scale from FRONT/SIDE panels only (LSN-0030 / PIT-001)."
+            )
 
     out = {
         "status": status,
         "image": str(img_path),
         "target_outer_diameter_mm": args.outer_d,
         "cross_view_consistency": consistency,
+        "warnings": warnings,
         "views": measured,
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))
@@ -449,6 +475,12 @@ def cmd_compare(args: argparse.Namespace) -> int:
         "hd_error": hd_err,
         "ref_bbox_px": list(rbox),
         "cad_bbox_px": list(cbox),
+        "feature_fidelity_reminder": (
+            "Silhouette IoU validates outer envelope only — it is blind to recessed seams, "
+            "light-guide Z-bands, drawer/cap heights, and translucent optics. Before declaring "
+            "concept fidelity PASS, audit every declared `visual_features` Z-band side-by-side "
+            "against the FRONT elevation render and section cut (LSN-0030)."
+        ),
     }
     print(json.dumps(out, ensure_ascii=False, indent=2))
     return 0 if verdict == "PASS" else 1

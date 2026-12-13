@@ -1,0 +1,47 @@
+id: grove-nfc-pn532
+name: "Grove - NFC (PN532) v1.1"
+sku: "113020006"
+source_url: "https://wiki.seeedstudio.com/Grove_NFC/"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+extends: "bases/grove-mechanical-grid.yaml#grove_1x2"
+envelope_mm:
+  length: 40.2
+  width: 20.5
+  thickness_pcb: 1.6
+  max_height_with_components: 9.0   # conservative upper bound from 90-deg Grove socket; verify with calipers for E3
+mounting_holes:
+  pitch_mm: 20.0
+  diameter_mm: 2.2
+  recommended_screw: "M2（E1 阶段请用开放滑槽压条夹持，禁紧配固定螺柱）"
+  notes: >-
+    官方 EAGLE v1.1 .brd 解析：GROVE-TEST-PLATFORM 单板轮廓 40.2×20.5 mm（Grove 1x2 标准板型，
+    四边半圆缺口），半孔 (-10,±10)/(20,0) 钻孔 2.2 mm。但 Wiki 规格文字标为 25.43×20.35 mm，
+    两官方源存在尺寸冲突 → 按 E1 开放/可调公差支架设计，到货游标卡尺复测后晋级 E3。
+connector_keepout:
+  type: "HY2.0-4P"
+  orientation: "side_horizontal_right_angle"
+  clearance_mm: 12.0
+  notes: "J3 = 4P-SMD-2.0-90D 侧向卧式插座，插头+弯折线束预留 ≥12 mm 侧向净空；ANT1 = U.FL/IPX 同轴座接独立天线。"
+rf_notes:
+  antenna: "独立方形黑 PCB 天线（中心圆孔），边长待卡尺实测（目估 35–40 mm，按开放口袋设计）"
+  coax: "随货附带 IPX/U.FL 同轴线 120 mm（天线与模块本体安装间距走线路径须 ≤ 110 mm）"
+  max_read_distance_mm: 28.0
+  metal_keepout_mm: 15.0
+  notes: "天线区远离金属/电机/灯环 ≥15 mm；隔 1.5–2.5 mm PLA/PETG 外壳实测刷卡目标 ≥15 mm。"
+electrical:
+  voltage_v: "3.3V"
+  peak_current_ma: 83
+  static_current_ma: 73
+  interface: "UART HSU（出厂默认，免焊接）/ I2C（v1.1 背面焊盘跳接切换）"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "Mimosa:HY2.0-4P-2.00mm"
+  standard_fallback: "Connector_JST:JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35
+source_conflict:
+  wiki_text_mm: [25.43, 20.35]
+  eagle_brd_outline_mm: [40.2, 20.5]
+  resolution: "以 EAGLE 官方板级文件为包络上限并与 Grove 1x2 网格互证；Wiki 文字存疑待实物卡尺裁决；E1 阶段强制使用开放可调支架。"

@@ -71,11 +71,12 @@
       "name": "底盘托架",
       "stl": "../design/exports/base.stl",
       "color": "#E07A22",
+      "opacity": 1.0,
       "category": "printed",
       "step": 1,
       "process": "FDM PETG",
       "qty": 1,
-      "note": "零支撑平底打印"
+      "note": "零支撑平底打印（半透明灯罩/亚克力罩可设 opacity: 0.35~0.55，透出内部 LED 环与导光柱）"
     }
   ],
   "hardware_items": [

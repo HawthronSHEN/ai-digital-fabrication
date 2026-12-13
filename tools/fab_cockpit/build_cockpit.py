@@ -232,12 +232,15 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             raise FileNotFoundError(f"Missing STL declared in manifest: {rel}")
         mesh = _load_binary_stl_webgl(stl_p)
         pos = p.get("offset") or asm_map.get(stl_p.name) or [0.0, 0.0, 0.0]
+        raw_op = p.get("opacity")
+        part_opacity = float(raw_op) if isinstance(raw_op, (int, float)) and 0.05 <= float(raw_op) <= 1.0 else 1.0
         parts_payload.append({
             "id": p.get("id") or f"part-{idx}",
             "name": p.get("name", stl_p.stem),
             "file": stl_p.name,
             "href": safe_href,
             "color": p.get("color", palette[idx % len(palette)]),
+            "opacity": round(part_opacity, 3),
             "category": p.get("category", "printed"),
             "step": p.get("step"),
             "process": p.get("process", "FDM 3D 打印"),
@@ -1674,23 +1677,24 @@ function render3D(pickMode = false) {{
     if (hiddenIds.has(p.id)) continue;
     if (soloId && p.id !== soloId) continue;
     const shift = getPartShift(p);
-    let alpha = 1.0;
+    const baseAlpha = (typeof p.opacity === 'number' && p.opacity >= 0.05 && p.opacity <= 1.0) ? p.opacity : 1.0;
+    let alpha = baseAlpha;
     const isSel = selectedId && p.id === selectedId;
 
     if (soloId === p.id) {{
-      alpha = 1.0;
+      alpha = baseAlpha;
     }} else if (curStepNum !== null && !matrixMode) {{
       const pStep = p.step || 1;
       if (pStep > curStepNum) alpha = 0.05;
-      else if (pStep < curStepNum) alpha = selectedId ? (isSel ? 1.0 : 0.16) : 0.65;
-      else alpha = (selectedId && !isSel) ? 0.20 : 1.0;
+      else if (pStep < curStepNum) alpha = selectedId ? (isSel ? baseAlpha : Math.min(0.16, baseAlpha)) : Math.min(0.65, baseAlpha);
+      else alpha = (selectedId && !isSel) ? Math.min(0.20, baseAlpha) : baseAlpha;
     }} else {{
       const isDim = (selectedId && !isSel) || (ghost && !isSel);
-      if (isDim) alpha = 0.14;
+      if (isDim) alpha = Math.min(0.14, baseAlpha);
     }}
 
     if (alpha < 0.99) {{
-      transparent.push([p, shift, alpha]);
+      transparent.push([p, shift, alpha, isSel]);
     }} else {{
       drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], 1.0], false, isSel ? 1.0 : 0.0);
       if (showEdges && p.eCount) {{
@@ -1708,16 +1712,16 @@ function render3D(pickMode = false) {{
     }}
   }}
   gl.depthMask(false);
-  for (const [p, shift, alpha] of transparent) {{
-    drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha], false, 0.0);
-    if (showEdges && alpha >= 0.45 && p.eCount) {{
-      drawMesh(p.eBuf, null, p.eCount, shift, [0.09, 0.09, 0.11, alpha * 0.28], true);
-    }}
-  }}
   if (showCtx && !matrixMode && !soloId) {{
     for (const v of CTX_VOLS) {{
       drawMesh(v.vBuf, v.nBuf, v.vCount, [0,0,0], [v.rgb[0], v.rgb[1], v.rgb[2], v.alpha], false);
       drawMesh(v.eBuf, null, v.eCount, [0,0,0], [v.rgb[0]*0.55, v.rgb[1]*0.55, v.rgb[2]*0.55, 0.55], true);
+    }}
+  }}
+  for (const [p, shift, alpha, isSel] of transparent) {{
+    drawMesh(p.vBuf, p.nBuf, p.vCount, shift, [p.rgb[0], p.rgb[1], p.rgb[2], alpha], false, isSel ? 0.6 : 0.0);
+    if (showEdges && alpha >= 0.20 && p.eCount) {{
+      drawMesh(p.eBuf, null, p.eCount, shift, isSel ? [0.06, 0.46, 0.43, 0.55] : [0.09, 0.09, 0.11, Math.min(0.32, alpha * 0.42)], true);
     }}
   }}
   gl.depthMask(true);
