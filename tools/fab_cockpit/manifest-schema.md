@@ -72,11 +72,12 @@
       "stl": "../design/exports/base.stl",
       "color": "#E07A22",
       "opacity": 1.0,
+      "explode_dir": [0, 0, -1],
       "category": "printed",
       "step": 1,
       "process": "FDM PETG",
       "qty": 1,
-      "note": "零支撑平底打印（半透明灯罩/亚克力罩可设 opacity: 0.35~0.55，透出内部 LED 环与导光柱）"
+      "note": "零支撑平底打印（半透明灯罩/亚克力罩可设 opacity: 0.35~0.55；explode_dir 为可选 3D 爆炸方向向量）"
     }
   ],
   "hardware_items": [
@@ -116,6 +117,10 @@
   },
   "wiring_svg": "../schematic/wiring.svg",
   "section_svg": "../design/section-yz.svg",
+  "section_svgs": [
+    {"label": "Y-Z 纵剖面 (X=0)", "svg": "../design/section-yz.svg"},
+    {"label": "X-Z 横剖面 (Y=0)", "svg": "../design/section-xz.svg"}
+  ],
   "ortho_image": "../design/concept-ortho-3view.png",
   "concept_svg": "../design/concept.svg",
   "bom_csv": "../electronics/pcb/bom.csv",
@@ -156,7 +161,7 @@
 | **顶栏** | ⚡ 重要待办与待拍板决策 | `pending_actions` + 自动读取 `../log/pitfalls.yaml`（`status: open`） | 有待办即置顶显示（`blocker / decision / verify / procurement`），清零后自动隐藏 |
 | **`00`** | 需求基线与边界（Stage 0 PRD） | `prd_summary` | 有值即显示；完整 PRD 在 `doc-prd.html` 阅读 |
 | **`01`** | 外观与工业设计定型（概念方案 + 正交三视图） | `concept_options`、`ortho_image`、`concept_svg` | 任一存在即显示；三视图标定卡紧接概念方案下方展开 |
-| **`02`** | 3D 机械结构装配与 1:1 工程剖面 | `parts`、`context_volumes`、`assembly_steps`、`section_svg` | Stage 3 前显示占位；`section_svg` 紧接 3D 视口下方展开 |
+| **`02`** | 3D 机械结构装配与 1:1 工程剖面 | `parts`、`context_volumes`、`assembly_steps`、`section_svg` / `section_svgs` | Stage 3 前显示占位；WebGL v2.0 支持量化索引网格、实时 3D 剖切、3D 测距、正交/透视、6 面视图、Gizmo 与全屏；`section_svgs`（兼容单图 `section_svg`）支持交互缩放/平移、坐标读数与 2D 卡尺测距 |
 | **`03`** | 电路原理图与双面覆铜 PCB 蓝图 | `pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg`、`pcb.boards` | 板内原理图与多板 F.Cu/B.Cu 双面蓝图收口在同一板卡章节 |
 | **`04`** | 电子工程标准接线图（板外线束与接插件） | `wiring_svg` | 仅当存在板外线束图时显示，与板内原理图、工程剖面彻底解耦 |
 | **`05`** | 引脚映射表与 1:1 物料清单（BOM） | `pins`、`bom_csv` | 始终保留 |
@@ -170,6 +175,6 @@
    - `wiring_svg`（推荐由 `tools/fab_wiring/render_wiring.py` 生成）：负责**板外线束与接插件接线图**（独立归属 `04`）。
 2. **内部 PCB / 关键模组 / 紧固件 `context_volumes` 必填（禁止空壳 3D 视口）**：
    - 凡项目包含 `parts` 且同时包含 `pcb` 或 `hardware_items`，**必须**在 `context_volumes` 中按真实装配坐标填入内部 PCB（圆形板用 `"shape": "cylinder"` + `diameter_mm` + `height_mm`）、关键外购模组与典型螺钉/铜柱参考体；若留空，编译器将输出 `[FAB-COCKPIT][WARN]`。
-3. **零配置零件矩阵 + 声明式分步引导**：所有项目自动获得右上角「零件矩阵：关/开」平铺模式；填写 `assembly_steps`、`parts[].category/step` 与 `hardware_items` 后自动激活分步装配引导条与「已装 / 本步 / 第 N 步」状态徽章。
+3. **零配置工业级 3D 视口 + 交互式 1:1 工程剖面**：所有项目自动获得 WebGL 1.0 v2.0 引擎（构建期量化索引网格 + 预计算折痕边、6 面视角 + 可点击 XYZ Gizmo、正交/透视切换、X/Y/Z 实时 3D 剖切、3D 表面两点测距、轴向/径向爆炸、全局透明度、上下文参考体独立显隐、侧栏折叠/全屏、PNG 截图、零件搜索、触控双指缩放平移）；1:1 工程剖面支持多剖面标签（`section_svgs`，完全兼容旧单图 `section_svg`）、剖面线填充（`evenodd`）、滚轮缩放/拖拽平移、鼠标 `(U, Z)` 毫米实时读数与 2D 两点卡尺测距；填写 `assembly_steps`、`parts[].category/step` 与 `hardware_items` 后自动激活分步装配引导条与「已装 / 本步 / 第 N 步」状态徽章。
 4. **多页面离线文档与禁止裸 `.md` 链接**：`downloads` / `docs` 中指向 `.md` 的文档由编译器自动编译为同级 `guide/doc-*.html` 格式化离线子页（并在 `guide/manufacturing.html` 生成完整制造计划）；主页不输出裸 `.md` 链接也不堆砌原始 Markdown `<pre>`，`package_gate.py` 会连同所有同级子页一并校验 0 断链。打包 6 目录制造 ZIP 时须一并收录 `guide/*.html`。
 5. **100% 离线自包含**：所有 STL 网格、原理图/PCB/接线图/概念图 SVG、BOM CSV 与子页样式/交互脚本全部离线内联，无任何外部 CDN 依赖。

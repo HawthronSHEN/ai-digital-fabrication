@@ -513,6 +513,132 @@ def _slice_stl_segments(
     return segs
 
 
+def _text_width_px(text: str, font_size: float = 10.5) -> float:
+    """Estimate rendered pixel width accurately for mixed ASCII and CJK labels."""
+    w = 0.0
+    for ch in text:
+        w += font_size * (1.05 if ord(ch) > 0x7F else 0.60)
+    return w
+
+
+def _stitch_segments_to_loops(
+    segs: Sequence[tuple[tuple[float, float], tuple[float, float]]],
+    tol_mm: float = 0.02,
+) -> tuple[list[list[tuple[float, float]]], list[tuple[tuple[float, float], tuple[float, float]]]]:
+    """Stitch unordered 2D slice segments into closed polygon loops for CAD hatching.
+
+    Returns `(closed_loops, remaining_open_segments)`.
+    """
+    if not segs:
+        return [], []
+    inv_tol = 1.0 / max(1e-4, tol_mm)
+
+    def qkey(pt: tuple[float, float]) -> tuple[int, int]:
+        return (int(round(pt[0] * inv_tol)), int(round(pt[1] * inv_tol)))
+
+    adj: dict[tuple[int, int], list[tuple[int, tuple[int, int], tuple[float, float]]]] = {}
+    pts_map: dict[tuple[int, int], tuple[float, float]] = {}
+    valid_segs: list[tuple[tuple[int, int], tuple[int, int], tuple[float, float], tuple[float, float]]] = []
+
+    for p0, p1 in segs:
+        k0, k1 = qkey(p0), qkey(p1)
+        if k0 == k1:
+            continue
+        pts_map.setdefault(k0, p0)
+        pts_map.setdefault(k1, p1)
+        s_idx = len(valid_segs)
+        valid_segs.append((k0, k1, p0, p1))
+        adj.setdefault(k0, []).append((s_idx, k1, p1))
+        adj.setdefault(k1, []).append((s_idx, k0, p0))
+
+    used = [False] * len(valid_segs)
+    loops: list[list[tuple[float, float]]] = []
+    open_segs: list[tuple[tuple[float, float], tuple[float, float]]] = []
+
+    for s_idx, (k0, k1, p0, p1) in enumerate(valid_segs):
+        if used[s_idx]:
+            continue
+        used[s_idx] = True
+        chain_keys = [k0, k1]
+        chain_pts = [pts_map[k0], pts_map[k1]]
+        closed = False
+
+        while True:
+            cur_k = chain_keys[-1]
+            nxt = None
+            for e_idx, nb_k, _ in adj.get(cur_k, ()):
+                if not used[e_idx]:
+                    nxt = (e_idx, nb_k)
+                    break
+            if nxt is None:
+                break
+            used[nxt[0]] = True
+            if nxt[1] == chain_keys[0]:
+                closed = True
+                break
+            chain_keys.append(nxt[1])
+            chain_pts.append(pts_map[nxt[1]])
+
+        if not closed:
+            while True:
+                cur_k = chain_keys[0]
+                prv = None
+                for e_idx, nb_k, _ in adj.get(cur_k, ()):
+                    if not used[e_idx]:
+                        prv = (e_idx, nb_k)
+                        break
+                if prv is None:
+                    break
+                used[prv[0]] = True
+                if prv[1] == chain_keys[-1]:
+                    closed = True
+                    break
+                chain_keys.insert(0, prv[1])
+                chain_pts.insert(0, pts_map[prv[1]])
+
+        if closed and len(chain_pts) >= 3:
+            loops.append(chain_pts)
+        else:
+            for i in range(len(chain_pts) - 1):
+                open_segs.append((chain_pts[i], chain_pts[i + 1]))
+
+    return loops, open_segs
+
+
+def _layout_legend_rows(
+    items: Sequence[tuple[str, str]],
+    max_width: float,
+    x_start: float = 16.0,
+    font_size: float = 10.5,
+) -> list[list[tuple[float, str, str]]]:
+    """Wrap legend entries across rows using accurate CJK/ASCII widths (no silent truncation)."""
+    rows: list[list[tuple[float, str, str]]] = []
+    cur_row: list[tuple[float, str, str]] = []
+    cx = x_start
+    limit = max(240.0, max_width - 16.0)
+    for name, col in items:
+        item_w = 24.0 + _text_width_px(name, font_size)
+        if cur_row and cx + item_w > limit:
+            rows.append(cur_row)
+            cur_row = []
+            cx = x_start
+        cur_row.append((cx, name, col))
+        cx += item_w + 10.0
+    if cur_row:
+        rows.append(cur_row)
+    return rows
+
+
+def _nice_tick_step(span_mm: float) -> int:
+    if span_mm <= 45:
+        return 5
+    if span_mm <= 120:
+        return 10
+    if span_mm <= 260:
+        return 20
+    return 50
+
+
 def slice_stls_to_section_svg(
     stl_specs: Sequence[Path | str | dict[str, Any]],
     out_path: Path | str,
@@ -525,16 +651,21 @@ def slice_stls_to_section_svg(
 ) -> Path:
     """Slice real exported binary STLs along X=0 ('yz') or Y=0 ('xz') into a 1:1 SVG cross-section.
 
-    Unlike manual 2D polygons, this slices the actual final binary STL meshes — guaranteeing
-    100% single-source-of-truth verification of oblique cuts, threads, USB-C ports, internal
-    ribs, and knob blind-top wall thickness.
+    Features (v0.9.1):
+      - Stitches slice segments into closed loops with 45-deg CAD section hatching (evenodd cavities)
+      - Embeds millimeter coordinate metadata (`data-plane`, `data-vu0`, `data-vz1`, `data-scale`)
+        for interactive cursor readout & 2D caliper measurement in the cockpit
+      - Automatic outer span/height dimension lines + Z/U axis ticks
+      - Dark-mode aware CSS classes (`.sec-bg`, `.sec-grid`, `.sec-text`)
+      - Multi-row CJK-aware legend (never truncates at 6 parts or overlaps Chinese labels)
     """
-    palette = ["#8B5E3C", "#2563EB", "#0F766E", "#D97706", "#7C3AED", "#DC2626"]
+    palette = ["#C2631A", "#2563EB", "#0F766E", "#D97706", "#7C3AED", "#DC2626", "#0891B2", "#16A34A"]
     cots_boxes = list(cots_boxes or [])
     rays = list(rays or [])
+    p_lower = plane.lower()
     p_upper = plane.upper()
     if title is None:
-        cut_lbl = f"X={plane_offset:g} mm" if plane.lower() == "yz" else f"Y={plane_offset:g} mm"
+        cut_lbl = f"X={plane_offset:g} mm" if p_lower == "yz" else f"Y={plane_offset:g} mm"
         title = f"1:1 True-STL Engineering Cross-Section ({p_upper} @ {cut_lbl})"
 
     sliced_parts: list[dict[str, Any]] = []
@@ -563,7 +694,8 @@ def slice_stls_to_section_svg(
         for (u0, z0), (u1, z1) in segs:
             _acc(u0, z0)
             _acc(u1, z1)
-        sliced_parts.append({"name": name, "color": col, "segments": segs})
+        loops, open_segs = _stitch_segments_to_loops(segs)
+        sliced_parts.append({"name": name, "color": col, "segments": segs, "loops": loops, "open_segs": open_segs})
 
     for b in cots_boxes:
         x0, z0, x1, z1 = b["rect"]
@@ -576,14 +708,26 @@ def slice_stls_to_section_svg(
 
     span_u = max(10.0, max_u - min_u)
     span_z = max(10.0, max_z - min_z)
-    pad_mm = 12.0
-    vu0, vu1 = min_u - pad_mm, max_u + pad_mm
-    vz0, vz1 = min_z - pad_mm * 0.8, max_z + pad_mm * 1.1
+    pad_u_l = max(14.0, span_u * 0.14)
+    pad_u_r = max(18.0, span_u * 0.18)
+    pad_z_b = max(13.0, span_z * 0.15)
+    pad_z_t = max(13.0, span_z * 0.14)
+    vu0, vu1 = min_u - pad_u_l, max_u + pad_u_r
+    vz0, vz1 = min_z - pad_z_b, max_z + pad_z_t
 
     header_h = 54.0
-    legend_h = 34.0
-    w = (vu1 - vu0) * scale_px_per_mm
-    h = (vz1 - vz0) * scale_px_per_mm + header_h + legend_h
+    w = max(460.0, (vu1 - vu0) * scale_px_per_mm)
+    actual_u_span = w / scale_px_per_mm
+    if actual_u_span > (vu1 - vu0):
+        extra = (actual_u_span - (vu1 - vu0)) * 0.5
+        vu0 -= extra
+        vu1 += extra
+
+    legend_pairs = [(p["name"], p["color"]) for p in sliced_parts if p["segments"]]
+    legend_rows = _layout_legend_rows(legend_pairs, w)
+    legend_h = max(30.0, 14.0 + len(legend_rows) * 20.0)
+    plot_h = (vz1 - vz0) * scale_px_per_mm
+    h = header_h + plot_h + legend_h
 
     def su(u: float) -> float:
         return (u - vu0) * scale_px_per_mm
@@ -592,32 +736,74 @@ def slice_stls_to_section_svg(
         return header_h + (vz1 - z) * scale_px_per_mm
 
     hd_ratio = span_z / span_u if span_u > 1e-6 else 0.0
-    axis_lbl = "Y" if plane.lower() == "yz" else "X"
+    axis_lbl = "Y" if p_lower == "yz" else "X"
+    tick_step = _nice_tick_step(max(span_u, span_z))
+
     elems: list[str] = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.1f} {h:.1f}" '
-        f'style="background:#FBF8F1;font-family:-apple-system,BlinkMacSystemFont,sans-serif;">',
-        f'<text x="16" y="24" font-size="14" font-weight="700" fill="#18181B">{html.escape(title)}</text>',
-        f'<text x="16" y="42" font-size="11.5" fill="#52525B">'
-        f'True-STL Slice ({axis_lbl}-Z): Span={span_u:.1f} mm · H={span_z:.1f} mm · H/D={hd_ratio:.2f} · Grid=10 mm</text>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" class="fab-section-svg" width="{w:.0f}" height="{h:.0f}" viewBox="0 0 {w:.1f} {h:.1f}" '
+        f'data-plane="{p_lower}" data-offset="{plane_offset:g}" data-axis-u="{axis_lbl}" '
+        f'data-vu0="{vu0:.4f}" data-vz1="{vz1:.4f}" data-scale="{scale_px_per_mm:.4f}" data-header-h="{header_h:.1f}" '
+        f'style="font-family:-apple-system,BlinkMacSystemFont,PingFang SC,Noto Sans SC,sans-serif;">',
+        "<defs>",
+        "<style>"
+        ".sec-bg{fill:#FBF8F1}"
+        ".sec-title{fill:#18181B;font-size:14px;font-weight:700}"
+        ".sec-sub{fill:#52525B;font-size:11.5px}"
+        ".sec-grid{stroke:#E5E1D8;stroke-width:0.8}"
+        ".sec-grid-maj{stroke:#D4CFC3;stroke-width:1.05}"
+        ".sec-axis{stroke:#94A3B8;stroke-width:1.2;stroke-dasharray:4,3}"
+        ".sec-bed{stroke:#18181B;stroke-width:1.5}"
+        ".sec-tick{fill:#71717A;font-size:9.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}"
+        ".sec-dim{stroke:#0F766E;stroke-width:1.1}"
+        ".sec-dim-txt{fill:#0F766E;font-size:10px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}"
+        ".sec-legend{fill:#18181B;font-size:10.5px}"
+        ".sec-cots-txt{fill:#0F172A;font-size:9.5px;font-weight:700}"
+        "</style>",
     ]
 
-    gu_start = int(math.floor(vu0 / 10.0) * 10)
-    gu_end = int(math.ceil(vu1 / 10.0) * 10)
-    gz_start = int(math.floor(vz0 / 10.0) * 10)
-    gz_end = int(math.ceil(vz1 / 10.0) * 10)
-    for gu in range(gu_start, gu_end + 1, 10):
+    for idx, part in enumerate(sliced_parts):
+        col = html.escape(part["color"])
+        ang = 45 if idx % 2 == 0 else -45
+        elems.append(
+            f'<pattern id="fab-hatch-{idx}" width="6" height="6" patternTransform="rotate({ang} 0 0)" patternUnits="userSpaceOnUse">'
+            f'<rect width="6" height="6" fill="{col}" fill-opacity="0.14"/>'
+            f'<line x1="0" y1="0" x2="0" y2="6" stroke="{col}" stroke-opacity="0.46" stroke-width="1.2"/>'
+            f'</pattern>'
+        )
+    elems.append("</defs>")
+
+    elems.append(f'<rect class="sec-bg" x="0" y="0" width="{w:.1f}" height="{h:.1f}"/>')
+    elems.append(f'<text class="sec-title" x="16" y="24">{html.escape(title)}</text>')
+    elems.append(
+        f'<text class="sec-sub" x="16" y="42">'
+        f'True-STL Slice ({axis_lbl}-Z): Span={span_u:.1f} mm · H={span_z:.1f} mm · H/D={hd_ratio:.2f} · Grid={tick_step} mm</text>'
+    )
+
+    gu_start = int(math.floor(vu0 / tick_step) * tick_step)
+    gu_end = int(math.ceil(vu1 / tick_step) * tick_step)
+    gz_start = int(math.floor(vz0 / tick_step) * tick_step)
+    gz_end = int(math.ceil(vz1 / tick_step) * tick_step)
+    plot_bottom = h - legend_h
+
+    for gu in range(gu_start, gu_end + 1, tick_step):
         px = su(gu)
+        if px < 26 or px > w - 8:
+            continue
         is_axis = gu == 0
-        col = "#94A3B8" if is_axis else "#E5E1D8"
-        dash = ' stroke-dasharray="4,3"' if is_axis else ""
-        elems.append(f'<line x1="{px:.1f}" y1="{header_h:.1f}" x2="{px:.1f}" y2="{h - legend_h:.1f}" stroke="{col}" stroke-width="{1.2 if is_axis else 0.8}"{dash}/>')
-    for gz in range(gz_start, gz_end + 1, 10):
+        cls = "sec-axis" if is_axis else ("sec-grid-maj" if gu % (tick_step * 5) == 0 else "sec-grid")
+        elems.append(f'<line class="{cls}" x1="{px:.1f}" y1="{header_h:.1f}" x2="{px:.1f}" y2="{plot_bottom:.1f}"/>')
+        elems.append(f'<text class="sec-tick" x="{px:.1f}" y="{plot_bottom - 4:.1f}" text-anchor="middle">{gu}</text>')
+
+    for gz in range(gz_start, gz_end + 1, tick_step):
         py = sz(gz)
+        if py < header_h + 6 or py > plot_bottom - 12:
+            continue
         is_bed = gz == 0
-        col = "#18181B" if is_bed else "#E5E1D8"
-        elems.append(f'<line x1="0" y1="{py:.1f}" x2="{w:.1f}" y2="{py:.1f}" stroke="{col}" stroke-width="{1.5 if is_bed else 0.8}"/>')
+        cls = "sec-bed" if is_bed else ("sec-grid-maj" if gz % (tick_step * 5) == 0 else "sec-grid")
+        elems.append(f'<line class="{cls}" x1="26" y1="{py:.1f}" x2="{w:.1f}" y2="{py:.1f}"/>')
+        elems.append(f'<text class="sec-tick" x="23" y="{py + 3.5:.1f}" text-anchor="end">{gz}</text>')
         if is_bed:
-            elems.append(f'<text x="8" y="{py - 4:.1f}" font-size="10" font-weight="700" fill="#18181B">Z=0 Build Plate</text>')
+            elems.append(f'<text class="sec-legend" x="30" y="{py - 4:.1f}" font-size="9.5" font-weight="700">Z=0 Build Plate</text>')
 
     for b in cots_boxes:
         x0, z0, x1, z1 = b["rect"]
@@ -632,22 +818,32 @@ def slice_stls_to_section_svg(
             f'fill="{html.escape(col)}" fill-opacity="0.22" stroke="{html.escape(col)}" stroke-width="1.3"/>'
         )
         elems.append(
-            f'<text x="{rx + rw / 2:.1f}" y="{ry + rh / 2 + 3.5:.1f}" text-anchor="middle" '
-            f'font-size="9.5" font-weight="700" fill="#0F172A">{html.escape(name)}</text>'
+            f'<text class="sec-cots-txt" x="{rx + rw / 2:.1f}" y="{ry + rh / 2 + 3.5:.1f}" text-anchor="middle">'
+            f'{html.escape(name)}</text>'
         )
 
-    for part in sliced_parts:
-        segs = part["segments"]
-        if not segs:
-            continue
-        d_cmds = " ".join(
-            f"M{su(u0):.2f},{sz(z0):.2f}L{su(u1):.2f},{sz(z1):.2f}"
-            for (u0, z0), (u1, z1) in segs
-        )
-        elems.append(
-            f'<path d="{d_cmds}" fill="none" stroke="{html.escape(part["color"])}" '
-            f'stroke-width="2.1" stroke-linecap="round"/>'
-        )
+    for idx, part in enumerate(sliced_parts):
+        col = html.escape(part["color"])
+        loops = part["loops"]
+        open_segs = part["open_segs"]
+        if loops:
+            path_parts = []
+            for loop in loops:
+                coords = " ".join(f"{'M' if i == 0 else 'L'}{su(u):.2f},{sz(z):.2f}" for i, (u, z) in enumerate(loop))
+                path_parts.append(coords + " Z")
+            d_closed = " ".join(path_parts)
+            elems.append(
+                f'<path d="{d_closed}" fill="url(#fab-hatch-{idx})" fill-rule="evenodd" '
+                f'stroke="{col}" stroke-width="1.9" stroke-linejoin="round"/>'
+            )
+        if open_segs:
+            d_open = " ".join(
+                f"M{su(u0):.2f},{sz(z0):.2f}L{su(u1):.2f},{sz(z1):.2f}"
+                for (u0, z0), (u1, z1) in open_segs
+            )
+            elems.append(
+                f'<path d="{d_open}" fill="none" stroke="{col}" stroke-width="1.9" stroke-linecap="round"/>'
+            )
 
     for ry in rays:
         u0, z0 = ry["p0"]
@@ -663,12 +859,28 @@ def slice_stls_to_section_svg(
             f'font-size="9.5" font-weight="700" fill="{html.escape(col)}">{html.escape(name)}</text>'
         )
 
-    lx = 16.0
-    ly = h - 12.0
-    for part in sliced_parts[:6]:
-        elems.append(f'<rect x="{lx:.1f}" y="{ly - 9:.1f}" width="10" height="10" rx="2" fill="{html.escape(part["color"])}"/>')
-        elems.append(f'<text x="{lx + 14:.1f}" y="{ly:.1f}" font-size="10.5" fill="#18181B">{html.escape(part["name"])}</text>')
-        lx += 20.0 + len(part["name"]) * 7.5
+    ux0, ux1 = su(min_u), su(max_u)
+    zy0, zy1 = sz(max_z), sz(min_z)
+    dim_top_y = max(header_h + 14.0, zy0 - 18.0)
+    elems.append(f'<line class="sec-dim" x1="{ux0:.1f}" y1="{dim_top_y:.1f}" x2="{ux1:.1f}" y2="{dim_top_y:.1f}"/>')
+    elems.append(f'<line class="sec-dim" x1="{ux0:.1f}" y1="{dim_top_y - 4:.1f}" x2="{ux0:.1f}" y2="{zy0:.1f}" stroke-opacity="0.45"/>')
+    elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{dim_top_y - 4:.1f}" x2="{ux1:.1f}" y2="{zy0:.1f}" stroke-opacity="0.45"/>')
+    elems.append(f'<text class="sec-dim-txt" x="{(ux0 + ux1) / 2:.1f}" y="{dim_top_y - 4:.1f}" text-anchor="middle">{axis_lbl} = {span_u:.1f} mm</text>')
+
+    dim_right_x = min(w - 14.0, ux1 + 22.0)
+    elems.append(f'<line class="sec-dim" x1="{dim_right_x:.1f}" y1="{zy0:.1f}" x2="{dim_right_x:.1f}" y2="{zy1:.1f}"/>')
+    elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{zy0:.1f}" x2="{dim_right_x + 4:.1f}" y2="{zy0:.1f}" stroke-opacity="0.45"/>')
+    elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{zy1:.1f}" x2="{dim_right_x + 4:.1f}" y2="{zy1:.1f}" stroke-opacity="0.45"/>')
+    elems.append(
+        f'<text class="sec-dim-txt" x="{dim_right_x + 6:.1f}" y="{(zy0 + zy1) / 2:.1f}" '
+        f'transform="rotate(90 {dim_right_x + 6:.1f} {(zy0 + zy1) / 2:.1f})" text-anchor="middle">H = {span_z:.1f} mm</text>'
+    )
+
+    for r_idx, row in enumerate(legend_rows):
+        ly = plot_bottom + 18.0 + r_idx * 20.0
+        for lx, name, col in row:
+            elems.append(f'<rect x="{lx:.1f}" y="{ly - 9:.1f}" width="10" height="10" rx="2" fill="{html.escape(col)}"/>')
+            elems.append(f'<text class="sec-legend" x="{lx + 14:.1f}" y="{ly:.1f}">{html.escape(name)}</text>')
 
     elems.append("</svg>")
     out = Path(out_path)
@@ -681,7 +893,7 @@ if __name__ == "__main__":
     import argparse
     import sys
 
-    ap = argparse.ArgumentParser(description="Parametric 2D profile & True-STL cross-section SVG utility (v0.8.5)")
+    ap = argparse.ArgumentParser(description="Parametric 2D profile & True-STL cross-section SVG utility (v0.9.1)")
     sub = ap.add_subparsers(dest="cmd", required=True)
     ps = sub.add_parser("slice", help="Slice binary STL file(s) or directory into a 1:1 engineering cross-section SVG")
     ps.add_argument("targets", nargs="+", help="STL file(s) or directory containing *.stl")
