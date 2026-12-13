@@ -777,7 +777,36 @@ def check_power_spec(spec: dict[str, Any]) -> dict[str, Any]:
         failures,
         warnings,
     )
-    system_peak_a = max(rail_peak_sum_a, harness_peak_a or 0.0)
+    rail_input_peak_est_a = 0.0
+    for r_rep in rail_reports:
+        vin_v = r_rep.get("vin_v")
+        vout_v = r_rep.get("vout_v")
+        i_peak_ma = r_rep.get("i_peak_ma")
+        reg_type = str(r_rep.get("regulator_type", "")).lower()
+        if vin_v and vout_v and i_peak_ma is not None and vin_v > EPS and vout_v > 0.0 and i_peak_ma >= 0.0:
+            i_out_a = i_peak_ma / 1000.0
+            if reg_type == "ldo":
+                i_in_a = i_out_a
+            else:
+                eta = r_rep.get("efficiency")
+                eta_val = float(eta) if isinstance(eta, (int, float)) and 0.3 <= float(eta) <= 1.0 else 0.85
+                i_in_a = (vout_v * i_out_a) / (vin_v * eta_val)
+            r_rep["estimated_input_peak_a"] = round(i_in_a, 6)
+            rail_input_peak_est_a += i_in_a
+
+    if harness_peak_a is not None and rail_input_peak_est_a > 0.0 and harness_peak_a < rail_input_peak_est_a - 0.05:
+        _fail(
+            failures,
+            "PWR-BOM-01",
+            (
+                f"Declared harness peak current {harness_peak_a:.3f} A is below power-conservation "
+                f"input-current estimate {rail_input_peak_est_a:.3f} A across rails "
+                f"(accounting for converter Vin/Vout and efficiency); harness/battery peak load is under-reported."
+            ),
+            "E2_calc",
+        )
+
+    system_peak_a = max(rail_peak_sum_a, rail_input_peak_est_a, harness_peak_a or 0.0)
 
     battery_report, mechanical_report = _check_battery_and_mechanics(
         battery, fasteners, system_peak_a, failures, warnings
@@ -792,8 +821,9 @@ def check_power_spec(spec: dict[str, Any]) -> dict[str, Any]:
             "power_path": power_path_report,
             "rails": rail_reports,
             "rail_peak_sum_a": round(rail_peak_sum_a, 6),
+            "rail_input_peak_est_a": round(rail_input_peak_est_a, 6),
             "system_peak_a": round(system_peak_a, 6),
-            "system_peak_basis": "max(harness.i_peak_a, sum(rails.i_peak_ma)); converter load summation must be represented in harness.i_peak_a when rails are cascaded",
+            "system_peak_basis": "max(harness.i_peak_a, sum(rails.i_peak_ma), sum(rail_input_peak_est_a)); power-conservation input current is checked against harness.i_peak_a",
             "harness": harness_report,
             "mechanics": mechanical_report,
         }

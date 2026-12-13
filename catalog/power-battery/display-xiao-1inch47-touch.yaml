@@ -1,0 +1,56 @@
+id: display-xiao-1inch47-touch
+name: Seeed XIAO 1.47″ IPS Touch Display（ESP32-S3 Plus）
+sku: '100069905'
+source_url: https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_esp32s3/
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 18.0
+envelope_mm:
+  length: 26.4
+  width: 51.4
+  height: 12.6
+  notes: Board 26.4 × 51.4 × 12.6 mm; display window 26.4 × 51.4. Mounts behind front panel X 55.8–82.2, Y 2–14.6,
+    Z 63.6–115.0.
+mounting_holes:
+  pattern: 4× M2 安装孔（板角）
+  pitch_mm: 21.0
+  diameter_mm: 2.2
+  recommended_screw: M2×5 + nylon washer, 4 pcs
+  notes: Front bezel clamps the display; 4× M2.5 screws at X 58/80, Y 4, Z 64–114. Antenna keepout centered on XIAO
+    module at display bottom; keep ≥15 mm from metal posts/plates.
+connector_keepout:
+  type: USB-C（维护/烧录）+ 3.7 V JST + I2C/扩展焊盘
+  orientation: USB-C 朝前面板下缘；JST 朝内
+  clearance_mm: 8.0
+  notes: USB-C service port accessible through front lower-left or bottom cutout; JST left empty with red 1S ONLY
+    label. 5V pin fed via Schottky OR-ing from aux 5V; USB-C VBUS must not backfeed aux rail.
+electrical:
+  mcu: ESP32-S3R8 dual-core 240 MHz, 8 MB PSRAM + 16 MB Flash
+  wireless: 2.4 GHz Wi-Fi + BLE 5.0
+  display: 1.47″ IPS 172×320, SPI, capacitive touch
+  input_v: 5 V pin / USB-C VBUS; 3.7 V JST is 1S LiPo ONLY
+  current_ma: 250 typ, 500 peak (backlight + Wi-Fi); aux 5 V rail rated 1 A with 470 µF bulk
+  interface: I2C D4/D5 to touch/IMU + INA226 ×2 + ADS1115; D11/D12/D13 intended for P-MOS_EN/PD_PG/CHARGER_STAT;
+    verify exposed pads against schematic
+  notes: 2S 6.0–8.4 V must never reach JST. D16 is internal battery ADC (316K/160K divider), do not use externally.
+    5 V pin is VBUS; use Schottky OR-ing and a service switch. Antenna keepout at XIAO module (display bottom) ≥15
+    mm from metal.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（模块级；4× M2 孔位与 FPC 位置按实物卡尺）
+conflicts:
+- field: 5V 引脚与 USB-C 同时供电
+  values:
+  - 'Wiki: 5 V pin is VBUS; USB-C and 5 V pin share the same rail'
+  - 'Project: aux 5 V must be Schottky-OR-ed; USB-C service port must not backfeed aux regulator'
+  urls:
+  - https://wiki.seeedstudio.com/getting_started_1.47_inch_touch_display_esp32s3/
+- field: D11/D12/D13 可用性
+  values:
+  - Wiki pin map lists D0/D2–D9/D15/D16/D19; D11/D12/D13 are XIAO castellations not used by onboard peripherals
+  - Must verify against board schematic/continuity before firmware; fallback is ADS1115/PCA9554
+- field: 待 E3 实测项
+  values:
+  - 5 V 峰值电流与背光浪涌
+  - USB-C + aux 5 V 同时接入的倒灌电流
+  - 天线 2.4 GHz 在壳内的 RSSI/10 m 丢包

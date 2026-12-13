@@ -1,0 +1,50 @@
+id: holder-18650-2s-highcurrent
+name: 2S 18650 高电流可维护电池架（打印 caddy + Keystone 209 触点）
+sku: CUSTOM-2S-CADDY / KEYSTONE-209
+source_url: https://www.keyelco.com/product.cfm/product_id/1096/p/209
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 28.0
+envelope_mm:
+  length: 68.0
+  width: 43.0
+  height: 21.0
+  notes: Printed PETG caddy holds two 18650 cells axis X, side-by-side in Y. Caddy 68 × 43 × 21 mm; cell pack 65.3
+    × 36.8 × 18.4 mm. Fits drawer inner 72 × 50 × 31 mm.
+mounting_holes:
+  pattern: caddy 底部 2× M3 热熔螺母 + 抽屉滑轨卡扣
+  pitch_mm: 56.0
+  diameter_mm: 3.2
+  recommended_screw: M3×6 flat head, 2 pcs
+  notes: Caddy is removable with the drawer; no fastener enters the cell envelope. Drawer latch is tool-free; no
+    self-tapping screw in battery zone.
+connector_keepout:
+  type: 4× Keystone 209 弹簧触点 + 18 AWG pigtail
+  orientation: 两端出线；B0/B1/B2 三线中点抽头
+  clearance_mm: 5.0
+  notes: Positive-end keyed pocket; negative spring end at drawer rear. 18 AWG silicone leads, 150 mm, strain-relieved
+    at caddy exit.
+electrical:
+  configuration: '2S series, 4-wire pack: B0 (0 V), B1 (midpoint), B2 (8.4 V)'
+  max_current_a: Target ≥5 A continuous; Keystone 209 contact current is not published by the vendor. 3 A charge
+    / 4.2 A discharge must be bench-verified ≤45 °C at contacts.
+  contact_resistance: Unpublished; measure 4-wire at 1 A and after 30 min at 3 A.
+  interface: 4× Keystone 209 clips soldered to 18 AWG pigtails; JST-XH 3P for B0/B1/B2 + XT30U for main pair.
+  notes: No spot welding. Caddy must prevent cell reversal; positive end pocket is shallower than negative spring
+    end. BMS mounts on drawer rear, not on caddy.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（caddy 为 PETG 打印件；触点焊盘按 Keystone 209 数据手册自建）
+conflicts:
+- field: COTS 2S 盒 vs 本项目
+  values:
+  - DFRobot FIT0538 / 普通 2S 盒：77.9×40.1×21.4，弹簧触片/26AWG 约 2 A，>3 A 过热；无中点抽头（不可直接用）
+  - 本项目：68×43×21 打印 caddy + Keystone 209 触点，4 线中点抽头，目标 ≥5 A；接触电流待实测
+  urls:
+  - https://www.dfrobot.com.cn/goods-1618.html
+  - https://www.keyelco.com/product.cfm/product_id/1096/p/209
+- field: 待 E3 实测项
+  values:
+  - Keystone 209 触点 3 A/30 min 温升与接触电阻
+  - caddy 装配后电芯轴向窜动 ≤0.5 mm
+  - 抽屉锁扣 500 次插拔后保持力

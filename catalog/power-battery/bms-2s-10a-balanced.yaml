@@ -1,0 +1,53 @@
+id: bms-2s-10a-balanced
+name: 2S 10A 带均衡 BMS（LWS-2S10A-123，4.25 V 精保护）
+sku: LWS-2S10A-123
+source_url: https://lws-pcm.en.made-in-china.com/product/YNsxKRSoSvhX/China-Factory-Direct-Provide-Battery-Management-System-10A-2s-7-4V-Li-ion-Battery-BMS.html
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 6.0
+envelope_mm:
+  length: 48.0
+  width: 8.0
+  height: 2.5
+  notes: PCM size L48 × W8 × T2.5 mm. Long, narrow board mounts on battery drawer rear wall (X 30–78, Z 5–27).
+mounting_holes:
+  pattern: 无安装孔；双面胶 + 2× M2 尼龙压条
+  recommended_screw: M2×4 nylon, 2 pcs（不得进入电芯包络）
+  notes: BMS sits outside cell envelope at drawer rear Y 45.8–49.3; NTC lead routed to cell 2 surface.
+connector_keepout:
+  type: B+/B−/BM/P+/P− 焊盘 + NTC
+  orientation: 沿抽屉后壁横向
+  clearance_mm: 3.0
+  notes: B0/B1/B2 三线到 BMS; P+/P− to XT30U; NTC 10 kΩ B3950 bonded to cell 2 with Kapton.
+electrical:
+  cells_s: 2
+  max_charge_a: 10.0
+  max_discharge_a: 10.0
+  balance: Passive balancing; balance current not published; verify ≥20 mA and balance start ~4.18 V
+  ovp_v: 4.25 ± 0.025 V per cell
+  ovp_release_v: 4.05 ± 0.05 V per cell
+  odp_v: 2.40 ± 0.062 V per cell
+  quiescent_ua: 20
+  interface: Common port P+/P−; B+/B−/BM cell taps
+  notes: Primary selection because OVP max 4.275 V is closest to the ≤4.25 V design target; actual sample must be
+    measured. HX-2S-JH20 (46.7×23×3.15, 10 A, balance) is an easy-to-buy fallback but OVP 4.25–4.35 V, so it needs
+    a sample screening or a Gate 2 tolerance decision.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（模块级；焊盘坐标按实物卡尺）
+conflicts:
+- field: OVP 上限 vs PRD ≤4.25 V
+  values:
+  - LWS-2S10A-123：4.25 ± 0.025 V（max 4.275 V，最接近）
+  - HX-2S-JH20：4.25–4.35 V（max 4.35 V，不满足严格上限；仅作 fallback，需筛选/例外）
+  urls:
+  - https://lws-pcm.en.made-in-china.com/product/YNsxKRSoSvhX/China-Factory-Direct-Provide-Battery-Management-System-10A-2s-7-4V-Li-ion-Battery-BMS.html
+  - https://shillehtek.com/products/hx-2s-jh20-2s-7-4v-18650-lithium-battery-protection-board-10a-with-balancer
+- field: 采购风险
+  values:
+  - LWS 为 BMS 厂定制型号，单片样品需询价/交期确认；若无法单件采购，切 HX-2S-JH20 并做 OVP 筛选
+- field: 待 E3 实测项
+  values:
+  - 单节 OVP/释放电压（2 节分别测）
+  - 3 A 充电 30 min BMS MOSFET 温升
+  - 均衡电流与均衡启动阈值

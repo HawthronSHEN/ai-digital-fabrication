@@ -1,0 +1,44 @@
+id: module-usbc-pd-trigger-ch224k
+name: USB-C PD 诱骗模块（CH224K，固定 12 V，带 PG）
+sku: CH224K-12V-MODULE
+source_url: https://www.wch-ic.com/products/CH224.html
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 4.0
+envelope_mm:
+  length: 31.0
+  width: 20.0
+  height: 5.0
+  notes: Typical CH224K module 31 × 20 × 5 mm; mounts behind front lower-left USB-C, X 10–40, Y 2–7, Z 36–56.
+mounting_holes:
+  pattern: 无安装孔；双面胶 + 扎带
+  recommended_screw: none
+  notes: Board is light; strain-relieve USB-C tail and output wires. Keep 8 mm from battery drawer top (Z 33).
+connector_keepout:
+  type: USB-C 母座 + 输出焊盘 + PG
+  orientation: USB-C 朝前面板；输出焊盘朝内
+  clearance_mm: 8.0
+  notes: Panel USB-C 3 A/60 W; 20 AWG tail; 4 A fuse + TVS on 12 V output; PG open-drain to D12 via divider.
+electrical:
+  input_v: USB-C PD 5–20 V; project requests 12 V only
+  output_v: 12 V fixed (CH224K resistor config)
+  max_current_a: 3.0 A (adapter-limited); module traces/fuse 4 A
+  pg: Open-drain power-good; pull-up 10 kΩ to 3.3 V, divider to D12
+  interface: USB-C input; solder pads 12 V/GND/PG
+  notes: Never request 20 V. If adapter lacks 12 V, CH224K may fall back; firmware must check PG and refuse charge.
+    12 V feeds CN3722 IN+ only, never SYS/battery directly.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（模块级；USB-C 开孔按实物卡尺）
+conflicts:
+- field: 模块尺寸族
+  values:
+  - CH224K module 31×20×5（本卡基线）
+  - IP2721 module 23×12×5（现有 catalog 卡，尺寸更小但无 PG）
+  urls:
+  - https://www.wch-ic.com/products/CH224.html
+- field: 待 E3 实测项
+  values:
+  - 12 V 握手成功率（65 W GaN / 30 W / 5 V-only 适配器）
+  - PG 电平与 D12 分压
+  - 3 A 连续 30 min USB-C 座温升

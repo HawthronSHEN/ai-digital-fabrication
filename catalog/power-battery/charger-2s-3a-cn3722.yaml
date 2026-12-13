@@ -1,0 +1,54 @@
+id: charger-2s-3a-cn3722
+name: 2S 3A CC/CV 充电模块（CN3722，12V/18V 输入，带散热片）
+sku: CN3722-2S-3A-31x45
+source_url: https://shop.rfid-life.com/products/cn3722-3a-mppt-solar-panel-controller-7-4v-8-4v-12v-2s-3s-lithium-li-ion-lithium-battery-charge-control-module-charging
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 22.0
+envelope_mm:
+  length: 45.0
+  width: 31.0
+  height: 20.5
+  notes: 'Vendor: 45 × 31 × 20.5 mm including bottom aluminum heatsink. Mounts on rear wall X 26–71, Y 38–58, Z
+    36–67; heatsink faces rear vents.'
+mounting_holes:
+  pattern: 4× M2.5 安装孔（模块角部）
+  pitch_mm: 39.0
+  diameter_mm: 2.7
+  recommended_screw: M2.5×6 + nylon washer, 4 pcs
+  notes: Standoffs keep PCB 2 mm off rear wall; heatsink fins aligned with 4-slot rear vent. No screw enters battery
+    cell envelope (battery Z ≤20.4, charger Z ≥36).
+connector_keepout:
+  type: IN+/IN−/BAT+/BAT− 焊盘
+  orientation: 沿模块短边出线
+  clearance_mm: 6.0
+  notes: Input from PD 12 V through 4 A fuse/TVS; output to BMS P+/P− with AWG20, 150 mm max. Solder pads strain-relieved
+    with silicone.
+electrical:
+  input_v: 12 V nominal (module also rated 18 V solar; CN3722 IC range 7.5–28 V)
+  output_v: 8.4 V CC/CV for 2S
+  max_charge_a: 3.0 A vendor maximum; >2 A requires enhanced heatsinking
+  efficiency: Not published; target ≥90% at 12 V→8.4 V/3 A; bench-measure input/output power
+  mppt: CN3722 uses constant-voltage MPPT; at a fixed 12 V source the MPPT setpoint must be verified not to fold
+    back below 3 A
+  interface: IN+/IN−/BAT+/BAT− solder pads; no connector
+  notes: 'Conditional GO: 12 V/3 A and 3 A/30 min cell ≤45 °C must be proven on the bench. If output <2.8 A or cell
+    >45 °C, fall back to 2 A (TP5100X 9–12 V) and re-sign Gate 2.'
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（模块级；4× M2.5 孔位按实物卡尺）
+conflicts:
+- field: 12 V 输入下的 3 A 能力
+  values:
+  - 'Vendor: 3 A max, nominal 12 V or 18 V, add heat >2 A'
+  - 'CN3722 IC: 5 A max, 7.5–28 V input, buck charger with MPPT; fixed 12 V may reduce current if MPPT setpoint
+    is above source'
+  urls:
+  - https://shop.rfid-life.com/products/cn3722-3a-mppt-solar-panel-controller-7-4v-8-4v-12v-2s-3s-lithium-li-ion-lithium-battery-charge-control-module-charging
+  - http://www.consonance-elec.com/108.html
+- field: 待 E3 实测项
+  values:
+  - 12 V 输入、8.4 V 电池、CC 3.0 A 连续 30 min
+  - 效率与模块散热片温度（目标 ≤70 °C）
+  - 电芯表面 ≤45 °C（25 °C 环境）
+  - MPPT 在 12 V 固定源下的折返点

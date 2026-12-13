@@ -1,0 +1,50 @@
+id: dcdc-ltc3780-buckboost
+name: LTC3780 四开关升降压模块（3.3/5/9 V 调试轨）
+sku: LTC3780-MODULE-77x46
+source_url: https://www.analog.com/en/products/ltc3780.html
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 45.0
+envelope_mm:
+  length: 77.6
+  width: 46.5
+  height: 15.0
+  notes: 'Vendor module envelope including bottom aluminum plate. Mounts vertically on left inner wall X 8–23, Y
+    10–56.5, Z 36–113.6 (46.5 mm along X? See layout note: board 77.6 along Z, 46.5 along X, 15 along Y).'
+mounting_holes:
+  pattern: 4× M3 安装孔（模块角部）
+  pitch_mm: 70.0
+  diameter_mm: 3.2
+  recommended_screw: M3×6 + nylon washer, 4 pcs
+  notes: Vertical mount on left wall; nylon standoffs isolate heatsink from PETG. No potentiometer access after
+    closure; fixed resistors only.
+connector_keepout:
+  type: IN+/IN−/OUT+/OUT− 焊盘 + 散热片
+  orientation: 沿模块长边出线；散热片朝左壁
+  clearance_mm: 8.0
+  notes: Left wall is clean externally; add internal chimney to top window. Output to debug binding posts via 20
+    AWG, 150 mm.
+electrical:
+  input_v: 6.0–8.4 V battery bus
+  output_v: 3.3 / 5.0 / 9.0 V selectable by fixed resistor taps (no potentiometers)
+  max_current_a: 1.0 A per debug rail; module rated 7 A/80 W, so electrical margin is large
+  efficiency: Typical 95% at 12 V→5 V; measure at 7.4 V→9 V/1 A
+  interface: Solder pads; fixed resistor divider replaces 3 potentiometers; mode selector is a 3-position panel
+    switch or internal jumper
+  notes: Because 3.3/5/9 V spans buck and boost, LTC3780 is the only COTS module retained. Fixed resistor values
+    must be derived on the bench with a dummy load; do not ship potentiometers. Debug rail is not for charging.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（模块级；孔位按实物卡尺）
+conflicts:
+- field: 模块尺寸来源
+  values:
+  - 'Vendor module: 77.6 × 46.5 × 15 mm（含底部铝板）'
+  - 'LTC3780 IC: 4–36 V input, 0.8–30 V output, 4-switch buck-boost'
+  urls:
+  - https://www.analog.com/en/products/ltc3780.html
+- field: 待 E3 实测项
+  values:
+  - 3.3/5/9 V 三档固定电阻值（1 A 负载、±3%）
+  - 7.4 V→9 V/1 A 效率与模块温升
+  - 电位器改固定电阻后的环路稳定性（阶跃负载无过冲）

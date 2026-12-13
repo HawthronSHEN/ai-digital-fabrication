@@ -1,0 +1,43 @@
+id: cell-18650-samsung-25r
+name: 18650 动力型电芯（Samsung INR18650-25R，2S 串联）
+sku: INR18650-25R
+source_url: https://www.imrbatteries.com/samsung-25r-18650-2500mah-20a-battery/
+verified_date: '2026-12-13'
+evidence_level: E1_wiki_only
+mass_g: 45.0
+envelope_mm:
+  diameter: 18.4
+  height: 65.0
+  notes: Nominal 18650; max diameter with wrap 18.4 mm, length 65.0 mm. Two cells axis X, side-by-side in Y; cell
+    pack envelope 65.3 × 36.8 × 18.4 mm with 0.3 mm assembly margin.
+mounting_holes:
+  pattern: N/A（裸电芯；由打印 caddy + 弹簧触点固定）
+  recommended_screw: N/A
+  notes: No spot welding. Cells must remain removable; positive-end keyed pocket and anti-reverse geometry in caddy.
+connector_keepout:
+  type: 轴向正负极端面
+  orientation: 轴向装入 caddy；正极朝 +X 或按丝印统一
+  clearance_mm: 4.0
+  notes: 正极帽与负极壳间距 <1 mm；caddy 内禁金属屑。触点端留 ≥4 mm 弹簧压缩余量。
+electrical:
+  chemistry: NMC
+  nominal_v: 3.6
+  charge_cv_v: 4.2
+  capacity_mah: 2500
+  max_charge_a: 4.0
+  max_discharge_a: 20.0
+  notes: 3.0 A charge = 1.2C, within 4 A rapid-charge rating; 3 A/30 min cell ≤45 °C still requires bench test.
+    2S pack 6.0–8.4 V; BMS OVP ≤4.25 V; matched pair ΔV ≤30 mV before assembly.
+kicad_footprint:
+  name: COTS_External_Module
+  standard_fallback: N/A（电芯无封装；caddy 为 Stage 3 参数化件）
+conflicts:
+- field: 容量/倍率版本
+  values:
+  - Samsung 25R：2500 mAh, 20 A continuous, 4 A max charge（本卡基线）
+  - 同厂 25R2/25R5 批次容量与内阻有差异；混用会破坏 2S 均衡
+- field: 待 E3 实测项
+  values:
+  - 到货单节质量/直径/长度
+  - 3 A 充电 30 min 电芯表面温度（目标 ≤45 °C，25 °C 环境）
+  - 2S 配对压差与 1 kHz 内阻

@@ -237,6 +237,28 @@ class PowerGateFixtureTests(unittest.TestCase):
             self.assertEqual(json.loads(failed.stdout)["status"], "FAIL")
 
 
+    def test_14_boost_underreported_harness_peak_fails(self) -> None:
+        spec = pass_fixture()
+        spec["rails"] = [
+            {
+                "name": "boost_12v_2a",
+                "vin_v": 6.0,
+                "vout_v": 12.0,
+                "i_typ_ma": 1500,
+                "i_peak_ma": 2000,
+                "rated_ma": 3000,
+                "regulator_type": "boost",
+                "pla_clearance_mm": 6.0,
+            }
+        ]
+        # 12V * 2A / (6V * 0.85) = 4.706A input current; declaring 2.2A must fail PWR-BOM-01
+        spec["harness"]["i_peak_a"] = 2.2
+        report = check_power_spec(spec)
+        self.assertEqual(report["status"], "FAIL")
+        self.assertIn("PWR-BOM-01", failure_rule_ids(report))
+        self.assertGreater(report["metrics"]["rail_input_peak_est_a"], 4.5)
+
+
 class PowerPrimitiveTests(unittest.TestCase):
     def test_11_battery_chamber_dimensions_keepout_and_manifold_contract(self) -> None:
         result = power_primitives.battery_chamber_spec([70, 45, 10], "lipo", wall_mm=2.0)
