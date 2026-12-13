@@ -709,7 +709,7 @@ def slice_stls_to_section_svg(
     span_u = max(10.0, max_u - min_u)
     span_z = max(10.0, max_z - min_z)
     pad_u_l = max(14.0, span_u * 0.14)
-    pad_u_r = max(18.0, span_u * 0.18)
+    pad_u_r = max(24.0, span_u * 0.22)
     pad_z_b = max(13.0, span_z * 0.15)
     pad_z_t = max(13.0, span_z * 0.14)
     vu0, vu1 = min_u - pad_u_l, max_u + pad_u_r
@@ -867,13 +867,13 @@ def slice_stls_to_section_svg(
     elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{dim_top_y - 4:.1f}" x2="{ux1:.1f}" y2="{zy0:.1f}" stroke-opacity="0.45"/>')
     elems.append(f'<text class="sec-dim-txt" x="{(ux0 + ux1) / 2:.1f}" y="{dim_top_y - 4:.1f}" text-anchor="middle">{axis_lbl} = {span_u:.1f} mm</text>')
 
-    dim_right_x = min(w - 14.0, ux1 + 22.0)
+    dim_right_x = min(w - 16.0, ux1 + 36.0)
     elems.append(f'<line class="sec-dim" x1="{dim_right_x:.1f}" y1="{zy0:.1f}" x2="{dim_right_x:.1f}" y2="{zy1:.1f}"/>')
     elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{zy0:.1f}" x2="{dim_right_x + 4:.1f}" y2="{zy0:.1f}" stroke-opacity="0.45"/>')
     elems.append(f'<line class="sec-dim" x1="{ux1:.1f}" y1="{zy1:.1f}" x2="{dim_right_x + 4:.1f}" y2="{zy1:.1f}" stroke-opacity="0.45"/>')
     elems.append(
-        f'<text class="sec-dim-txt" x="{dim_right_x + 6:.1f}" y="{(zy0 + zy1) / 2:.1f}" '
-        f'transform="rotate(90 {dim_right_x + 6:.1f} {(zy0 + zy1) / 2:.1f})" text-anchor="middle">H = {span_z:.1f} mm</text>'
+        f'<text class="sec-dim-txt" x="{dim_right_x + 7:.1f}" y="{(zy0 + zy1) / 2:.1f}" '
+        f'transform="rotate(90 {dim_right_x + 7:.1f} {(zy0 + zy1) / 2:.1f})" text-anchor="middle">H = {span_z:.1f} mm</text>'
     )
 
     for r_idx, row in enumerate(legend_rows):

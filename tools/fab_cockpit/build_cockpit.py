@@ -372,6 +372,7 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
 
     # Load genuine KiCad SVG blueprints + optional schematic SVG (v1.4.5: native multi-board pcb.boards)
     pcb = m.get("pcb", {})
+    is_cots_pcb = str(pcb.get("mode", "")).strip().lower() in ("cots_reference", "cots", "reference")
     sch_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["schematic_svg"])[0]) if pcb.get("schematic_svg") else ""
     fcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["fcu_svg"])[0]) if pcb.get("fcu_svg") else ""
     bcu_svg = _read_svg_clean(_resolve_asset(guide_dir, pcb["bcu_svg"])[0]) if pcb.get("bcu_svg") else ""
@@ -538,12 +539,12 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
 
     pcb_dl_fields = (
         ("kicad_sch", "KiCad 原理图源文件 (.kicad_sch)", "pcb"),
-        ("schematic_svg", "电路原理图 SVG", "pcb"),
+        ("schematic_svg", "COTS 接口框图 SVG" if is_cots_pcb else "电路原理图 SVG", "pcb"),
         ("kicad_pcb", "KiCad PCB 源文件", "pcb"),
         ("kicad_dru", "KiCad DRU 规则", "pcb"),
         ("gerber_zip", "Gerber 制造包 ZIP", "gerber"),
-        ("fcu_svg", "F.Cu 顶层蓝图 SVG", "pcb"),
-        ("bcu_svg", "B.Cu 底层蓝图 SVG", "pcb"),
+        ("fcu_svg", "顶面接口参考图 SVG" if is_cots_pcb else "F.Cu 顶层蓝图 SVG", "pcb"),
+        ("bcu_svg", "底面接口参考图 SVG" if is_cots_pcb else "B.Cu 底层蓝图 SVG", "pcb"),
     )
     for k, lbl, dk in pcb_dl_fields:
         h = pcb.get(k)
@@ -891,14 +892,18 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             b_hdr_html = f'<div class="pcb-board-hdr"><strong>{html.escape(b_info["name"])}</strong>{b_desc_html}</div>'
         fcu_id_attr = ' id="paneFcu"' if b_idx == 0 else ''
         bcu_id_attr = ' id="paneBcu"' if b_idx == 0 else ''
-        fcu_body = b_info["fcu_svg"] or "<p style='color:#71717A;'>未提供 F.Cu 蓝图</p>"
-        bcu_body = b_info["bcu_svg"] or "<p style='color:#71717A;'>未提供 B.Cu 蓝图</p>"
+        fcu_empty = "<p style='color:#71717A;'>未提供顶面参考图</p>" if is_cots_pcb else "<p style='color:#71717A;'>未提供 F.Cu 蓝图</p>"
+        bcu_empty = "<p style='color:#71717A;'>未提供底面参考图</p>" if is_cots_pcb else "<p style='color:#71717A;'>未提供 B.Cu 蓝图</p>"
+        fcu_heading = "顶面接口 / 焊盘参考（非铜层）" if is_cots_pcb else "F.Cu 顶层覆铜 + 丝印 + 板框"
+        bcu_heading = "底面接口 / 焊盘参考（非铜层）" if is_cots_pcb else "B.Cu 底层覆铜 + 板框"
+        fcu_body = b_info["fcu_svg"] or fcu_empty
+        bcu_body = b_info["bcu_svg"] or bcu_empty
         pcb_groups_html_list.append(
             f'<div class="pcb-board-group" data-board-id="{b_id_esc}">'
             f'{b_hdr_html}'
             f'<div class="pcb-board-grid pcb-dual">'
-            f'<div class="pcb-pane pane-fcu"{fcu_id_attr}><h4>F.Cu 顶层覆铜 + 丝印 + 板框</h4><div class="svg-stage">{fcu_body}</div></div>'
-            f'<div class="pcb-pane pane-bcu"{bcu_id_attr}><h4>B.Cu 底层覆铜 + 板框</h4><div class="svg-stage">{bcu_body}</div></div>'
+            f'<div class="pcb-pane pane-fcu"{fcu_id_attr}><h4>{fcu_heading}</h4><div class="svg-stage">{fcu_body}</div></div>'
+            f'<div class="pcb-pane pane-bcu"{bcu_id_attr}><h4>{bcu_heading}</h4><div class="svg-stage">{bcu_body}</div></div>'
             f'</div></div>'
         )
     pcb_groups_html = "".join(pcb_groups_html_list)
@@ -960,21 +965,50 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
     else:
         section_cut_html = ""
 
+    sch_heading = (
+        "COTS 板卡电气框图 / 接口示意"
+        if is_cots_pcb
+        else "KiCad 原生电路原理图（板内电气逻辑 · kicad-cli sch export svg）"
+    )
     sch_subblock_html = (
         '<div style="margin-bottom:16px;padding-bottom:14px;border-bottom:1px dashed var(--line);">'
-        '<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">KiCad 原生电路原理图（板内电气逻辑 · kicad-cli sch export svg）</h4>'
+        f'<h4 style="margin:0 0 8px;font-size:13.5px;color:var(--muted);">{sch_heading}</h4>'
         f'<div class="svg-stage">{sch_svg}</div></div>'
     ) if sch_svg else ""
 
+    wiring_subtitle = (
+        "板外线束、供电与接插件连接关系，与 COTS 板卡接口参考独立分离"
+        if is_cots_pcb
+        else "板外线束、供电与接插件连接关系，与板内 KiCad 原理图独立分离"
+    )
     wiring_section_html = f"""
   <section class="sec">
     <div class="sec-h">
       <h2 class="sec-title"><span class="sec-num">04</span> 电子工程标准接线图（板外线束与接插件）</h2>
-      <span style="font-size:12px;color:var(--muted);">板外线束、供电与接插件连接关系，与板内 KiCad 原理图独立分离</span>
+      <span style="font-size:12px;color:var(--muted);">{wiring_subtitle}</span>
     </div>
     <div class="svg-stage">{wiring_svg}</div>
   </section>
     """ if wiring_svg else ""
+
+    pcb_sec_title = (
+        "COTS 主控 / 板卡接口与焊盘参考（非自制 PCB）"
+        if is_cots_pcb
+        else "电路原理图与双面覆铜 PCB 蓝图（KiCad 9 原生导出）"
+    )
+    pcb_tab_dual = "顶/底并排" if is_cots_pcb else "双面并排"
+    pcb_tab_fcu = "仅顶面" if is_cots_pcb else "仅 F.Cu 顶层"
+    pcb_tab_bcu = "仅底面" if is_cots_pcb else "仅 B.Cu 底层"
+    pcb_default_sub = (
+        "COTS 板卡接口参考（无自制 PCB / 无 Gerber / 无 DRC）"
+        if is_cots_pcb
+        else "KiCad 9 原生导出覆铜蓝图"
+    )
+    pcb_pending_html = (
+        '<div class="pending-stage"><strong>⏳ 等待 Stage 3–4 点亮 · COTS 板卡接口参考图</strong>完成实测尺寸与接线约束锁定后，顶/底面接口参考图将自动点亮。</div>'
+        if is_cots_pcb
+        else '<div class="pending-stage"><strong>⏳ 等待 Stage 3–4 点亮 · KiCad 9 双面覆铜 PCB 蓝图</strong>完成原理图 ERC 与 2 层 PCB 布线铺铜（DRC 0 错误）后，F.Cu / B.Cu 蓝图与 Gerber 制造包将自动点亮。</div>'
+    )
 
     page = f"""<!DOCTYPE html>
 <!-- fab-cockpit-builder:v1.5-multipage-cad -->
@@ -1411,16 +1445,16 @@ html[data-theme="dark"] .dl-btn-page {{ background: var(--teal); color: #0B1117;
 
   <section class="sec">
     <div class="sec-h">
-      <h2 class="sec-title"><span class="sec-num">03</span> 电路原理图与双面覆铜 PCB 蓝图（KiCad 9 原生导出）</h2>
+      <h2 class="sec-title"><span class="sec-num">03</span> {pcb_sec_title}</h2>
       <div class="tabs">
-        <button class="tab-btn active" data-pcb="dual" type="button">双面并排</button>
-        <button class="tab-btn" data-pcb="fcu" type="button">仅 F.Cu 顶层</button>
-        <button class="tab-btn" data-pcb="bcu" type="button">仅 B.Cu 底层</button>
+        <button class="tab-btn active" data-pcb="dual" type="button">{pcb_tab_dual}</button>
+        <button class="tab-btn" data-pcb="fcu" type="button">{pcb_tab_fcu}</button>
+        <button class="tab-btn" data-pcb="bcu" type="button">{pcb_tab_bcu}</button>
       </div>
     </div>
     {sch_subblock_html}
-    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">{html.escape(str(pcb.get("title", "KiCad 9 原生导出覆铜蓝图")))}</p>
-    {"" if has_pcb else '<div class="pending-stage"><strong>⏳ 等待 Stage 3–4 点亮 · KiCad 9 双面覆铜 PCB 蓝图</strong>完成原理图 ERC 与 2 层 PCB 布线铺铜（DRC 0 错误）后，F.Cu / B.Cu 蓝图与 Gerber 制造包将自动点亮。</div>'}
+    <p style="margin:0 0 12px;font-size:13px;color:var(--muted);">{html.escape(str(pcb.get("title", pcb_default_sub)))}</p>
+    {"" if has_pcb else pcb_pending_html}
     {pcb_board_bar_html}
     <div id="pcbView" style="{'' if has_pcb else 'display:none;'}">
       {pcb_groups_html}
@@ -2578,10 +2612,13 @@ if (canvas) {{
       if (hoverTip) {{
         if (hov) {{
           const rect = canvas.getBoundingClientRect();
-          hoverTip.style.display = 'block';
-          hoverTip.style.left = Math.min(rect.width - 180, Math.max(8, e.clientX - rect.left + 14)) + 'px';
-          hoverTip.style.top = Math.max(8, e.clientY - rect.top - 28) + 'px';
           hoverTip.innerHTML = `<strong>${{hov.name}}</strong> · ${{hov.size[0].toFixed(1)}}×${{hov.size[1].toFixed(1)}}×${{hov.size[2].toFixed(1)}} mm`;
+          hoverTip.style.display = 'block';
+          const tipW = hoverTip.offsetWidth || 180;
+          const rawLeft = e.clientX - rect.left + 14;
+          const clampedLeft = (rawLeft + tipW > rect.width - 8) ? Math.max(8, e.clientX - rect.left - tipW - 14) : Math.max(8, rawLeft);
+          hoverTip.style.left = Math.min(Math.max(8, rect.width - tipW - 8), clampedLeft) + 'px';
+          hoverTip.style.top = Math.max(8, e.clientY - rect.top - 28) + 'px';
         }} else {{
           hoverTip.style.display = 'none';
         }}

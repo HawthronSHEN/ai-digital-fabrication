@@ -95,7 +95,8 @@
   ],
   "assembly_json": "../design/assembly.json",
   "pcb": {
-    "title": "2 层主控载板（1.6mm · 1oz · 0/45/90° 走线）",
+    "mode": "kicad",
+    "title": "2 层主控载板（1.6mm · 1oz · 0/45/90° 走线；纯 COTS 板卡项目可设 mode: \"cots_reference\"）",
     "kicad_sch": "../electronics/pcb/board.kicad_sch",
     "schematic_svg": "../electronics/pcb/schematic.svg",
     "fcu_svg": "../electronics/pcb/blueprint-top.svg",
@@ -162,7 +163,7 @@
 | **`00`** | 需求基线与边界（Stage 0 PRD） | `prd_summary` | 有值即显示；完整 PRD 在 `doc-prd.html` 阅读 |
 | **`01`** | 外观与工业设计定型（概念方案 + 正交三视图） | `concept_options`、`ortho_image`、`concept_svg` | 任一存在即显示；三视图标定卡紧接概念方案下方展开 |
 | **`02`** | 3D 机械结构装配与 1:1 工程剖面 | `parts`、`context_volumes`、`assembly_steps`、`section_svg` / `section_svgs` | Stage 3 前显示占位；WebGL v2.0 支持量化索引网格、实时 3D 剖切、3D 测距、正交/透视、6 面视图、Gizmo 与全屏；`section_svgs`（兼容单图 `section_svg`）支持交互缩放/平移、坐标读数与 2D 卡尺测距 |
-| **`03`** | 电路原理图与双面覆铜 PCB 蓝图 | `pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg`、`pcb.boards` | 板内原理图与多板 F.Cu/B.Cu 双面蓝图收口在同一板卡章节 |
+| **`03`** | 电路原理图与双面覆铜 PCB 蓝图（或 COTS 板卡接口参考） | `pcb.mode`、`pcb.schematic_svg`、`pcb.fcu_svg`、`pcb.bcu_svg`、`pcb.boards` | 默认 `mode: "kicad"` 渲染板内原理图与 F.Cu/B.Cu 蓝图；若项目仅用 COTS 现成板卡（无自制 PCB），设 `pcb.mode: "cots_reference"` 自动切换章节标题、Tab 与交付标签，无需事后 patch |
 | **`04`** | 电子工程标准接线图（板外线束与接插件） | `wiring_svg` | 仅当存在板外线束图时显示，与板内原理图、工程剖面彻底解耦 |
 | **`05`** | 引脚映射表与 1:1 物料清单（BOM） | `pins`、`bom_csv` | 始终保留 |
 | **`06`** | G1–G5 现场制造验收单与分类交付清单 | `checklist`、`downloads`（支持可选 `group` / `role`） | 按路径去重并自动分为 6 大工艺组（3D 打印 STL / Gerber / KiCad 源码 / 固件 / BOM 与参考模型 / 文档子页），附相对路径、用途与文件大小 |
@@ -171,7 +172,7 @@
 
 1. **三图独立分离**：
    - `pcb.schematic_svg`（推荐由 `kicad-cli sch export svg` 导出）：负责**板内电路原理图**（归属 `03`）；
-   - `pcb.fcu_svg` / `pcb.bcu_svg` 或 `pcb.boards[]`（强制由 `kicad-cli pcb export svg` 导出）：负责**双面覆铜 PCB 蓝图**（归属 `03`，严禁手画简笔画 PCB）；
+   - `pcb.fcu_svg` / `pcb.bcu_svg` 或 `pcb.boards[]`（自制 PCB 强制由 `kicad-cli pcb export svg` 导出；若项目无自制 PCB，可设 `pcb.mode: "cots_reference"` 提供顶/底面接口与焊盘参考图）：负责**双面覆铜 PCB 蓝图或 COTS 板卡接口参考**（归属 `03`，自制 PCB 严禁手画简笔画）；
    - `wiring_svg`（推荐由 `tools/fab_wiring/render_wiring.py` 生成）：负责**板外线束与接插件接线图**（独立归属 `04`）。
 2. **内部 PCB / 关键模组 / 紧固件 `context_volumes` 必填（禁止空壳 3D 视口）**：
    - 凡项目包含 `parts` 且同时包含 `pcb` 或 `hardware_items`，**必须**在 `context_volumes` 中按真实装配坐标填入内部 PCB（圆形板用 `"shape": "cylinder"` + `diameter_mm` + `height_mm`）、关键外购模组与典型螺钉/铜柱参考体；若留空，编译器将输出 `[FAB-COCKPIT][WARN]`。
