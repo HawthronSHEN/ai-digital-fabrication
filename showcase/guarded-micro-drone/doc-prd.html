@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<!-- fab-cockpit-subpage:v1.5 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一页纸 PRD（Gate 0–1） · 桌面 FDM 室内防撞护圈微型无人机</title>
+<style>
+:root {
+  --bg: #FBF8F1; --card: #FFFFFF; --ink: #18181B; --muted: #52525B;
+  --line: #E4E4E7; --accent: #D97706; --accent-soft: #FEF3C7;
+  --green: #059669; --green-soft: #D1FAE5; --teal: #0F766E;
+  --red: #DC2626; --red-soft: #FEE2E2;
+  --surface-soft: #F5F2EB; --code-bg: #F4F4F5;
+}
+html[data-theme="dark"] {
+  --bg: #0D1117; --card: #161B22; --ink: #E6EDF3; --muted: #8B949E;
+  --line: #30363D; --accent: #F59E0B; --accent-soft: #3B2A11;
+  --green: #34D399; --green-soft: #0D3326; --teal: #2DD4BF;
+  --red: #F87171; --red-soft: #3B1219;
+  --surface-soft: #1C232D; --code-bg: #21262D;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.7; }
+#fabThemeBtn {
+  position: fixed; top: 14px; right: 112px; z-index: 9998;
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--card); color: var(--ink);
+  padding: 5px 11px; font-size: 12px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.14); line-height: 1.2;
+}
+#fabThemeBtn:hover { border-color: var(--accent); }
+.topbar {
+  position: sticky; top: 0; z-index: 900;
+  background: var(--card); border-bottom: 1.5px solid var(--line);
+  padding: 10px 20px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding-right: 210px;
+}
+.nav-back {
+  text-decoration: none; color: var(--ink); background: var(--accent-soft);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+  padding: 4px 12px; font-size: 12.5px; font-weight: 800;
+}
+.nav-back:hover { background: var(--accent); color: #FFF; }
+.nav-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nav-pill {
+  text-decoration: none; color: var(--muted); background: var(--surface-soft);
+  border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 10px; font-size: 12px; font-weight: 700;
+}
+.nav-pill:hover { border-color: var(--accent); color: var(--ink); }
+.nav-pill.active { background: var(--teal); color: #FFF; border-color: var(--teal); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 24px 20px 64px; }
+.page-hero {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px;
+  padding: 22px 26px; box-shadow: 4px 4px 0 var(--ink); margin-bottom: 22px;
+}
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+.page-hero h1 { margin: 4px 0 6px; font-size: 26px; line-height: 1.25; }
+.page-hero .sub { margin: 0; font-size: 14px; color: var(--muted); }
+.toc-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.toc-bar a {
+  text-decoration: none; font-size: 12px; font-weight: 600; color: var(--teal);
+  background: var(--surface-soft); border: 1px solid var(--line); border-radius: 6px;
+  padding: 2px 8px;
+}
+.toc-bar a:hover { border-color: var(--teal); }
+.doc-card, .sec {
+  background: var(--card); border: 1.5px solid var(--ink); border-radius: 16px;
+  padding: 22px 26px; margin-bottom: 20px;
+}
+.doc-card h1 { font-size: 22px; margin: 22px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.doc-card h2 { font-size: 18px; margin: 22px 0 10px; padding-bottom: 5px; border-bottom: 1px dashed var(--line); color: var(--ink); }
+.doc-card h3 { font-size: 15.5px; margin: 16px 0 8px; color: var(--teal); }
+.doc-card h4 { font-size: 14px; margin: 12px 0 6px; }
+.doc-card p { margin: 8px 0; font-size: 14px; }
+.doc-card ul, .doc-card ol { margin: 8px 0 12px; padding-left: 22px; font-size: 14px; }
+.doc-card li { margin: 4px 0; }
+.doc-card li.task-li { list-style: none; margin-left: -18px; }
+.doc-card .task-box { display: inline-block; width: 18px; font-weight: 700; color: var(--teal); }
+.doc-card li.task-done { color: var(--muted); }
+.doc-card blockquote {
+  margin: 12px 0; padding: 10px 14px; border-left: 4px solid var(--accent);
+  background: var(--surface-soft); border-radius: 0 8px 8px 0; font-size: 13.5px;
+}
+.doc-card hr { border: 0; border-top: 1px dashed var(--line); margin: 18px 0; }
+.code-block { margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface-soft); }
+.code-lang { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 12px; border-bottom: 1px solid var(--line); text-transform: uppercase; }
+.code-block pre { margin: 0; padding: 12px 14px; overflow-x: auto; font-size: 12.5px; line-height: 1.55; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 12.5px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.code-block pre code { background: transparent; padding: 0; }
+.table-wrap { overflow-x: auto; margin: 10px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--surface-soft); font-weight: 700; white-space: nowrap; }
+.sec-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.sec-title { margin: 0; font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.sec-num { background: var(--accent-soft); color: #92400E; border: 1px solid var(--ink); border-radius: 7px; padding: 1px 7px; font-size: 12px; }
+.verdict-box { border-radius: 14px; padding: 16px 20px; border: 2px solid var(--ink); margin-bottom: 20px; }
+.verdict-ready { background: var(--green-soft); border-color: var(--green); }
+.verdict-conditional { background: var(--accent-soft); border-color: var(--accent); }
+.verdict-blocked { background: var(--red-soft); border-color: var(--red); }
+.verdict-badge { display: inline-block; font-size: 13px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--card); border: 1.5px solid currentColor; margin-bottom: 6px; }
+.verdict-ready .verdict-badge { color: var(--green); }
+.verdict-conditional .verdict-badge { color: #92400E; }
+.verdict-blocked .verdict-badge { color: var(--red); }
+.batch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.batch-card { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.batch-card.batch-go { border-left: 5px solid var(--green); }
+.batch-card.batch-wait { border-left: 5px solid var(--accent); }
+.batch-card h4 { margin: 0 0 8px; font-size: 14px; }
+.batch-card ul { margin: 0; padding-left: 18px; font-size: 13px; }
+.batch-card li { margin: 4px 0; }
+.dl-btn {
+  display: inline-block; text-decoration: none; font-size: 12px; font-weight: 700;
+  color: var(--ink); background: var(--surface-soft); border: 1.5px solid var(--ink);
+  border-radius: 7px; padding: 3px 10px; white-space: nowrap;
+}
+.dl-btn:hover { background: var(--accent-soft); }
+.chk-list { display: flex; flex-direction: column; gap: 8px; }
+.chk-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--surface-soft); font-size: 13px; }
+.chk-gate { font-weight: 800; background: var(--ink); color: #FFF; padding: 2px 7px; border-radius: 6px; font-size: 11px; }
+html[data-theme="dark"] .page-hero, html[data-theme="dark"] .doc-card, html[data-theme="dark"] .sec { border-color: #30363D; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
+html[data-theme="dark"] .verdict-conditional .verdict-badge { color: var(--accent); }
+html[data-theme="dark"] .nav-back { border-color: var(--accent); color: var(--accent); }
+html[data-theme="dark"] .nav-back:hover { background: var(--accent); color: #111827; }
+html[data-theme="dark"] .nav-pill.active { background: var(--teal); color: #0B1117; }
+html[data-theme="dark"] .sec-num { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+html[data-theme="dark"] .chk-gate { background: var(--accent); color: #111827; }
+html[data-theme="dark"] .dl-btn { border-color: var(--line); }
+html[data-theme="dark"] code { color: #FDE68A; }
+@media print { #fabThemeBtn, #fabLangBar, .topbar { display: none !important; } .wrap { max-width: 100%; padding: 0; } }
+</style>
+</head>
+<body>
+<button id="fabThemeBtn" type="button" title="切换浅色图纸 / 深色暗房模式">🌙 暗房</button>
+<header class="topbar">
+  <a class="nav-back" href="index.html">← 返回驾驶舱主页</a>
+  <nav class="nav-pills" aria-label="Companion Pages"><a class="nav-pill" href="manufacturing.html">制造计划与工艺卡</a><a class="nav-pill active" href="doc-prd.html">一页纸 PRD</a><a class="nav-pill" href="doc-measurement-plan.html">Stage 2 实测计划</a><a class="nav-pill" href="doc-firmware.html">固件与刷写说明</a><a class="nav-pill" href="doc-print-jobs.html">打印作业单</a></nav>
+</header>
+<main class="wrap">
+  <section class="page-hero">
+    <div class="kicker">桌面 FDM 室内防撞护圈微型无人机 (v0.5) · 独立离线工程子页</div>
+    <h1>一页纸 PRD（Gate 0–1）</h1>
+    <p class="sub">源文件相对路径：../prd.md · 已由驾驶舱编译器转为离线阅读页面</p>
+    <div class="toc-bar" aria-label="Table of Contents"><a href="#sec-2">0. 结论先行</a><a href="#sec-3">1. 产品一句话与使用场景</a><a href="#sec-4">2. 核心交互与状态机（5 态，Betaflight 原生能力，不自写飞控）</a><a href="#sec-5">3. 功能边界（做与不做）</a><a href="#sec-6">4. Stage 2/3 物理、供电与制造约束</a><a href="#sec-7">5. 硬件选型（全部来自 `catalog/micro-uav/`，E1；到货升 E3）</a><a href="#sec-8">6. Stage 1 外观比选与正交标定（B 已选，Gate 1 已签）</a><a href="#sec-9">7. Stage 4 门禁计划（必须贴完整 JSON）</a><a href="#sec-10">8. 风险登记与备选降级</a><a href="#sec-11">9. 人类签核</a><a href="#sec-12">Gate 0（已通过 · 2026-12-13）</a><a href="#sec-13">Gate 1（已通过 · 2026-12-13）</a><a href="#sec-14">Gate 2/3（已通过 · 2026-12-13）</a><a href="#sec-15">Gate 4（条件通过 · 2026-12-13）</a></div>
+  </section>
+  <article class="doc-card"><h1 id="sec-1">桌面 FDM 室内防撞护圈微型无人机 · 一页纸 PRD</h1>
+<blockquote>仓库基线：<code>ai-digital-fabrication</code> <strong>v0.9.0</strong>（<code>0ac9f9e</code>）｜文档版本：<code>v0.4</code>｜日期：2026-12-13<br><strong>Gate 0 已签核；Gate 1 已签核（B 骨架护圈 + 几何语义）。</strong> Stage 2 约束已锁定为 <code>LOCKED_PROVISIONAL_E1</code>；Stage 3 三件 STL、质量/CG、双正交剖面、DFM/UAV 门禁已产出。<strong>Gate 2/3 已签核（2026-12-13）</strong>；Stage 4 正跑真引擎门禁，T/W 仍待护圈内台架。</blockquote>
+<h2 id="sec-2">0. 结论先行</h2>
+<ul><li><strong>构型</strong>：2S 1103 11000KV ×4 + 45 mm 三叶桨 + 85 mm 轴距 + 四护圈一体 FDM 机架 + COTS AIO。</li><li><strong>依据</strong>：<code>knowledge/domains/micro-uav.md</code> §3.3 与 <code>research/RES-0017</code> §3.3「保守首选：2S 室内护圈机」。</li><li><strong>明确否决</strong>：1S 0802SE + 40 mm 方案（FDM 机架重量无解；v0.8.8 实测打印件 34.26 g、AUW 67.7 g，已被领域包列为 FAIL 案例）；抽屉/卡舌电池仓（<code>UAV-MASS-02</code> 禁用）；自制飞控 PCB、注塑件、3S。</li><li><strong>Stage 3 实测（STL 体积 × 1.27 g/cm³，非实称）</strong>：打印件 <strong>8.62 g</strong>（frame 5.80 / deck 1.00 / skid 1.83），加 0.3 g 紧固件余量 8.92 g；AUW <strong>59.43 g</strong>；电池占比 <strong>43.9%</strong>；CG <code>[0.303, 0.559, 17.194] mm</code>，<strong>cg_z = -0.806 mm</strong>（桨平面 18.0 下方），水平偏移 0.64 mm。<code>PIT-001</code> 已按真实质量表闭环，不再贴线。</li><li><strong>当前最大未闭环项</strong>：3.6 V/节带载 T/W 未测（<code>uav-spec.json</code> 的 <code>motor_thrust_3v6_g = null</code>）。Stage 4 必须在真实打印护圈内做台架，T/W ≥2.5 才放行首飞；不得用估算值。</li></ul>
+<h2 id="sec-3">1. 产品一句话与使用场景</h2>
+<ul><li><strong>项目名称</strong>：桌面 FDM 室内防撞护圈微型无人机（<code>02-guarded-micro-drone</code>）。</li><li><strong>体验</strong>：在 3×3 m 客厅 / 教室空地，0.5–1.5 m 高度慢速绕障飞行；撞墙、撞桌腿、撞椅背由四只护圈吸收，不伤人或损坏家具；一块 2S 450 mAh 电池飞 4–5 min，换电 ≤10 s。</li><li><strong>目标使用者</strong>：本人室内练习 + 创客工作坊教学演示（20 人以内围观，飞行距人 ≥2 m）。</li></ul>
+<h2 id="sec-4">2. 核心交互与状态机（5 态，Betaflight 原生能力，不自写飞控）</h2>
+<div class="table-wrap"><table><thead><tr><th>状态</th><th>触发条件</th><th>声光反馈</th><th>动力行为</th><th>约束</th></tr></thead><tbody><tr><td><code>BOOT</code> 自检</td><td>装电池 / XT30 上电</td><td>蜂鸣 2 短，ELRS 对频灯常亮</td><td>四电机停转</td><td>桨未装时也禁止解锁</td></tr><tr><td><code>ARMED</code> 待飞</td><td>油门最低 + 解锁开关</td><td>LED 常亮</td><td>怠速 ≤5%，电机可手停</td><td>必须在 <code>Motors</code> 页验向之后</td></tr><tr><td><code>FLIGHT</code> 飞行</td><td>推油门离地</td><td>LED 常亮</td><td>Angle 自稳，限高 3 m、限速 ≤2 m/s</td><td>悬停油门目标 ≤50%</td></tr><tr><td><code>LOWBATT</code> 低电</td><td>单节 ≤3.40 V（<code>vbat_warning=340</code>）</td><td>LED 闪 + 蜂鸣间歇</td><td>动力保留，30 s 内必须降落</td><td><code>vbat_min=320</code>，LiHV <code>vbat_max=430</code></td></tr><tr><td><code>FAILSAFE</code> 失控</td><td>关控 / 丢包</td><td>蜂鸣长响</td><td><strong>DROP：≤1 s 四电机停转</strong></td><td><code>failsafe_procedure=DROP</code>、<code>failsafe_off_delay≤15</code></td></tr></tbody></table></div>
+<blockquote>无 GPS 机型不设返航；失控即坠落，靠护圈与 ≤1.5 m 飞行高度保证安全。<code>runaway_takeoff_prevention=ON</code>、<code>crash_recovery=OFF</code>。</blockquote>
+<h2 id="sec-5">3. 功能边界（做与不做）</h2>
+<p><strong>本期必做（MVP）</strong></p>
+<ul><li class="task-li task-done"><span class="task-box">☑</span>单件 FDM 机架：四护圈 + 单梁减重窗机臂 + 中心 AIO 环 + 电机座 + 4 根电池柱一体，<code>connected_components == 1</code>，护圈用 <code>make_arc_ring()</code> / <code>make_tube()</code>，禁用重心扇面 <code>loft()</code>。</li><li class="task-li task-done"><span class="task-box">☑</span>可拆电池甲板 + 魔术贴绑带（<code>velcro_strap</code>）+ 硅胶防滑垫，三面限位、单边间隙 ≤0.3 mm。</li><li class="task-li task-done"><span class="task-box">☑</span>COTS 动力与飞控：BetaFPV F4 2-3S 20A AIO V1（ELRS）+ 1103 11000KV ×4 + Gemfan 45 mm 三叶桨。</li><li class="task-li task-done"><span class="task-box">☑</span>电源：2S 450 mAh LiHV、XT30、<strong>470 µF / 25 V</strong> 低 ESR 电容（按真实克重 1.8 g 计入 BOM）。</li><li class="task-li task-done"><span class="task-box">☑</span>Betaflight 配置基线（含 <code>UAV-SAFE-01~04</code> 全部键值）+ 接线图 + 5 步装配说明（Stage 4 静态基线；实机刷写后必须 <code>diff all</code> 对照）。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>Stage 4 真门禁</strong>：<code>dfm_gate</code> / <code>budget_gate</code> / <code>uav_gate --bom --bf-dump</code> / <code>visual_gate</code> / <code>package_gate</code> 已 PASS（ZIP 98 files / 6 HTML / 0 broken）。</li><li class="task-li task-open"><span class="task-box">☐</span><strong>驾驶舱与 ZIP（进行中）</strong>：驾驶舱 00–06 全章节 + 6 目录制造 ZIP + 复现说明书（Stage 4/5；驾驶舱已升 v0.4，ZIP 待生成）。</li></ul>
+<p><strong>本期明确不做</strong></p>
+<ul><li class="task-li task-open"><span class="task-box">☐</span>FPV 摄像头 / 图传 / 天线（纯目视，省 10–15 g）。</li><li class="task-li task-open"><span class="task-box">☐</span>自制飞控或 ESC PCB（全 COTS，不自制）。</li><li class="task-li task-open"><span class="task-box">☐</span>注塑、CNC、激光切割结构件（只有 A1 与焊台）。</li><li class="task-li task-open"><span class="task-box">☐</span>抽屉 / 卡舌 / 滑轨电池仓（红线禁用）。</li><li class="task-li task-open"><span class="task-box">☐</span>GPS、避障、光流、LED 灯带、折叠机构、3S 动力。</li></ul>
+<h2 id="sec-6">4. Stage 2/3 物理、供电与制造约束</h2>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>锁定值</th><th>依据 / 备注</th></tr></thead><tbody><tr><td>轴距（对角电机中心距）</td><td><strong>85.0 mm</strong></td><td>用户 Q2 选定；电机中心 <code>(±30.05, ±30.05)</code></td></tr><tr><td>桨径 / 叶数</td><td><strong>45.0 mm / 3 叶</strong>，1.5 mm 轴孔</td><td><code>prop-40mm-45mm-65mm-envelopes.yaml</code>；以 BOM 为准</td></tr><tr><td>护圈内径 / 径向 gap</td><td><strong>49.0 mm / 2.0 mm</strong></td><td><code>UAV-AERO-01</code>；实际 STL 内半径 24.49，gap 1.99</td></tr><tr><td>桨平面 / 上下净空</td><td><strong>z=18.0</strong>；上 2.1、下 3.0 mm 贯通</td><td><code>UAV-AERO-02</code>；护圈壁 1.0 mm，圈高 1.0–19.5</td></tr><tr><td>护圈结构</td><td>底环 1.0–1.8、顶环 18.7–19.5；3 竖筋 + 3 条 L 腿（90/210/330°）</td><td>骨架护圈 B；R≥2.0 根部</td></tr><tr><td>外形包络（STL）</td><td><strong>111.1 × 111.1 × 35.3 mm</strong></td><td>前/侧跨度 111.1；对角最大半径 68.0；H/D≈0.318</td></tr><tr><td>打印件重量（STL 实算）</td><td><strong>8.62 g</strong>（frame 5.80 + deck 1.00 + skid 1.83）</td><td>加 0.3 g 紧固件余量 8.92 g ≤10.0 g</td></tr><tr><td>AUW / 电池占比</td><td><strong>59.43 g / 43.9%</strong></td><td>电池 26.1 g；≤85 g 硬上限、≤45% 红线</td></tr><tr><td>3.6 V/节带载 T/W</td><td><strong>PENDING（≥2.5 才放行）</strong></td><td><code>uav-spec.json</code> 的 <code>motor_thrust_3v6_g=null</code>；Stage 4 台架</td></tr><tr><td>电池</td><td>LAVA 2S 450 mAh 75C，26.1 g，63×15.5×13.5 mm，XT30</td><td>E1；落位 z=21.1–34.6，中心 27.85</td></tr><tr><td>电容</td><td>470 µF / 25 V 低 ESR，≈1.8 g</td><td><code>UAV-PWR-02</code>：≥220 µF、耐压 ≥17.4 V</td></tr><tr><td>主电源线</td><td>20 AWG，≤80 mm，正负绞合</td><td><code>UAV-PWR-03</code>；禁跨陀螺仪 10×10 mm</td></tr><tr><td>电机相线</td><td>30 AWG 原厂 32 mm，不延长</td><td>1103 <code>cable_length=32 mm</code></td></tr><tr><td>电机螺钉</td><td>M1.6×4，电机座局部厚 2.8 mm → 旋入 1.2 mm</td><td><code>UAV-PROP-03</code>：0.8 ≤ p ≤ 1.5</td></tr><tr><td>AIO 安装</td><td>4×M2×6 + M2 grommet；30×30 板框、中心 26×26 孔距待实测</td><td>AIO 卡 E1；孔距 M1 实测项</td></tr><tr><td>甲板/撬板紧固</td><td>甲板 2×M2×8 对角 + 2×Ø2 定位销；撬板 2×M2×3 + 2×Ø2 销</td><td>8 颗结构螺钉（不含 12 颗电机 M1.6）</td></tr><tr><td>打印工艺</td><td>Bambu Lab A1，0.4 mm 喷嘴；PETG-CF；0.16–0.20 mm 层高；3 壁；0–15% 填充</td><td><code>UAV-STRUCT-02</code> E_XY ≥3.0 GPa</td></tr><tr><td>装配可维护性</td><td>拆 2 颗甲板螺钉 + 1 条绑带即可接触 AIO、XT30、电容、四电机插头</td><td>无壳内盲操</td></tr></tbody></table></div>
+<p><strong>电源树</strong>：<code>2S XT30 → 470 µF → AIO VBAT → 4×ESC → 1103</code>；AIO 5 V BEC → ELRS RX；USB-C 仅地面配置，飞行时断开。</p>
+<p><strong>结构分件（B 方案，3 件打印）</strong>：<code>frame-body</code>（四护圈 + 单梁减重窗机臂 + 中心 AIO 环 + 电机座 + 4 根电池柱，单连通，5.80 g）、<code>battery-deck</code>（40×24×1.0，1.00 g）、<code>bottom-skid</code>（40×40×1.0，AIO 护板 + 着陆撬，1.83 g）；结构螺钉 8 颗 + 电机螺钉 12 颗。</p>
+<p><strong>Z 栈（装配坐标，mm）</strong>：撬板 0–1.0 → 机架板 1.0–3.8 → 电机 3.8–17.8 → 桨平面 18.0 → 护圈 1.0–19.5 → 甲板 20.1–21.1 → 电池 21.1–34.6 → 绑带 34.6–35.3。甲板底面 20.1 = 桨平面 +2.1，满足 AERO-02 上方 2.0；电池底面 21.1 = 桨平面 +3.1。</p>
+<h2 id="sec-7">5. 硬件选型（全部来自 <code>catalog/micro-uav/</code>，E1；到货升 E3）</h2>
+<div class="table-wrap"><table><thead><tr><th>子系统</th><th>型号</th><th>关键尺寸 / 克重</th><th>数量</th><th>证据</th></tr></thead><tbody><tr><td>飞控 / ESC</td><td>BetaFPV F4 2-3S 20A AIO V1（Serial ELRS 2.4G）</td><td>5.92 g；30×30 板框，26×26 孔距；XT30；20 A 持续 / 25 A 峰值</td><td>1</td><td><code>betafpv-f4-2-3s-20a-aio-elrs.yaml</code></td></tr><tr><td>电机</td><td>BetaFPV 1103 11000KV</td><td>3.3 g；φ8.5 分布圆 3×M1.6；总高 14 mm；2S only</td><td>4</td><td><code>motor-1103-11000kv.yaml</code></td></tr><tr><td>桨</td><td>Gemfan 45 mm 3 叶（1.5 mm 轴）</td><td>0.4225 g/片；桨距 38.1 mm</td><td>4（2 正/2 反按转向装）</td><td><code>prop-40mm-45mm-65mm-envelopes.yaml</code>；<strong>电机本体不分 CW/CCW</strong></td></tr><tr><td>电池</td><td>BetaFPV LAVA 2S 450 mAh 75C</td><td>26.1 g；63×15.5×13.5 mm；XT30 + JST-XH</td><td>1</td><td><code>battery-2s-450mah-xt30.yaml</code></td></tr><tr><td>滤波电容</td><td>470 µF / 25 V 低 ESR 铝电解</td><td>≈1.8 g</td><td>1</td><td><code>UAV-PWR-02</code></td></tr><tr><td>绑带</td><td>20 mm 硅胶防滑魔术贴</td><td>≈0.8 g</td><td>1</td><td><code>UAV-MASS-02</code> 允许项</td></tr><tr><td>结构螺钉</td><td>M2×6 ×4（AIO）、M2×8 ×2（甲板）、M2×3 ×2（撬板）</td><td>8 颗</td><td>—</td><td>按 2.8 mm boss / 1.0 mm 甲板配长</td></tr><tr><td>电机螺钉</td><td>M1.6×4</td><td>12 颗（3/颗）</td><td>—</td><td>电机卡</td></tr><tr><td>Grommet</td><td>M2 橡胶减震</td><td>4</td><td>—</td><td>AIO 软安装</td></tr></tbody></table></div>
+<blockquote>所有 <code>mass_g</code> 均为官方页 E1 数据；到货必须卡尺 + 电子秤实测，把 E1 升到 E3 后再锁定 <code>genome.json</code>。BOM 的 <code>unit_price_cny</code> 目前留空，Stage 4 询价后填，不用估算价冒充。</blockquote>
+<h2 id="sec-8">6. Stage 1 外观比选与正交标定（B 已选，Gate 1 已签）</h2>
+<div class="table-wrap"><table><thead><tr><th>方案</th><th>设计语言</th><th>预估打印</th><th>核心优点</th><th>主要代价</th></tr></thead><tbody><tr><td><strong>A 气泡护圈</strong></td><td>圆润一体</td><td>~2.0 h · 11–12 g</td><td>撞击面最连续、护圈刚度最高、单件装配</td><td>超 10 g 预算；四圈连桥易误封桨盘</td></tr><tr><td><strong>B 骨架护圈</strong>（已选）</td><td>轻量桁架</td><td>STL 实算 8.62 g</td><td>最易守住 10 g；桨盘 0 阻塞；开裂可见</td><td>侧向保护面积较小，必须做 1.2 m 撞墙/跌落</td></tr><tr><td><strong>C 积木护圈</strong></td><td>模块化双色</td><td>~2.2 h · 10.5–11.5 g</td><td>护圈单只可换，工作坊耗材友好</td><td>卡扣增重与间隙振动；5 件打印</td></tr></tbody></table></div>
+<p><strong>Stage 1B 三视图标定（<code>ortho_measure.py analyze --outer-d 112</code>，<code>status=PASS</code>）</strong></p>
+<div class="table-wrap"><table><thead><tr><th>指标</th><th>FRONT</th><th>SIDE</th><th>判定</th></tr></thead><tbody><tr><td>高度</td><td>33.97 mm</td><td>34.97 mm</td><td>高度误差 <strong>0.0%</strong> ≤12%</td></tr><tr><td>宽度</td><td>211 px</td><td>205 px</td><td>宽度误差 <strong>2.9%</strong> ≤12%</td></tr><tr><td>H/D</td><td>0.303</td><td>0.312</td><td>设计 0.310，差 0.007 ≤0.06</td></tr><tr><td>收底比</td><td>0.678</td><td>0.688</td><td>取 FRONT 0.678</td></tr><tr><td>顶面倾角</td><td>0.1°</td><td>3.8°</td><td>取 FRONT 0.1°；SIDE 为电池引线外挑</td></tr></tbody></table></div>
+<ul><li>TOP 宽度偏差 <strong>6.4%</strong>，仅用于确认四圈对称，<strong>禁止用于外径/内径标定</strong>（<code>scale_source_rule = FRONT_OR_SIDE_ONLY</code>）。</li><li>设计 H=34.7 mm（Gate 1 基线）；Stage 2 z 栈落定后实际 H=35.3 mm，仍在 ±3 mm 特征契约内；+0.6 mm 来自甲板 20.1 + 电池 13.5 + 绑带 0.7 的实数堆叠。</li><li><code>visual_features</code> / <code>uav</code> / <code>mass_budget</code> / <code>fit_tolerances</code> 已写入 <code>electronics/pcb/constraints.yaml</code>；原始测量 JSON 见 <code>design/ortho_measure.json</code>（<code>status=PASS</code>）。</li></ul>
+<p><strong>几何语义（Gate 1 已确认）</strong>：① 打印分件 3 件（<code>frame-body</code> / <code>battery-deck</code> / <code>bottom-skid</code>）+ 8 颗结构螺钉；② 四电机轴竖直，中心 <code>(±30.05, ±30.05)</code>，桨平面 <code>z=18.0</code>（Stage 1 示意值 17.0 已按 z 栈修正），电池沿 Y 纵向居中；③ 全件 PETG-CF 不透光，无灯罩/灯带，金属件仅螺钉。</p>
+<h2 id="sec-9">7. Stage 4 门禁计划（必须贴完整 JSON）</h2>
+<div class="code-block"><div class="code-lang">bash</div><pre><code># 1) 结构 DFM：水密、单连通、最小壁厚、微零件、外包络半径
+#    注意：四角护圈的真实最大半径 = 30.05√2 + 25.5 = 68.0 mm，
+#    不是 bbox 半宽 55.55；--max-radius 必须 ≥68.0（当前 68.5）。
+python3 tools/fab_gates/dfm_gate.py projects/02-guarded-micro-drone/design/exports --max-radius 68.5
+
+# 2) 跨文件预算：STL 体积 vs genome.json、BOM 行算术、catalog 引用
+python3 tools/fab_gates/budget_gate.py projects/02-guarded-micro-drone --density 1.27
+
+# 3) 领域物理/几何/安全：3.6V 带载 T/W、CG、电池固定、护圈 gap、桨盘通透、单连通、BOM、BF dump
+python3 tools/fab_gates/uav_gate.py \
+  --spec projects/02-guarded-micro-drone/design/uav-spec.json \
+  --stl projects/02-guarded-micro-drone/design/exports/frame-body.stl \
+  --bom projects/02-guarded-micro-drone/electronics/pcb/bom.csv \
+  --bf-dump projects/02-guarded-micro-drone/firmware/bf_dump.txt
+
+# 4) 驾驶舱视觉体检（Playwright 截图）
+python3 tools/fab_gates/visual_gate.py projects/02-guarded-micro-drone
+
+# 5) 制造 ZIP 解压后 0 断链
+python3 tools/fab_gates/package_gate.py projects/02-guarded-micro-drone/releases/delivery.zip</code></pre></div>
+<p><strong>Stage 3 已跑结果</strong>：</p>
+<ul><li><code>dfm_gate</code>：<code>status=PASS</code>，<code>stl_count=3</code>，<code>open_edges=0</code>，<code>non_manifold_edges=0</code>，<code>winding_mismatches=0</code>，<code>all_outward_normals=true</code>，<code>disconnected_parts=[]</code>；警告：deck 0.79 cm³ 微件、frame 底接触率 &lt;0.35（骨架机架预期）。</li><li><code>uav_gate</code>：<code>status=PASS</code>，<code>failure_count=0</code>，<code>warning_count=0</code>；4 rotor <code>0/24 blocked rays</code>、<code>airflow_blockage_pct=0.0</code>；4 个 <code>guard_inner_r_mm=24.49</code>、<code>tip_gap_mm=1.99</code>；<code>battery_mass_ratio=0.439</code>；<code>cg_z_offset_mm=-0.81</code>；<code>motor_screw_penetration_mm=1.2</code>。<code>--bom</code> / <code>--bf-dump</code> 已带，<code>betaflight.parsed_keys=34</code>，<code>failure_count=0</code> / <code>warning_count=0</code>。<strong>T/W 未评估</strong>（<code>motor_thrust_3v6_g=null</code>）；另有 <code>uav_gate-proxy-demo.json</code> 仅演示 T/W 分支（159.99 g/电机、T/W 10.77），不作放行依据。</li></ul>
+<p><strong>Stage 4 已跑结果（2026-12-13）</strong>：</p>
+<ul><li><code>budget_gate</code>：<code>status=PASS</code>，<code>stl_count=3</code>，<code>stl_total_volume_cm3=6.791</code>，<code>estimated_printed_mass_g=8.62</code>，<code>bom_rows=14</code>，<code>warnings=[]</code>，<code>failures=[]</code>。</li><li><code>uav_gate</code>：<code>status=PASS</code>，<code>failure_count=0</code>，<code>warning_count=0</code>，<code>betaflight.parsed_keys=34</code>；4 rotor 均 <code>0/24 blocked rays</code>、<code>airflow_blockage_pct=0.0</code>；<code>guard_inner_r_mm=24.49</code>、<code>tip_gap_mm=1.99</code>；<code>battery_mass_ratio=0.439</code>；<code>cg_z_offset_mm=-0.81</code>；<code>motor_screw_penetration_mm=1.2</code>。<strong>T/W 未评估</strong>（<code>motor_thrust_3v6_g=null</code>）；<code>uav_gate-proxy-demo.json</code> 的 159.99 g/电机、T/W 10.77 仅验证分支，不作放行。</li><li><code>visual_gate</code>：<code>status=PASS</code>；<code>pcb_fcu</code>/<code>pcb_bcu</code>/<code>wiring</code>/<code>concept</code>/<code>section</code>/<code>ortho_sheet</code>/<code>dfm_multiview</code>/<code>cockpit_3d</code> 全部 PASS；<code>cockpit_audit</code> 无 NaN SVG，3D canvas 正常。</li><li><code>package_gate</code>：<code>status=PASS</code>；<code>releases/delivery.zip</code> 98 files / 6 HTML / <code>total_broken_links=0</code> / 26.2 MB；ZIP 保留 <code>guide/</code>、<code>design/</code>、<code>electronics/</code>、<code>schematic/</code>、<code>firmware/</code>、<code>manufacturing/</code>、<code>generators/</code>、<code>log/</code>、<code>reports/</code> 相对路径。</li></ul>
+<p><strong>放行口径</strong>：五道门禁全部 <code>status=PASS</code>（允许 <code>WARN</code> 但必须逐条解释并记入 <code>log/pitfalls.yaml</code>）；任一 <code>FAIL</code> 不得宣布交付。</p>
+<h2 id="sec-10">8. 风险登记与备选降级</h2>
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>风险</th><th>触发判据</th><th>状态 / 备选</th></tr></thead><tbody><tr><td>R1</td><td><strong>CG 偏正</strong></td><td><code>uav_gate</code> 报 <code>cg_z &gt; 0</code></td><td><strong>已闭环</strong>：STL 质量表 + 底部撬板 + 电池柱，实际 <code>cg_z=-0.806</code>；<code>PIT-001</code> fixed</td></tr><tr><td>R2</td><td>护圈内推力不足</td><td>台架 3.6 V/节总推力 &lt;2.5×AUW</td><td><strong>待台架</strong>：① 减重；② 换 GF 45 mm 2 叶；③ 放宽 AUW 至 85 g 但必须实测重算</td></tr><tr><td>R3</td><td>打印件超 10 g</td><td><code>budget_gate</code> / 实称</td><td><strong>已闭环</strong>：STL 8.62 g；待首件实称确认</td></tr><tr><td>R4</td><td>护圈共振 / 撞击断臂</td><td>60 s 悬停画面 jello、跌落测试</td><td>待打样：① 根部 R≥2.0；② 竖筋；③ PETG-CF 换 PLA-CF 仅限低速验证</td></tr><tr><td>R5</td><td>AIO 板框尺寸官方未标</td><td>到货实测偏差 &gt;1 mm</td><td>待实测：按实测重画中心环，不按记忆建模</td></tr><tr><td>R6</td><td>3D 剖面 Y=0 切不到四角护圈</td><td>剖面只见中心空腔</td><td>已加补充 <code>xz-guards-detail.svg</code>（Y=30.05，仅切 rim）；连续护圈看 3D 视口</td></tr></tbody></table></div>
+<h2 id="sec-11">9. 人类签核</h2>
+<h3 id="sec-12">Gate 0（已通过 · 2026-12-13）</h3>
+<ul><li class="task-li task-done"><span class="task-box">☑</span><strong>需求签核</strong>：场景、5 态状态机、MVP 边界、85 mm / 2S 1103 / PETG-CF / 纯目视已确认。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>风险签核</strong>：接受 R1 的“底部撬板配平”路径，同意 Stage 3 以真实质量表计算 CG，不以估算值过关。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>制造边界签核</strong>：仅 Bambu A1（0.4 mm，PETG/PETG-CF/PLA）+ 焊台；无注塑、无自制 PCB。</li></ul>
+<h3 id="sec-13">Gate 1（已通过 · 2026-12-13）</h3>
+<ul><li class="task-li task-done"><span class="task-box">☑</span><strong>外观方案三选一</strong>：<strong>B 骨架护圈</strong>。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>正交三视图标定</strong>：<code>status=PASS</code>，高度误差 0.0%、宽度误差 2.9%，<code>visual_features</code> 与 <code>uav</code> 红线已写入 <code>constraints.yaml</code>。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>几何语义三行确认</strong>：打印分件 3 件 + 8 颗结构螺钉 / 电机中心与桨平面 / 全件 PETG-CF 不透光。</li></ul>
+<h3 id="sec-14">Gate 2/3（已通过 · 2026-12-13）</h3>
+<ul><li class="task-li task-done"><span class="task-box">☑</span><strong>Stage 2 约束</strong>：<code>constraints.yaml</code> 为 <code>LOCKED_PROVISIONAL_E1</code>，M1–M5 未实测项已列 <code>measurement-plan.md</code>，未伪造 E3。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>Stage 3 三件 STL</strong>：frame 5.80 g / deck 1.00 g / skid 1.83 g；AUW 59.43 g；CG -0.81 mm；DFM/UAV PASS。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>双正交剖面</strong>：<code>section-yz.svg</code>（X=0）与 <code>section-xz.svg</code>（Y=0）为 1:1 真实 STL 切片；<code>xz-guards-detail.svg</code> 为补充，仅切 rim。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>Gate 2/3 签核</strong>：用户 2026-12-13 确认通过；进入 Stage 4 五道真门禁。T/W 台架未过前不得首飞。</li></ul>
+<h3 id="sec-15">Gate 4（条件通过 · 2026-12-13）</h3>
+<ul><li class="task-li task-done"><span class="task-box">☑</span><strong>硬门禁</strong>：DFM（水密/单连通/包络）、BUDGET（STL 体积×密度/BOM 行算术）、UAV（桨盘通透/护圈 gap/CG/电池固定/BOM/BF dump）、VISUAL（8 张 QA 图 + 驾驶舱审计）均 PASS。</li><li class="task-li task-done"><span class="task-box">☑</span><strong>静态交付</strong>：3 件 STL、双正交 1:1 剖面、板外接线图、COTS AIO 顶/底接口参考、Betaflight 4.4.3 基线、打印作业单、驾驶舱 v0.5/Stage 5、制造 ZIP（26.2 MB，98 files，0 broken）。</li><li class="task-li task-open"><span class="task-box">☐</span><strong>未闭环（不得首飞）</strong>：COTS 到货 E3 实测（M1–M5）、护圈内 3.6 V/节 T/W ≥2.5、首件实称/配合、BOM 询价与交期。</li><li><strong>放行口径</strong>：Gate 4 <strong>条件通过</strong>——可打印/采购/做静态装配；T/W 与首件未过前不得装桨首飞。任何人不得把 <code>uav_gate-proxy-demo.json</code> 当作 45 mm 护圈实测。</li></ul></article>
+</main>
+
+<script>
+(function initSubpageTheme() {
+  const btn = document.getElementById('fabThemeBtn');
+  if (!btn) return;
+  function applyTheme(t) {
+    const isDk = t === 'dark';
+    document.documentElement.dataset.theme = isDk ? 'dark' : 'light';
+    btn.textContent = isDk ? '☀ 浅色' : '🌙 暗房';
+    try { localStorage.setItem('fab_theme', t); } catch (e) {}
+  }
+  btn.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  const q = new URLSearchParams(window.location.search).get('theme');
+  let savedT = null;
+  try { savedT = localStorage.getItem('fab_theme'); } catch (e) {}
+  if (q === 'dark' || (!q && savedT === 'dark')) applyTheme('dark');
+})();
+</script>
+
+
+<!-- FAB_COCKPIT_I18N -->
+<style>
+  #fabLangBar {
+    position: fixed;
+    top: 14px;
+    right: 16px;
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(251, 248, 241, 0.96);
+    border: 1.5px solid #1F2937;
+    border-radius: 999px;
+    box-shadow: 0 4px 12px rgba(31, 41, 55, 0.14);
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  }
+  #fabLangBar button {
+    border: 0;
+    background: transparent;
+    color: #1F2937;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    line-height: 1.2;
+  }
+  #fabLangBar button.active {
+    background: #1F2937;
+    color: #FFFFFF;
+  }
+  html[data-theme="dark"] #fabLangBar {
+    background: rgba(22, 27, 34, 0.96);
+    border-color: #484F58;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  }
+  html[data-theme="dark"] #fabLangBar button {
+    color: #E6EDF3;
+  }
+  html[data-theme="dark"] #fabLangBar button.active {
+    background: #F59E0B;
+    color: #111827;
+  }
+</style>
+<div id="fabLangBar" role="group" aria-label="Language switch">
+  <button type="button" id="fabLangZh" class="active">中文</button>
+  <button type="button" id="fabLangEn">EN</button>
+</div>
+<script>
+(function () {
+  const EXACT = {
+    "桌面/门牌两用低功耗毫米波墨水屏状态看板": "mmWave E-Paper Desk/Door Status Sign",
+    "端侧 AI 视觉双轴桌面追踪云台": "Edge AI Dual-Axis Vision Tracking Gimbal",
+    "桌面智能语音交互终端 · FA-VOICE-HUB": "Desktop AI Voice Hub · FA-VOICE-HUB",
+    "互动语音智能垃圾桶 · doudou-bin": "Hybrid-Process Smart Sorting Bin · doudou-bin",
+    "机械含羞草（Mechanical Mimosa）": "Mechanical Mimosa Desk Lamp",
+    "机械含羞草 v0.9.12（双动力制造交付版）": "Mechanical Mimosa v0.9.12 (Dual-Drive Fabrication Edition)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱 (V0.4)": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT (V0.4)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱 (V0.5)": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT (V0.5)",
+    "柴火创客空间 × SEEED STUDIO · 数字制造交互驾驶舱": "CHAIHUO MAKERSPACE × SEEED STUDIO · DIGITAL FABRICATION COCKPIT",
+    "适用场景": "Use Case",
+    "所需制造设备": "Lab Machines Required",
+    "供电与安全预算": "Power & Safety Budget",
+    "可维护性指标": "Serviceability",
+    "等轴测": "Isometric",
+    "正视": "Front",
+    "侧视": "Side",
+    "俯视": "Top",
+    "零件矩阵：关": "Parts Matrix: Off",
+    "零件矩阵：开": "Parts Matrix: On",
+    "爆炸系数": "Explode",
+    "特征棱线": "Crease Edges",
+    "幽灵透视 (Ghost)": "Ghost / X-Ray",
+    "参考壳/板卡": "Reference Shell",
+    "重置视角": "Reset View",
+    "居中聚焦": "Focus (F)",
+    "仅看此件": "Isolate (I)",
+    "退出独显": "Exit Isolate",
+    "隐藏此件": "Hide (H)",
+    "下载 STL": "Download STL",
+    "显示全部": "Show All",
+    "单击选中 · 双击或点 🎯 独显聚焦 · 👁 隐藏": "Click select · Double-click / 🎯 isolate · 👁 hide",
+    "左键旋转 · 右键/Shift平移 · 滚轮缩放 · 点击/双击零件聚焦独显": "Orbit (Left) · Pan (Right/Shift) · Zoom (Scroll) · Click/Dbl-Click to Inspect",
+    "分步细化装配引导（步内点选零件高亮，双击可独显聚焦）": "Step-by-Step Assembly Guide (click highlight, double-click isolate)",
+    "点击上方步骤号或「下一步」开始逐层拆解装配；单击或双击任意零件即可近距离聚焦独显。": "Click a step or 'Next' to inspect layer by layer; click or double-click any part to zoom & isolate.",
+    "← 上一步": "← Prev",
+    "下一步 →": "Next →",
+    "▶ 自动播放": "▶ Auto Play",
+    "⏸ 暂停播放": "⏸ Pause",
+    "整机视图": "Full View",
+    "3D 打印与结构件": "3D-Printed & Structural Parts",
+    "自制 PCB 板卡": "Custom PCBs",
+    "外购电子与模组": "COTS Electronics & Modules",
+    "标准五金紧固件": "Hardware & Fasteners",
+    "标准五金与紧固件": "Hardware & Fasteners",
+    "03 电子工程接线图与工程剖面 / 概念图": "03 Wiring Diagram, Cross-Section & Concept Views",
+    "分步细化装配引导（步内点选零件高亮，不跳转整机）": "Step-by-Step Assembly Guide (click parts to highlight)",
+    "左键旋转 · 滚轮缩放 · 支持零件矩阵平铺与分步装配引导": "Drag to orbit · Scroll to zoom · Parts Matrix & step-by-step assembly",
+    "点击上方步骤号或「下一步」开始逐层拆解装配；也可点击右上角「零件矩阵」一键平铺清点全部零件。": "Click a step number or 'Next' to inspect assembly layer by layer, or toggle 'Parts Matrix' to lay out all parts.",
+    "01 交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）": "01 Interactive 3D Assembly Viewport (WebGL · Offline STL)",
+    "02A KiCad 原生电路原理图（板内电气逻辑）": "02A Native KiCad 9 Schematic (On-Board Circuit Logic)",
+    "02 KiCad 原生双面覆铜 PCB 蓝图（F.Cu / B.Cu）": "02 Native KiCad 9 2-Layer Copper-Pour PCB Blueprints (F.Cu / B.Cu)",
+    "03 电子工程接线图与外观概念图": "03 Engineering Wiring Diagram & Concept Sketch",
+    "04 引脚映射表与 1:1 物料清单（BOM）": "04 Pinout Table & 1:1 Bill of Materials (BOM)",
+    "05 G1–G5 现场制造验收单与源文件下载": "05 G1–G5 Lab Verification Checklist & Source Downloads",
+    "⚡ 重要待办与待拍板决策（Action Required）": "⚡ Pending Decisions & Open Actions",
+    "阻塞待修": "Blocker",
+    "待拍板": "Decision",
+    "待实测": "Verify",
+    "待采购": "Procure",
+    "00 需求基线与边界（Stage 0 PRD）": "00 Requirements Baseline & Scope (Stage 0 PRD)",
+    "外观与工业设计方案对比（Stage 1 Concept Options）": "Industrial Design Concept Options (Stage 1)",
+    "外观与工业设计定型（概念方案 + 正交三视图）": "Industrial Design & Orthographic 3-View (Stage 1)",
+    "Stage 1 外观方案对比与正交三视图标定，拍板后进入参数化 3D 建模": "Stage 1 concept comparison & orthographic 3-view calibration before parametric 3D CAD",
+    "Stage 1B 正交三视图标定卡（FRONT | SIDE | TOP）": "Stage 1B Orthographic 3-View Reference Sheet (FRONT | SIDE | TOP)",
+    "1:1 真实 STL 工程剖面图（壁厚 / 轴插入 / 接口穿孔核验）": "1:1 Real STL Cross-Section (Wall Thickness / Shaft Engagement / Port Clearance)",
+    "3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）": "3D Mechanical Assembly & 1:1 Cross-Section (WebGL · Offline STL)",
+    "电路原理图与双面覆铜 PCB 蓝图（KiCad 9 原生导出）": "KiCad 9 Schematic & 2-Layer Copper-Pour PCB Blueprints",
+    "KiCad 原生电路原理图（板内电气逻辑 · kicad-cli sch export svg）": "Native KiCad 9 Schematic (On-Board Logic · kicad-cli sch export svg)",
+    "电子工程标准接线图（板外线束与接插件）": "Engineering Wiring Diagram (Off-Board Harnesses & Connectors)",
+    "板外线束、供电与接插件连接关系，与板内 KiCad 原理图独立分离": "Off-board harnesses, power rails & connectors, separated from on-board KiCad schematic",
+    "点击卡片对比风格与制造权衡，拍板后进入参数化 3D 建模": "Click a card to compare form & fabrication trade-offs before parametric 3D CAD",
+    "推荐方案": "Recommended",
+    "已选定": "Selected",
+    "S0 需求 PRD": "S0 PRD",
+    "S1 外观与方案": "S1 Concept ID",
+    "S2 实测与约束": "S2 Specs & Lock",
+    "S3 机电软生成": "S3 CAD/PCB/FW",
+    "S4 硬门禁体检": "S4 Hard Gates",
+    "S5 交付就绪": "S5 Ready",
+    "🌙 暗房": "🌙 Dark",
+    "☀ 浅色": "☀ Light",
+    "仅 F.Cu 顶层": "F.Cu Top Only",
+    "仅 B.Cu 底层": "B.Cu Bottom Only",
+    "F.Cu 顶层覆铜 + 丝印 + 板框": "F.Cu Top Copper + Silkscreen + Edge",
+    "B.Cu 底层覆铜 + 板框": "B.Cu Bottom Copper + Edge",
+    "顶层（F.Cu + 丝印）": "Top Layer (F.Cu + Silkscreen)",
+    "底层（B.Cu 覆铜）": "Bottom Layer (B.Cu Copper Pour)",
+    "双面并排": "Side-by-Side",
+    "电子工程接线图": "Engineering Wiring Diagram",
+    "外观概念图": "Concept Sketch",
+    "引脚映射表": "Pinout Mapping",
+    "1:1 物料清单（BOM）": "1:1 Bill of Materials (BOM)",
+    "源文件下载": "Manufacturing File Downloads",
+    "G1–G5 现场制造与验收进度（自动保存在浏览器）": "G1–G5 Lab Fabrication & Verification Checklist (Auto-Saved)",
+    "标准 EE 电源树与 5 路防呆线束图 5 路防呆接插件 · 轮辐 4 大开放扇区": "Standard EE Power Tree & 5-Channel Keyed Harness Diagram",
+    "v0.9.12 双路线电路原理图、2 层双面覆铜布线图与丝印检视器 KiCad 9.0.6 0错误 · 双面覆铜 · Gerber ZIP": "v0.9.12 Dual-Route Schematics, 2L Copper-Pour PCB & Silkscreen Inspector",
+    "v0.9.12 实物制造与操作手册（点击即弹窗阅读，零 .md 源码）": "v0.9.12 Fabrication & Operation Manuals (Formatted In-Page Reader)",
+    "v0.9.12 制造交付包（一键下载分类 ZIP + 6 大标准目录）": "v0.9.12 Fabrication Packages (One-Click ZIP + 6 Standard Folders)",
+    "Live 3D 工程视图卡片 单源真相 · 取代过期 2D 矢量插图": "Live 3D Engineering View Cards (Single Source of Truth)",
+    "← 返回驾驶舱主页": "← Back to Cockpit Home",
+    "制造计划与工艺卡": "Manufacturing Plan",
+    "制造计划与工艺卡（Manufacturing Plan）": "Manufacturing Plan & Fabrication Playbook",
+    "查看完整制造计划 →": "Open Manufacturing Plan →",
+    "打开完整制造计划 →": "Open Manufacturing Plan →",
+    "📋 打开完整制造计划与工艺卡 →": "📋 Open Manufacturing Plan & Playbook →",
+    "打开固件烧录指引 →": "Open Firmware & Flashing Guide →",
+    "独立工程子页：": "Companion Pages:",
+    "G1–G5 现场制造验收单与分类交付清单": "G1–G5 Lab Verification Checklist & Categorized Delivery Matrix",
+    "全部制造与工程文件（按用途分组 · 相对路径本地交付）": "All Fabrication & Engineering Files (Grouped by Role · Local Relative Delivery)",
+    "文件与相对路径": "File & Relative Path",
+    "用途与去向": "Role & Destination",
+    "大小": "Size",
+    "操作": "Action",
+    "下载": "Download",
+    "打开阅读 →": "Read Page →",
+    "下载 Gerber": "Download Gerber",
+    "01 · 3D 打印件 STL": "01 · 3D-Printable STLs",
+    "02 · PCB 制板包（Gerber）": "02 · PCB Fabrication Packages (Gerber)",
+    "03 · 电子工程源文件与蓝图": "03 · Electronics Sources & Blueprints",
+    "04 · 固件源码与烧录指引": "04 · Firmware & Flashing Guide",
+    "05 · BOM 与 3D 装配参考模型（⚠️ 勿直接打印）": "05 · BOM & 3D Assembly Reference Models (⚠️ Do Not Print)",
+    "06 · 工程文档、制造计划与避坑账本": "06 · Engineering Docs, Manufacturing Plan & Pitfalls Ledger",
+    "分批启动路线图": "Phased Fabrication Roadmap",
+    "✅ 批次 A｜现在即可启动": "✅ Batch A | Ready to Start Now",
+    "⏳ 批次 B｜需等实物核验 / 采购后定稿": "⏳ Batch B | Gated Pending Verification / Procurement",
+    "✅ 现在即可启动": "✅ Ready to Start Now",
+    "⏳ 需核验/采买后再定稿": "⏳ Gated Pending Verification",
+    "3D 打印工艺卡（仅含可打印件 · 已隔离 PCB 参考模型）": "3D Printing Job Sheet (Printable STLs Only · PCB Ref Models Isolated)",
+    "PCB 制板下单参数卡": "PCB Ordering Specification",
+    "采购与备料清单（1:1 BOM）": "Procurement & 1:1 BOM",
+    "焊接、烧录与首次限流通电顺序": "Soldering, Flashing & Current-Limited Bring-up",
+    "总装顺序与 G1–G5 现场验收闭环": "Assembly Sequence & G1–G5 Lab Acceptance"
+  };
+
+  const REPLACE_RULES = [
+    [/^外观与工业设计定型（概念方案 \+ 正交三视图）$/, "Industrial Design & Orthographic 3-View (Stage 1)"],
+    [/^3D 机械结构装配与 1:1 工程剖面（WebGL 硬件深度缓冲 · 真 STL）$/, "3D Mechanical Assembly & 1:1 Cross-Section (WebGL · Offline STL)"],
+    [/^电路原理图与双面覆铜 PCB 蓝图（KiCad 9 原生导出）$/, "KiCad 9 Schematic & 2-Layer Copper-Pour PCB Blueprints"],
+    [/^电子工程标准接线图（板外线束与接插件）$/, "Engineering Wiring Diagram (Off-Board Harnesses & Connectors)"],
+    [/^交互式 3D 装配视口（WebGL 硬件深度缓冲 · 真 STL 离线渲染）$/, "Interactive 3D Assembly Viewport (WebGL · Offline STL)"],
+    [/^KiCad 原生电路原理图（板内电气逻辑）$/, "Native KiCad 9 Schematic (On-Board Circuit Logic)"],
+    [/^KiCad 原生双面覆铜 PCB 蓝图（F\.Cu \/ B\.Cu）$/, "Native KiCad 9 2-Layer Copper-Pour PCB Blueprints (F.Cu / B.Cu)"],
+    [/^电子工程接线图与外观概念图$/, "Engineering Wiring Diagram & Concept Sketch"],
+    [/^电子工程接线图与工程剖面 \/ 概念图$/, "Wiring Diagram, Cross-Section & Concept Views"],
+    [/^引脚映射表与 1:1 物料清单（BOM）$/, "Pinout Table & 1:1 Bill of Materials (BOM)"],
+    [/^G1–G5 现场制造验收单与源文件下载$/, "G1–G5 Lab Verification Checklist & Source Downloads"],
+    [/^整机装配总览（共\s*(\d+)\s*步）$/, "Full Assembly Overview ($1 Steps)"],
+    [/^第\s*(\d+)\s*步$/, "Step $1"],
+    [/^全部板卡\s*\((\d+)\)$/, "All Boards ($1)"],
+    [/^(\d+)\s*项待处理$/, "$1 open"],
+    [/^(\d+)\s*项$/, "$1 items"],
+    [/^整机装配\s*·\s*(\d+)\s*件\s*STL/, "Full Assembly · $1 STLs"],
+    [/包络\s*/, "Envelope "],
+    [/^零件矩阵：关$/, "Parts Matrix: Off"],
+    [/^零件矩阵：开$/, "Parts Matrix: On"]
+  ];
+
+  const savedOrig = new WeakMap();
+  let currentLang = "zh";
+
+  function translateString(s) {
+    const t = s.trim();
+    if (!t) return null;
+    if (Object.prototype.hasOwnProperty.call(EXACT, t)) {
+      return s.replace(t, EXACT[t]);
+    }
+    let out = t;
+    let changed = false;
+    for (const [re, rep] of REPLACE_RULES) {
+      if (re.test(out)) {
+        out = out.replace(re, rep);
+        changed = true;
+      }
+    }
+    return changed ? s.replace(t, out) : null;
+  }
+
+  function walkTextNodes(root, fn) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode(node) {
+        const p = node.parentElement;
+        if (!p) return NodeFilter.FILTER_REJECT;
+        const tag = p.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || p.closest("#fabLangBar")) {
+          return NodeFilter.FILTER_REJECT;
+        }
+        return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    let n;
+    while ((n = walker.nextNode())) fn(n);
+  }
+
+  function applyLang(lang) {
+    currentLang = lang;
+    const isEn = lang === "en";
+    document.documentElement.lang = isEn ? "en" : "zh-CN";
+    walkTextNodes(document.body, (node) => {
+      if (!savedOrig.has(node)) savedOrig.set(node, node.nodeValue);
+      const orig = savedOrig.get(node);
+      if (isEn) {
+        const tr = translateString(orig);
+        if (tr !== null) node.nodeValue = tr;
+      } else {
+        node.nodeValue = orig;
+      }
+    });
+    document.getElementById("fabLangZh").classList.toggle("active", !isEn);
+    document.getElementById("fabLangEn").classList.toggle("active", isEn);
+    try { localStorage.setItem("fab_lang", lang); } catch (e) {}
+  }
+
+  document.getElementById("fabLangZh").addEventListener("click", () => applyLang("zh"));
+  document.getElementById("fabLangEn").addEventListener("click", () => applyLang("en"));
+
+  // Re-translate dynamic button text (e.g., Parts Matrix toggle / Step transitions) when in EN mode
+  const btnMatrix = document.getElementById("btnMatrix");
+  if (btnMatrix) {
+    btnMatrix.addEventListener("click", () => {
+      if (currentLang === "en") {
+        setTimeout(() => {
+          const tr = translateString(btnMatrix.textContent || "");
+          if (tr) btnMatrix.textContent = tr;
+        }, 0);
+      }
+    });
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get("lang");
+  let saved = null;
+  try { saved = localStorage.getItem("fab_lang"); } catch (e) {}
+  if (q === "en" || (!q && saved === "en")) {
+    applyLang("en");
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -278,7 +278,7 @@
         <button class="lang-btn active" id="btnZh" type="button">中文</button>
         <button class="lang-btn" id="btnEn" type="button">English</button>
       </div>
-      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.8.7</div>
+      <div class="kicker">Chaihuo Makerspace × Seeed Studio · AI Digital Fabrication v0.9.0</div>
       <h1 data-en="AI Digital Fabrication Showcase">AI 数字制造成果陈列馆</h1>
       <p class="sub" data-en="These are not concept renders—they are real engineering deliverables built by human makers and AI Agents on our Fab Academy hard-gate foundation: interactive offline WebGL 3D assemblies, one-click Parts Matrix, step-by-step assembly guides, native KiCad 9 schematics, and 2-layer copper-pour PCB blueprints.">
         这里展示的不是概念渲染图，而是由人类创客与 AI Agent 基于同一套 Fab Academy 硬门禁底座生成的真实工程交付包：
@@ -327,27 +327,53 @@
 
       <article class="card featured">
         <div>
-          <a class="card-thumb dual cockpit-link" data-base="knob-light-pomodoro/index.html" href="knob-light-pomodoro/index.html">
-            <img class="thumb-render" src="thumbs/thumb-knob-light-pomodoro.jpg" alt="Lantern Light-Column Pomodoro Timer (Selected ID Render)" loading="lazy" />
-            <img class="thumb-cad" src="thumbs/thumb-knob-light-pomodoro-3d.png" alt="Lantern Light-Column Pomodoro Timer (3D CAD Model)" loading="lazy" />
+          <a class="card-thumb dual cockpit-link" data-base="guarded-micro-drone/index.html" href="guarded-micro-drone/index.html">
+            <img class="thumb-render" src="thumbs/thumb-guarded-micro-drone.jpg" alt="85 mm Guarded Indoor Micro-Drone (Selected ID Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-guarded-micro-drone-3d.png" alt="85 mm Guarded Indoor Micro-Drone (WebGL v2.0 3D CAD)" loading="lazy" />
             <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D CAD">选定效果图 · 悬停看 3D 实模</span>
-            <span class="thumb-badge cad-label" data-en="3D CAD Assembly">3D 装配实模</span>
+            <span class="thumb-badge cad-label" data-en="WebGL v2.0 3D Assembly">WebGL v2.0 3D 装配</span>
           </a>
           <div class="tag-row">
-            <span class="tag ok" data-en="First v1.5 Multi-Page Cockpit · v0.8.7">首个 v1.5 多页驾驶舱 · v0.8.7</span>
-            <span class="tag v12" data-en="3-Board PCB + 4-Page Offline Pack">三板并列 PCB + 4 页离线联跳</span>
+            <span class="tag ok" data-en="UAV Domain Pack · v0.9.0">无人机领域包 · v0.9.0</span>
+            <span class="tag v12" data-en="WebGL v2.0 + 6-Page Offline Pack">WebGL v2.0 + 6 页离线联跳</span>
+          </div>
+          <h3 data-en="85 mm Guarded Indoor Micro-Drone">85 mm 室内安全带护圈微型无人机</h3>
+          <p data-en="First end-to-end UAV Domain Pack run (DeepSeek V4.1 Flash): 85 mm wheelbase, 45 mm 3-blade props, 8.62 g PETG-CF skeleton prop-guard frame, 59.43 g AUW, cg_z −0.81 mm, and 6 linked offline pages.">首个无人机领域包全流程盲测范例（DeepSeek V4.1 Flash）：85 mm 轴距 + 45 mm 三叶桨、8.62 g PETG-CF 骨架护圈机架、整机 AUW 59.43 g、重心 cg_z −0.81 mm，含 6 页离线文档联跳。</p>
+          <ul class="metrics">
+            <li data-en="&lt;strong&gt;Aero &amp; Mechanics&lt;/strong&gt;: 3 strictly 2-manifold PETG-CF STLs (8.62 g) · 96/96 rotor rays clear (0% blockage) · 1.99 mm tip gap"><strong>气动与结构</strong>：3 件严格 2-流形 PETG-CF STL（8.62 g）· 96/96 桨盘射线 0% 遮挡 · 桨尖间隙 1.99 mm</li>
+            <li data-en="&lt;strong&gt;Power &amp; COTS&lt;/strong&gt;: 2S 450 mAh LiHV (43.9% mass ratio) + 1103 11000KV ×4 + COTS F4 20A AIO + 34 Betaflight keys"><strong>动力与电控</strong>：2S 450 mAh LiHV（电池占比 43.9%）+ 1103 11000KV ×4 + COTS F4 20A AIO + 34 项 Betaflight 配置</li>
+            <li data-en="&lt;strong&gt;Interactive &amp; Docs&lt;/strong&gt;: WebGL v2.0 3D clipping/measure + 1:1 section caliper · 6 pages (&lt;a href=&quot;guarded-micro-drone/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;guarded-micro-drone/doc-prd.html&quot;&gt;PRD&lt;/a&gt; · &lt;a href=&quot;guarded-micro-drone/doc-firmware.html&quot;&gt;BF&lt;/a&gt;)"><strong>交互与多页文档</strong>：WebGL v2.0 实时剖切/测距 + 1:1 剖面卡尺 · 内置离线子页（<a href="guarded-micro-drone/manufacturing.html">制造计划</a> · <a href="guarded-micro-drone/doc-prd.html">需求书</a> · <a href="guarded-micro-drone/doc-firmware.html">飞控配置</a>）</li>
+          </ul>
+        </div>
+        <div class="card-foot">
+          <a class="open-link cockpit-link" data-base="guarded-micro-drone/index.html" data-en="Open v2.0 Cockpit →" href="guarded-micro-drone/index.html">打开 v2.0 驾驶舱 →</a>
+          <span class="meta-note" data-en="02-guarded-micro-drone · UAV Gate PASS">02-guarded-micro-drone · UAV 门禁全过</span>
+        </div>
+      </article>
+
+      <article class="card featured">
+        <div>
+          <a class="card-thumb dual cockpit-link" data-base="knob-light-pomodoro/index.html" href="knob-light-pomodoro/index.html">
+            <img class="thumb-render" src="thumbs/thumb-knob-light-pomodoro.jpg" alt="Lantern Light-Column Pomodoro Timer (Selected ID Render)" loading="lazy" />
+            <img class="thumb-cad" src="thumbs/thumb-knob-light-pomodoro-3d.png" alt="Lantern Light-Column Pomodoro Timer (WebGL v2.0 Translucent CAD)" loading="lazy" />
+            <span class="thumb-badge render-label" data-en="ID Render · Hover for 3D CAD">选定效果图 · 悬停看 3D 实模</span>
+            <span class="thumb-badge cad-label" data-en="WebGL v2.0 Translucent CAD">WebGL v2.0 半透装配</span>
+          </a>
+          <div class="tag-row">
+            <span class="tag ok" data-en="Upgraded to v0.9.0 Pipeline · v2.1">新管线升级 · v0.9.0</span>
+            <span class="tag v12" data-en="WebGL v2.0 + 3-Board PCB + 4 Pages">WebGL v2.0 + 三板并列 + 4 页联跳</span>
           </div>
           <h3 data-en="Lantern Light-Column Pomodoro Timer">旋钮灯光番茄钟（提灯沙漏光柱版）</h3>
-          <p data-en="First v1.5 multi-page offline cockpit (4 linked pages: 3D Cockpit + Manufacturing Plan + PRD + Firmware Arch): Ø60 × H60.8 mm lantern silhouette, twist-to-set 5–60 min, hourglass light-column countdown, and 3 real 2-layer PCBs.">首个 v1.5 离线多页驾驶舱范例（4 页互链：3D 驾驶舱 + 制造计划 + 需求说明书 + 固件架构）：Ø60 × H60.8 mm 提灯造型，拧旋钮设 5–60 分钟，光柱自上而下如沙漏退去，配三块真实两层 PCB。</p>
+          <p data-en="Upgraded on the v0.9.0 pipeline (WebGL v2.0 clipping/measure + 1:1 section caliper + translucent light column opacity 0.45): Ø60 × H60.8 mm lantern silhouette, 49.3 g printed mass, Z-band 6/6 aligned, and 3 real 2-layer PCBs.">基于 v0.9.0 新管线升级（WebGL v2.0 实时剖切/测距 + 1:1 剖面毫米卡尺 + 半透光柱 opacity 0.45）：Ø60 × H60.8 mm 提灯造型，49.3 g 打印质量，特征级 Z-band 6/6 对齐（漂移 0.04 mm），配三块真实两层 PCB。</p>
           <ul class="metrics">
-            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 4 strictly 2-manifold STLs + 4 real PCB 3D models · 6/6 insertion paths clear · IoU 0.869"><strong>结构</strong>：4 件严格 2-流形 STL + 4 件真实 PCB 模型入矩阵 · 装配插入 6/6 通畅 · 轮廓 IoU 0.869</li>
+            <li data-en="&lt;strong&gt;Mechanics&lt;/strong&gt;: 4 strictly 2-manifold STLs + 4 real PCB 3D models · 6/6 insertion paths · IoU 0.869 · budget_gate 49.3 g"><strong>结构</strong>：4 件严格 2-流形 STL + 4 件真实 PCB 模型入矩阵 · 装配插入 6/6 通畅 · 轮廓 IoU 0.869 · budget_gate 49.3 g</li>
             <li data-en="&lt;strong&gt;Electronics&lt;/strong&gt;: XIAO ESP32-C3 + 3 PCBs (Ø52 Main / Ø28 EC11 / Dual LED Bars) · ERC 0 &amp; 3-Board DRC 0"><strong>电子</strong>：XIAO ESP32-C3 + 三块两层板（Ø52 主板 / Ø28 旋钮板 / 双通道灯条板）· ERC 0 &amp; 三板 DRC 0</li>
             <li data-en="&lt;strong&gt;Firmware &amp; Docs&lt;/strong&gt;: Real compile PASS + 455 SIL assertions · 4 offline pages (&lt;a href=&quot;knob-light-pomodoro/manufacturing.html&quot;&gt;MFG&lt;/a&gt; · &lt;a href=&quot;knob-light-pomodoro/doc-prd.html&quot;&gt;PRD&lt;/a&gt; · &lt;a href=&quot;knob-light-pomodoro/doc-firmware.html&quot;&gt;FW&lt;/a&gt;)"><strong>固件与多页文档</strong>：真编译 PASS + SIL 455 项断言 · 内置离线子页（<a href="knob-light-pomodoro/manufacturing.html">制造计划</a> · <a href="knob-light-pomodoro/doc-prd.html">需求书</a> · <a href="knob-light-pomodoro/doc-firmware.html">固件架构</a>）</li>
           </ul>
         </div>
         <div class="card-foot">
-          <a class="open-link cockpit-link" data-base="knob-light-pomodoro/index.html" data-en="Open v1.5 Cockpit →" href="knob-light-pomodoro/index.html">打开 v1.5 驾驶舱 →</a>
-          <span class="meta-note" data-en="03-knob-light-pomodoro · 4-Page Showcase">03-knob-light-pomodoro · 多页示范</span>
+          <a class="open-link cockpit-link" data-base="knob-light-pomodoro/index.html" data-en="Open v2.0 Cockpit →" href="knob-light-pomodoro/index.html">打开 v2.0 驾驶舱 →</a>
+          <span class="meta-note" data-en="03-knob-light-pomodoro · v0.9.0 Upgraded">03-knob-light-pomodoro · v0.9.0 升级版</span>
         </div>
       </article>
 

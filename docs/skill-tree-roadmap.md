@@ -1,0 +1,51 @@
+# 创客空间工程能力技能树路线图（Makerspace Engineering Skill Tree Roadmap）
+
+> **核心目标**：以无人机领域包（`02-guarded-micro-drone`，v0.9.0）为方法论样板，按「高频横切底座 → 机电传感与机构 → 专项创客场景」三个波次，系统性扩展 `ai-digital-fabrication` 的可验证工程能力库。  
+> **生产流程**：所有 Domain Pack 严格执行 [Domain Pack 五步收割 SOP](../templates/domain-pack-harvest.md)（A/B/C 三路并发收割 → 交叉裁决入库 → 轻量模型端到端盲测 → 摩擦点回流主仓 → 陈列馆上线）。
+
+---
+
+## 已固化基线（Baseline · v0.9.0）
+
+| Domain Pack | 核心能力与工具链 | 核心门禁前缀 | 标杆项目 / 验收状态 |
+| :--- | :--- | :--- | :--- |
+| **`core-fdm-pcb`** | 参数化 2-流形 STL、正交三视图特征级对齐、KiCad 9 ERC/DRC、WebGL v2.0 3D 驾驶舱与 1:1 交互剖面 | `DFM-*`, `BUDGET-*`, `PKG-*` | `01-fab-genome` / `03-knob-light-pomodoro`（v0.9.0 PASS） |
+| **`uav-micro-quad`** | 85 mm 室内护圈四轴：气动 96 射线遮挡检查、桨尖间隙、整机质量与 `cg_z` 重心核算、Betaflight 关键参数校验、COTS 飞控参考模式 | `UAV-AERO-*`, `UAV-MASS-*`, `UAV-ELEC-*`, `UAV-BF-*` | `02-guarded-micro-drone`（DS 4.1 Flash 端到端盲测 PASS） |
+
+---
+
+## Wave 1：高频横切底座（几乎所有创客项目都会复用）
+
+| 顺位 | Domain Pack | 核心覆盖范围 | 拟建门禁前缀 | 拟补 COTS 目录 | 验收标杆项目 | 当前状态 |
+| :---: | :--- | :--- | :--- | :--- | :--- | :--- |
+| **W1-1** | **`power-battery`**<br>通用电源与锂电安全 | 1S–4S LiPo/18650 充放电与 Load-Sharing、防反接/反插、保险丝/PTC、线径压降与温升、电池仓防穿刺与膨胀余量、UVLO 滞回 | `PWR-SAFE-*`<br>`PWR-THERM-*`<br>`PWR-MECH-*`<br>`PWR-BOM-*` | 18650 电池盒、TP4056/BQ24074、IP5306、USB-C PD 诱骗板、XT30、JST-PH 2P、MT3608/MP1584 | 便携 2S 18650 USB-C 充放稳压电源盒 | 🟡 **启动中**<br>[查看 A/B/C 派发提示词](harvest-prompts/power-battery-abc.md) |
+| **W1-2** | **`laser-enclosure`**<br>激光切割箱体与板材结构 | 3 mm/5 mm 桦木板与亚克力 `kerf` 切缝补偿、指接榫（Finger Joint）与 T 型槽螺母、活页弯折（Living Hinge）、DXF/SVG 闭合轮廓与排料 | `LASER-KERF-*`<br>`LASER-JOINT-*`<br>`LASER-NEST-*` | 3/5 mm 亚克力与桦木板工艺卡、M3 方形螺母、尼龙六角铜柱、磁吸门碰 | 桌面激光切割 + 3D 打印混合工具收纳箱 | ⚪ 待启动 |
+| **W1-3** | **`desktop-iot`**<br>桌面 IoT 交互终端 | XIAO/ESP32-S3/C3 引脚避坑（strapping/ADC2）、OLED/墨水屏开窗与排线弯折、EC11/按键消抖、免胶水快拆卡扣/旋锁壳体、USB-C 插头外包络让位 | `IOT-PIN-*`<br>`IOT-HMI-*`<br>`IOT-ENCL-*` | 0.96"/1.3" OLED、2.9" 墨水屏、EC11 实测卡、Grove 4P 沉孔座、轻触按键 | 一体化桌面环境监测与快捷控制终端 | ⚪ 待启动 |
+
+---
+
+## Wave 2：运动机构、声学与光学（中阶机电一体化项目）
+
+| 顺位 | Domain Pack | 核心覆盖范围 | 拟建门禁前缀 | 验收标杆项目 | 当前状态 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **W2-1** | **`motion-mechanism`**<br>舵机/步进/连杆与齿轮传动 | SG90/MG90S/N20/28BYJ-48 扭矩与堵转电流余量、渐开线齿轮模数与中心距、舵机臂与连杆全行程扫掠零干涉 | `MECH-TORQ-*`, `MECH-GEAR-*`, `MECH-SWEEP-*` | 双轴桌面跟踪云台 / 仿生联动小摆件 | ⚪ 规划中 |
+| **W2-2** | **`acoustic-audio`**<br>扬声器音腔与麦克风阵列 | 腔体等效容积、开孔率与防共振筋、声学短接隔离、麦克风拾音孔防遮挡与防风噪棉位 | `AUDIO-CAV-*`, `AUDIO-MIC-*`, `AUDIO-PWR-*` | 离线桌面语音助手音箱 | ⚪ 规划中 |
+| **W2-3** | **`optics-light`**<br>漫射光柱、导光管与光学窗口 | 半透 PLA/亚克力壁厚与混光距离（避免灯珠颗粒感）、WS2812B 电平匹配与限流钳位、雷达/红外/摄像头 FOV 锥角无遮挡 | `OPT-DIFF-*`, `OPT-FOV-*`, `OPT-LED-*` | 桌面氛围状态灯 / 端侧视觉传感器罩 | ⚪ 规划中 |
+
+---
+
+## Wave 3：专项创客空间与户外/高功场景
+
+| 顺位 | Domain Pack | 核心覆盖范围 | 拟建门禁前缀 | 验收标杆项目 | 当前状态 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **W3-1** | **`thermal-highpower`**<br>高功率散热与风道 | 大功率 LED/MOSFET/DC-DC 功耗温升估算、散热片与 3010/4010 风扇进出风截面积、PETG/ABS 耐温红线（禁 PLA 贴热源） | `THM-TEMP-*`, `THM-FLOW-*`, `THM-MAT-*` | 桌面恒温加热台 / 20W 摄影补光灯 | ⚪ 规划中 |
+| **W3-2** | **`outdoor-weatherproof`**<br>户外防雨与耐候壳体 | 百叶防雨罩、侧向滴水弯、防水格兰头（PG7/M12）、O 型圈压紧率、ASA/PETG 防紫外线与冷凝排水孔 | `ENV-SEAL-*`, `ENV-DRIP-*`, `ENV-MAT-*` | 太阳能户外气象/农情监测节点 | ⚪ 规划中 |
+| **W3-3** | **`cnc-milling-fixture`**<br>桌面 CNC 铣削与工装夹具 | 内角清角（Dogbone/T-bone 过切补偿）、刀具直径最小内半径、压板避让区、木/铝件阶梯加工公差 | `CNC-TOOL-*`, `CNC-DOG-*`, `CNC-FIX-*` | 铝合金/硬木桌面传感器底盘与定位夹具 | ⚪ 规划中 |
+
+---
+
+## 推进节奏与验收红线
+
+1. **一次只打透一个 Pack**：当前专注 **W1-1 `power-battery`**，跑通「三路收割 → 入库 → 盲测 → 回流」完整闭环后再启动 W1-2 `laser-enclosure`。
+2. **门禁必须可独立运行**：每个 Pack 的 `*_gate.py` 必须能被 `projects/<id>/` 与跨领域项目（例如 `desktop-iot` + `power-battery` 组合）直接复用。
+3. **每次盲测必须留痕**：盲测结果与暴露的工具链缺陷必须形成具体 commit 回流主仓，驱动主仓版本号演进。
