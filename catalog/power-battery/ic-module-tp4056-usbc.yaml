@@ -1,0 +1,57 @@
+# COTS 器件卡 · USB-C TP4056 + DW01A 充电保护模块（HW-373 族）
+# 渠道：IC 级数据来自南京拓品微电子 TP4056 官方数据手册（source_url）；模块尺寸/保护参数来自
+# Botland/Voltaat 等商页核验（见 conflicts）。模块尺寸各批次有差异，需到货卡尺复核。
+# 证据：E1_datasheet（IC 官方数据手册）+ E1 商页（模块级）。本卡不含任何 E3 实测数据。
+id: ic-module-tp4056-usbc
+name: "USB-C TP4056 1A 锂电充电模块（TP4056 + DW01A/8205A 保护，HW-373 族）"
+sku: "HW-373 V1.2.1 / TP4056-USB-C-MOD"
+source_url: "http://toppwr.com/uploadfile/file/20230221/63f48fa6c190c.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 1.5    # Microscale 商页标注，需卡尺/称重复核
+envelope_mm:
+  length: 26.0        # Botland/Voltaat 标 26×17；另有 26.5×17、28×17.4 批次（见 conflicts）
+  width: 17.0
+  thickness_pcb: null  # 官方未标注板厚
+  max_height_with_components: 4.0   # Voltaat 标 26×17×4；USB-C 座突出高度需卡尺复核
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（6 个半孔/焊盘：IN±、B±、OUT±；部分批次带 2×M2 孔）"
+  notes: "模块以焊线/焊盘安装为主；外壳开孔须露出 USB-C 座与两枚 LED（红=充电，蓝=充满）。"
+connector_keepout:
+  type: "USB-C 母座 + 6 个边沿焊盘"
+  orientation: "USB-C 插座位于短边端面，插拔方向沿长轴"
+  clearance_mm: null   # 需卡尺/装机复核
+  notes: >-
+    USB-C 口应齐平外壳开孔并留 ≥8mm 插头握持净空；红蓝 LED 需透光窗。
+    焊线侧（IN/B/OUT 焊盘）留 ≥10mm 折弯空间。
+electrical:
+  voltage_v: "输入 5V（USB-C 或 IN±，数据手册 VCC 绝对最大 8V）；充电截止 4.2V±1%；BAT 轨 2.9V 涓流阈"
+  peak_current_ma: 1000   # 可编程充电电流 ≤1A（RPROG 设置，默认 1A）
+  interface: "IN±（5V 输入）/ B±（电池）/ OUT±（保护后电池电压输出，非 5V 升压）"
+  notes: >-
+    保护部分：过放 2.5V、过流 3A（DW01 类，商页标注）；充电终止 C/10、热调节 145°C（TP4056 数据手册）。
+    红线：OUT± 为电池电压直通（非 5V），充电期间带载 >C/10（默认 1A 设置下 >100mA）会导致无法截止充电，
+    必须加 Load-Sharing（P-MOS+肖特基）或充电时不带载（PWR-SAFE-01）。
+    密闭 PLA 腔内充电电流须降额 ≤0.5A（PWR-THERM-03）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（模块级，非标准封装；自建 26×17mm 板框 + 焊盘坐标，待卡尺）"
+conflicts:
+  - field: "模块长宽"
+    values:
+      - "26 × 17 mm（Botland、Voltaat、scccltd；基线）"
+      - "26.5 × 17 mm（Microscale）"
+      - "28 × 17.4 mm（Makerlab Type-C 批次）"
+    urls:
+      - "https://botland.store/li-ion-battery-chargers/16979-li-ion-charger-hw-373-v121-tp4056-1s-37v-usb-type-c-with-protection-5904422326708.html"
+      - "https://www.voltaat.com/products/5v-micro-usb-lithium-battery-18650-charging-board-tp4056"
+  - field: "边充边放声明"
+    values:
+      - "多数商页宣称可边充边放（保护板电流可倒灌），但非 Load-Sharing，带载 >C/10 无法截止（PWR-SAFE-01）"
+  - field: "待卡尺复核项"
+    values:
+      - "板厚与 USB-C 座突出高度（max_height 4.0mm 为商页值）"
+      - "边沿焊盘坐标/孔径、部分批次的 M2 安装孔位"
+      - "默认 RPROG 对应实际充电电流（多数批次 1A，需实测确认）"

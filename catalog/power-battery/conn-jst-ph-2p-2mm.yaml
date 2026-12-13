@@ -1,0 +1,65 @@
+# COTS 器件卡 · JST-PH 2P 2.0mm 板对线接插件（PHR-2 + B2B-PH-K）
+# 渠道：JST 官方 PH 系列数据手册 ePH（source_url）。2A/100V、A/B 尺寸表均为官方数值；
+# 头部高度图面 6.0 vs 系列简介“8.0mm 装后高度”存在口径差异，需实物卡尺复核。
+# 证据：E1_datasheet（官方数据手册）。本卡不含任何 E3 实测数据。
+id: conn-jst-ph-2p-2mm
+name: "JST-PH 2P 2.00mm 板对线接插件（PHR-2 壳 + B2B-PH-K 直插针座 + SPH-002T-P0.5S 端子）"
+sku: "PHR-2 / B2B-PH-K-S / SPH-002T-P0.5S"
+source_url: "https://www.jst.com/wp-content/uploads/2021/08/ePH-new.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null
+envelope_mm:
+  header_b2b_ph_k:
+    length: 5.9     # 官方表 B 值（2 回路 B2B-PH-K：A=2.0, B=5.9）
+    width: 4.5      # 深度（图面 4.5）
+    height: 6.0     # 图面高度 6.0；系列简介称“装后 8.0mm”，口径冲突见 conflicts
+  housing_phr_2:
+    length: 5.8     # 官方表 B 值（PHR-2：A=2.0, B=5.8）
+    width: 4.5      # 深度（图面 4.5）
+    height: 6.0     # 图面读数存在 6.35 疑点，待卡尺复核
+  notes: "对插后组件高度 ≈ 针座高 + 壳体外露段，建模前卡尺复核（E1 待定序项）。"
+mounting_holes:
+  pitch_mm: 2.0     # 针脚间距 2.0±0.05（官方 PCB layout 图）
+  diameter_mm: 0.8  # 官方钻孔 φ0.7+0.1（硬质板需放大，官方注释）
+  recommended_screw: "none（直插针座，焊接安装）"
+  notes: "适用 PCB 板厚 0.8~1.6mm（官方）；焊盘中心公差 ±0.05（非累积）。"
+connector_keepout:
+  type: "PH 2P 摩擦锁扣对插（无极性防呆）"
+  orientation: "top_entry（B2B-PH-K，直插立式）"
+  clearance_mm: null   # 官方未标注拔插净空
+  notes: >-
+    塑壳整体直穿式过线：过线槽开口须容许 PHR-2 壳（5.8×4.5）整头通过；
+    对插方向留 ≥10mm 手指空间（E2_calc 设计项）。
+    极性警示（PWR-SAFE-02/PWR-BOM-02）：PH 2P 无防呆键位，红黑线序跨厂商不统一，必须丝印显式标注 + 防反接设计。
+electrical:
+  voltage_v: "100V AC/DC（官方额定）"
+  peak_current_ma: 2000   # 2A AC/DC（AWG #24，官方额定；为热限值，温升约 30°C 量级）
+  interface: "板对线电源/信号 2 位（线规 AWG #32~#24，绝缘外径 φ0.5~1.5mm）"
+  notes: >-
+    接触电阻：初始 ≤10mΩ、环境试验后 ≤20mΩ（官方）；温度范围 -25~+85°C（jst.com 版 ePH；
+    jst-mfg.com 系列页标 -40~+105°C，见 conflicts）。
+    动力电流 >2A 或电池主回路建议改 XT30（本包 conn-xt30u-pair）。
+kicad_footprint:
+  name: "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+  standard_fallback: "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.35
+conflicts:
+  - field: "针座高度口径"
+    values:
+      - "图面读数 6.0mm（本卡 envelope 采用）"
+      - "系列简介：8.0mm in height after mounting（jst.com/jst.co.uk 系列页文字）"
+    urls:
+      - "https://www.jst.co.uk/productSeries.php?pid=163"
+  - field: "温度范围口径"
+    values:
+      - "-25°C ~ +85°C（jst.com ePH PDF 规格表）"
+      - "-40°C ~ +105°C（jst-mfg.com 系列页）"
+    urls:
+      - "https://www.jst-mfg.com/product/index.php?series=199"
+  - field: "待卡尺复核项"
+    values:
+      - "PHR-2 壳体三维（高度 6.0 vs 6.35 疑点）"
+      - "对插后组件总高与拔插力"

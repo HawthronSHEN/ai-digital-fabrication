@@ -1,0 +1,54 @@
+# COTS 器件卡 · MP1584 降压模块（MP1584EN 迷你 DCDC）
+# 渠道：IC 级数据来自 MPS MP1584 官方数据手册（source_url）；模块尺寸 22×17×4 来自
+# OKYSTAR 等多商页核验（见 conflicts）。电位器替代为 E2_calc 工程建议。需到货卡尺复核。
+# 证据：E1_datasheet（官方数据手册）+ E1 商页（模块级）。本卡不含任何 E3 实测数据。
+id: dcdc-mp1584-buck
+name: "MP1584EN 迷你降压模块（3A / 4.5~28V 输入 / 电位器调压）"
+sku: "MP1584EN-MINI-BUCK / OKY3504-2"
+source_url: "https://www.monolithicpower.com/media/document/MP1584_r1.0.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null      # 商页标 3~10g 不一，需称重复核
+envelope_mm:
+  length: 22.0        # OKYSTAR/Neriko/DREMC 商页均标 22×17×4（基线）
+  width: 17.0
+  thickness_pcb: null
+  max_height_with_components: 4.0   # 商页标 4.0（电感+电位器顶高），需卡尺复核
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（4 个边沿焊盘 IN±/OUT±；部分版本无安装孔）"
+  notes: "焊盘焊线安装；电位器调节窗口需可触及（若保留调压方式）。"
+connector_keepout:
+  type: "4 个边沿焊盘（IN+/IN−/OUT+/OUT−）"
+  orientation: "长轴两端进出线"
+  clearance_mm: null
+  notes: "输入输出焊盘侧各留 ≥10mm 走线折弯空间；电感与芯片为热源，散热面朝上勿贴壳体（PWR-THERM-03）。"
+electrical:
+  voltage_v: "输入 4.5~28V；输出 0.8V 起调（模块商页标至 20V）；FB 基准 0.8V（0.776~0.824V，数据手册）"
+  peak_current_ma: 3000   # IC 额定 3A；电流限 4.0~4.7A（数据手册）；商页常注 1.8A 典型满载
+  interface: "非隔离 Buck；电位器调压（R1/R2 分压网络）"
+  notes: >-
+    IC 级（E1_datasheet）：1.5MHz 可编程开关频率（100kHz~1.5MHz）、100µA 静态电流、
+    高边 RDS(on) 150mΩ、VIN UVLO 2.7~3.3V、SOIC8E、MPS 官网标 NRND（新设计不推荐，产品页）。
+    模块级（E1 商页）：输出纹波 <30mV 为商页宣称值（未实测，不可作为验收标准）；
+    效率 92% max 同为商页宣称。电位器漂移：多圈碳膜电位器在振动/温变下阻值漂移，
+    量产/振动场景建议拆除电位器改焊固定分压电阻（Vout = 0.8V×(1+R1/R2)，E2_calc）。
+    3A 满载需散热覆铜与通风（PWR-THERM-03）；输出电容耐压按 PWR-BOM-01 校验。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（模块级，自建 22×17mm 板框 + 焊盘坐标，待卡尺）"
+conflicts:
+  - field: "模块输出上限口径"
+    values:
+      - "0.8~20V（OKYSTAR/Neriko/Alibaba 商页）"
+      - "IC 数据手册仅定 FB=0.8V 与输入 28V 上限，输出上限受最小关断时间约束，未直接标注 20V"
+  - field: "纹波/效率口径"
+    values:
+      - "纹波 <30mV、效率 92%（商页宣称，未实测）"
+      - "数据手册无对应模块级保证值"
+  - field: "待卡尺复核项"
+    values:
+      - "板框与最高元件高度（电位器/电感顶高）"
+      - "焊盘坐标与孔径、电位器调节行程"
+      - "默认分压电阻取值（评估改固定电阻方案）"

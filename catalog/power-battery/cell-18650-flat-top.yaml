@@ -1,0 +1,60 @@
+# COTS 器件卡 · 18650 平头锂离子电芯（包络基准：Panasonic NCR18650B）
+# 渠道：Panasonic 官方规格（BatterySpace / MegaCellMonitor 镜像 PDF）。所有数值来自 source_url 实际核验；
+# 平头顶部几何官方未给出公差，需到货卡尺复核。长度 mm，质量 g。
+# 证据：E1_datasheet（官方规格页）。本卡不含任何 E3 实测数据。
+id: cell-18650-flat-top
+name: "18650 平头锂离子电芯（以 Panasonic NCR18650B 标定包络基准）"
+sku: "18650-FLAT-TOP / NCR18650B"
+source_url: "https://www.batteryspace.com/prod-specs/ncr18650b.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 47.5   # max（MegaCellMonitor 版 Panasonic 规格）；BatterySpace 版标 48.5g，见 conflicts
+envelope_mm:
+  diameter: 18.5      # max，含热缩套管（with tube）；裸芯 18.25
+  height: 65.3        # max，含套管；裸芯 65.10
+  flat_top_protrusion: null   # 平头正极帽与包边齐平或略凹，官方未标公差，需卡尺复核
+mounting_holes:
+  pitch_mm: null
+  pattern: "N/A（电芯无安装孔；电池盒固定或点焊镍带）"
+  diameter_mm: null
+  recommended_screw: "N/A"
+  notes: >-
+    平头正极帽凹陷于包边内，按钮头专用电池盒的正极凸台可能接触不良甚至搭到负极壳，
+    选盒须确认 flat_top 兼容（见 PWR-MECH-03）。负极端弹簧压缩余量建议 ≥4.0mm（E2_calc，待装机验证）。
+connector_keepout:
+  type: "裸电芯正负极端面（无引线）"
+  orientation: "轴向两端出极"
+  clearance_mm: null   # 取放/极帽净空官方未标注
+  notes: "正极帽与负极壳间距 <1mm，异物/金属屑极易搭接短路；电池仓内严禁散落导电颗粒，两端需绝缘隔垫。"
+electrical:
+  voltage_v: "标称 3.6V；充电 CC-CV 4.20V（标准 1625mA/0.5C，65mA 截止）；放电截止 2.5V（数据手册标定值，工作截止按 PWR-SAFE-04 取 3.0V）"
+  max_current_a: "标准放电 0.2C=0.65A；数据手册倍率曲线至 2C（≈6.5A）；第三方标注持续最大 4.875A（Keeppower）与 3.4A（Conrad），见 conflicts，需实测确认"
+  capacity_mah: "额定 3200（min@20°C）/ 标称 3250（min@25°C）/ 典型 3350~3400"
+  interface: "裸电芯（平头），需电池盒或点焊镍带"
+  notes: >-
+    充电 0~45°C、放电 -20~60°C、存储 -20~50°C（BatterySpace 版）；单节循环 ≥500 次（0.5C/1C、2.5V 截止）。
+    平头电芯无内置保护板，单节使用必须外配 DW01 类保护或 BMS（PWR-SAFE-05）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（电池盒封装见 holder-18650-2s-pcb）"
+conflicts:
+  - field: "质量 max"
+    values:
+      - "47.5 g（Panasonic 规格，MegaCellMonitor 版）"
+      - "48.5 g（BatterySpace 版 Panasonic 规格）"
+    urls:
+      - "https://www.megacellmonitor.com/pdf/vendor_specs/SPEC_PANASONIC_NCR18650B.pdf"
+      - "https://www.batteryspace.com/prod-specs/ncr18650b.pdf"
+  - field: "充电温度下限"
+    values:
+      - "0°C（BatterySpace 版）"
+      - "10°C（MegaCellMonitor 版）"
+  - field: "持续最大放电电流"
+    values:
+      - "数据手册未给持续最大值，倍率曲线至 2C（≈6.5A）"
+      - "Keeppower 标注 4.875A"
+      - "Conrad 标注 3.4A"
+  - field: "18650 族尺寸离散（本卡为包络基准）"
+    values:
+      - "本卡 NCR18650B：Ø18.5 × 65.3 mm（max，含套管）"
+      - "市售各厂 18650 高度离散 64.85~65.30 mm，直径 18.0~18.5 mm，电池仓须按所用电芯实测复核"

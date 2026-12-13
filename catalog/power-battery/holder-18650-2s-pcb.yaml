@@ -1,0 +1,67 @@
+# COTS 器件卡 · 2S 卧式 18650 电池盒（串联 7.4V，PCB 焊脚/引线族）
+# 渠道：DFRobot 官方商城（FIT0538，引线 DC2.1 版）为基线；PC 焊针版（Blossom 18650-PC4）与
+# SMT 触点版（TBH-18650-2C-SMT）尺寸见 conflicts。所有数值来自 source_url 实际核验；
+# 焊针间距与安装孔距官方未标注，需到货卡尺复核。长度 mm，质量 g。
+# 证据：E1_datasheet（官方商品规格页）。本卡不含任何 E3 实测数据。
+id: holder-18650-2s-pcb
+name: "2S 卧式 18650 电池盒（串联 7.4V，PCB 焊脚 / 引线族）"
+sku: "FIT0538（引线 DC2.1 版）/ 18650-PC4（PC 焊针版）/ TBH-18650-2C-SMT"
+source_url: "https://www.dfrobot.com.cn/goods-1618.html"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 15.5   # DFRobot FIT0538；Alphatronic 同类标 26g，见 conflicts
+envelope_mm:
+  length: 77.9        # DFRobot FIT0538（含盖）
+  width: 40.11
+  height: 21.41
+  notes: >-
+    基线为带盖引线版；PCB 焊针版（18650-PC4）77.7×40.21×21.54，无盖版 76.25×41×19.7，
+    包络族差 ≤1.9mm（见 conflicts）。以到手实物卡尺为准。
+mounting_holes:
+  pitch_mm: null      # DFRobot 页未标注安装孔距，需卡尺复核
+  pattern: "2 个安装孔（DFRobot 页示意图）；PC 焊针版孔位与焊针间距待卡尺"
+  diameter_mm: null
+  recommended_screw: "M2~M2.5 自攻或 M2 机制（待实测确认）"
+  notes: >-
+    外壳 ABS 树脂、触片不锈钢镀镍（DFRobot 规格）。盒体须机械固定（螺钉/卡扣+背胶），
+    禁止仅靠引线悬挂（PWR-MECH-03）。
+connector_keepout:
+  type: "18650 轴向取放 + 出线/焊脚端"
+  orientation: "电芯沿长轴两端插入；引线（DC2.1 版）或焊脚（PC 版）自盒体端面/底面出"
+  clearance_mm: null  # 官方未标注拔插净空
+  notes: >-
+    拔出方向净空 ≥ 电芯长 65.3 + 手指/工具余量（建议 ≥25mm，E2_calc 设计项）；
+    出线端留 ≥15mm 折弯半径空间。弹簧端朝拔出口一侧布局（装拆受力在弹性端）。
+electrical:
+  voltage_v: "2S 串联输出：标称 7.4V，满电 8.4V（4.2V×2）"
+  max_current_a: "厂商未标额定电流；第三方同族警示 26AWG 引线/弹簧触片限 ~2A、>3A 过热（E1 商家声明，需实测）"
+  interface: "串联（Series）输出：DC 2.1×5.5 插头（FIT0538）或 PC 焊针（18650-PC4）"
+  notes: >-
+    本盒为纯串联通路，无保护板、无均衡，2S 使用必须外配带均衡 BMS（PWR-SAFE-05）。
+    不同厂商弹簧触片接触电阻差异大，>1A 负载须实测压降（PWR-THERM-01）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（卧式盒装；PC 焊针版焊脚坐标待卡尺后自建封装）"
+conflicts:
+  - field: "外包络（长×宽×高）"
+    values:
+      - "77.9 × 40.11 × 21.41 mm（DFRobot FIT0538，带盖引线版，基线）"
+      - "77.7 × 40.21 × 21.54 mm（Blossom 18650-PC4，PC 焊针版）"
+      - "76.25 × 41 × 19.7 mm（1688 无盖无开关带 DC 插头版）"
+      - "40 × 77 mm 本体 + 5×6 mm 触点焊盘（TBH-18650-2C-SMT，SMT 焊盘版）"
+    urls:
+      - "https://www.dfrobot.com.cn/goods-1618.html"
+      - "http://www.shturl.cc/874113a6da75f7d03e08b9211cda4443"
+  - field: "质量"
+    values:
+      - "15.5 g（DFRobot FIT0538）"
+      - "26 g（Alphatronic 2-way 同族）"
+  - field: "串并联配置"
+    values:
+      - "FIT0538：固定串联 7.4V"
+      - "18650-PC4：厂商注明可按 3.7V 并联或 7.4V 串联版本出货（下单须指定）"
+  - field: "待卡尺复核项"
+    values:
+      - "PC 焊针版焊针间距与孔径（各厂商无统一标注）"
+      - "安装孔位与孔径"
+      - "弹簧触片接触电阻与 >1A 持续载流能力"

@@ -1,0 +1,65 @@
+# COTS 器件卡 · XT30U 公/母对（Amass 艾迈斯）
+# 渠道：Amass XT30U 规格书（LCSC 镜像官方 PDF，source_url）。额定 30A/500V DC、18AWG 推荐、
+# 1000 次插拔、-20~120°C 均来自该规格书；2026 第三代产品手册标注 20A MAX 存在口径差异（见 conflicts）。
+# 图纸尺寸数字（12.40/6.00/3.00 等）的对应轴序 OCR 无法定序，需到货卡尺复核。
+# 证据：E1_datasheet（官方规格书）。本卡不含任何 E3 实测数据。
+id: conn-xt30u-pair
+name: "XT30U 公/母动力接插件对（Amass，线式 2P）"
+sku: "XT30U-M / XT30U-F"
+source_url: "https://datasheet.lcsc.com/lcsc/1811011630_Changzhou-Amass-Elec-XT30U-F_C99102.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 1.7    # HobbyKing 标公 0.7g/母 0.9g/对 1.7g（商页，非官方规格书），需称重复核
+envelope_mm:
+  male:
+    length: 13.7    # 规格书图纸数字 13.70（轴序待卡尺定序）
+    width: 5.2      # 5.20
+    height: null    # 图纸数字 3.00 疑为高度或插针长，待卡尺
+  female:
+    length: 12.4    # 12.40
+    width: 5.2      # 5.20
+    height: 6.0     # 6.00（轴序待卡尺复核）
+  notes: >-
+    商页口径：公 12×11×6、母 13×11×6（HobbyKing，含焊杯轮廓），与规格书图纸数字排序不一致，
+    轴序未定，建模前必须卡尺复核（见 conflicts）。
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（线式焊杯接插件；PCB 版为 XT30UPB 另卡）"
+  notes: "线式安装：焊杯压接/焊接 18AWG 硅胶线，热缩管套焊杯；外壳可开过线孔。"
+connector_keepout:
+  type: "XT30U 公母对插"
+  orientation: "线式轴向对插"
+  clearance_mm: null
+  notes: >-
+    六边形非对称键位防反插（规格书专利 201630055143.2/201630055144.7），对插方向唯一；
+    插拔需沿轴向留 ≥12mm 手指握持净空（E2_calc 设计项，待装机验证）。
+    母头（电池侧）与公头（负载/控制器侧）极性镜像，线序须双端核对（PWR-BOM-02）。
+electrical:
+  voltage_v: "DC 500V（规格书耐压）"
+  peak_current_ma: 30000   # 规格书额定 30A；第三代产品手册标 20A MAX（16AWG/ΔT<85°C），见 conflicts
+  interface: "2P 动力对插（电池侧母头 / 负载侧公头）"
+  notes: >-
+    接触电阻 0.70mΩ（F/M 款，规格书）；插拔寿命 1000 次；工作温度 -20~120°C；
+    塑壳 PA UL94 V-0；端子黄铜镀金；推荐线规 18AWG。
+    持续电流按 30A 额定时务必满足线径与压降核算（PWR-THERM-01）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（线式接插件；PCB 版 XT30UPB 单独建模）"
+conflicts:
+  - field: "额定电流口径"
+    values:
+      - "30A（XT30U 规格书，LCSC 镜像）"
+      - "20A MAX（Amass 2026 第三代产品手册，16AWG/ΔT<85°C 条件）"
+    urls:
+      - "https://www.china-amass.com/public/upload/20260207/7fa24f5a6f35ec66c7a115c07a34ab06.pdf"
+  - field: "外形尺寸口径"
+    values:
+      - "规格书图纸数字：母 12.40/5.20/6.00/3.00、公 13.70/5.20/3.00（轴序未定）"
+      - "商页：公 12×11×6、母 13×11×6（HobbyKing）"
+    urls:
+      - "https://hobbyking.com/en_us/xt30u-m-f-male-female-5pairs-per-bag.html"
+  - field: "待卡尺复核项"
+    values:
+      - "公母三维包络（图纸轴序定序）与焊杯内径（适配线规）"
+      - "对插总长与拔插力（建模净空依据）"

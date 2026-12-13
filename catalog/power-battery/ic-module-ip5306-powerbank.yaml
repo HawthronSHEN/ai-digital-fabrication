@@ -1,0 +1,57 @@
+# COTS 器件卡 · IP5306 5V 充放一体移动电源模块
+# 渠道：IC 级数据来自英集芯 IP5306 官方数据手册 V1.32（source_url）；模块尺寸来自 JacobsParts 等
+# 商页核验（见 conflicts），厚度标注差异大，需到货卡尺复核。
+# 证据：E1_datasheet（官方数据手册）+ E1 商页（模块级）。本卡不含任何 E3 实测数据。
+id: ic-module-ip5306-powerbank
+name: "IP5306 5V/2.4A 充放一体移动电源模块（Type-C 输入 + USB-A 输出 + 电量灯）"
+sku: "IP5306-POWERBANK-MOD"
+source_url: "https://www.injoinic.com/api/static/uploads/20250528/20250528180813_6836e08d3eb50.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null      # 商页未给可靠值，需称重复核
+envelope_mm:
+  length: 25.0        # JacobsParts 标 20×25×4.5（PCB 平面）；nado 标 25×20×11（含 USB-A 座高度），见 conflicts
+  width: 20.0
+  thickness_pcb: null
+  max_height_with_components: 11.0   # 含 USB-A 立式插座（nado 商页）；裸板 4.5（JacobsParts），待卡尺仲裁
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（焊盘焊线安装；部分版本双面胶固定）"
+  notes: "USB-C 输入与 USB-A 输出分居两端；4 颗电量 LED 与按键需开透光窗/按压孔。"
+connector_keepout:
+  type: "USB-C 输入座 + USB-A 输出座 + 轻触按键"
+  orientation: "USB-C/USB-A 沿长轴两端插拔"
+  clearance_mm: null
+  notes: >-
+    两端各留 ≥8mm 插头握持净空；按键短按（50ms~2s）唤醒电量灯与升压输出，1s 内双击关断输出
+    （数据手册）。KEY 脚复用照明灯驱动，不用时悬空。
+electrical:
+  voltage_v: "充电输入 VIN 4.65~5.5V（Type-C 5V）；充电目标 4.2V（支持 4.20/4.30/4.35/4.40V 版本）；升压输出 5.0V"
+  peak_current_ma: 2400   # 升压输出 2.4A max；充电电流典型 1.8A（V1.32 电特性表 VIN 端）/ 宣传 2.1A
+  interface: "Type-C 输入 / USB-A 5V 输出 / BAT± 电池 / KEY 按键"
+  notes: >-
+    关键坑（E1_datasheet）：负载电流持续 <45mA 且持续 32s → 自动进待机关断输出（TloadD），
+    低功耗 MCU/传感器项目会被“随机断电”，须定时短按 KEY 唤醒或加重负载。
+    内置电源路径管理可边充边放；VBAT 3.0~4.4V；输出纹波 100mV；热关断 125°C（迟滞 40°C）；
+    θJA 50°C/W；短路检测 >4A/150~200µs；涓流 100mA（BAT<2.9V）；再充电 4.1V；充电超时 24h。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（模块级，自建板框 + 焊盘坐标，待卡尺）"
+conflicts:
+  - field: "模块尺寸"
+    values:
+      - "20 × 25 × 4.5 mm（JacobsParts，疑为裸 PCB 不含 USB-A 座高）"
+      - "25 × 20 × 11 mm（nado.in.ua，含 USB-A 立式插座）"
+    urls:
+      - "https://www.jacobsparts.com/items/CPNT-F"
+      - "https://nado.in.ua/ua/p2931983914-plata-paverbanka-ip5306.html"
+  - field: "充电电流口径"
+    values:
+      - "典型 1.8A（数据手册 V1.32 电特性表，VIN 端输入电流）"
+      - "2.1A（数据手册标题/宣传口径）"
+  - field: "待卡尺复核项"
+    values:
+      - "含座总高（4.5 vs 11 mm 分歧）与 USB 座凸出量"
+      - "BAT±/焊盘坐标与孔径"
+      - "待机自耗（<100µA 数据手册值，模块实测）"

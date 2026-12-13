@@ -1,0 +1,57 @@
+# COTS 器件卡 · USB-C PD 诱骗板（9V/12V/15V/20V 焊盘选档）
+# 渠道：协议级数据来自英集芯 IP2721 官方数据手册（source_url，SEL 选档与回落逻辑）；
+# 诱骗板模块尺寸来自 X-HX0476A 等商页核验（见 conflicts），批次尺寸离散，需到货卡尺复核。
+# 证据：E1_datasheet（协议 IC 官方数据手册）+ E1 商页（模块级）。本卡不含任何 E3 实测数据。
+id: module-usbc-pd-trigger-12v
+name: "USB-C PD 诱骗板（9V/12V/15V/20V 焊盘选档，IP2721 族）"
+sku: "X-HX0476A / GXJA0639-001 / IP2721-MAX12-TRIG"
+source_url: "http://www.injoinic.com/wwwroot/uploads/files/20240903/1f27a1235ed105a79bf82770e6ffb5d3.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 1.2    # DIYMORE 商页标注（23×12mm 版），需称重复核
+envelope_mm:
+  length: 23.0        # X-HX0476A 商页标 23×12×5；另有 23×11.5×4、21×10×4、10.7×17.3×5（见 conflicts）
+  width: 12.0
+  thickness_pcb: null
+  max_height_with_components: 5.0
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（焊盘焊线；建议双面胶/扎带固定）"
+  notes: "板面为 USB-C 母座 + 选档焊盘 + 输出焊盘，无安装孔。"
+connector_keepout:
+  type: "USB-C 母座（输入）+ 输出焊盘"
+  orientation: "USB-C 沿长轴端面插拔"
+  clearance_mm: null
+  notes: "USB-C 口齐平开孔并留 ≥8mm 握持净空；输出焊盘侧留 ≥10mm 走线折弯空间。"
+electrical:
+  voltage_v: "IP2721 工作电压 3~25V；选档（IP2721_MAX12 型号）：SEL=High→12V、Float→9V、GND→5V；IP2721 标准型号：20/15/5V"
+  peak_current_ma: 5000   # 商页宣称最大 5A（须由充电器能力决定，非本板限流）
+  interface: "USB-C 输入（PD 协议 CC1/CC2 协商）→ 焊盘直流输出"
+  notes: >-
+    协议回落风险（E1 商页声明 + PD 协商逻辑）：所设档位超出充电器能力时自动回落到最高可用档位
+    （如设 20V、充电器仅支持 9V → 输出 9V）；接非 PD 充电器时输出 5V 默认档。
+    因此上电前必须先用万用表核对空载输出电压，严禁按铭牌盲上负载。
+    板面无过流/反接保护，输出侧自配保险丝/PTC（PWR-SAFE-03、PWR-BOM-01）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A（模块级，自建板框 + 焊盘坐标，待卡尺）"
+conflicts:
+  - field: "模块尺寸"
+    values:
+      - "23 × 12 × 5 mm（X-HX0476A，DIYMORE/Alibaba，基线）"
+      - "23 × 11.5 × 4 mm（Alibaba 同族 SKU 标注）"
+      - "21 × 10 × 4 mm（GXJA0639-001）"
+      - "10.7 × 17.3 × 5 mm（Mavigo，IP2721 固定档位板）"
+    urls:
+      - "https://www.alibaba.com/product-detail/USB-C-PD-Trigger-Board-Module_1600630110350.html"
+      - "https://mavigotrading.com/product/usb-type-c-pd-trigger-pd2-0-pd3-0-for-20v-15v-12v-9v/"
+  - field: "选档方式"
+    values:
+      - "焊盘短路选档（9/12/15/20V 四档，X-HX0476A 商页）"
+      - "出厂固定档位（Mavigo 版，不可现场调档）"
+  - field: "待卡尺复核项"
+    values:
+      - "板框与 USB-C 座突出高度"
+      - "选档焊盘坐标（焊接跳线用）"
+      - "实际回落下限（9V 版在 5V-only 充电器上的行为）"
