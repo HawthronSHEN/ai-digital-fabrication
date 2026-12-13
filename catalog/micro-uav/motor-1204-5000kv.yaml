@@ -1,0 +1,41 @@
+# 数字孪生参数卡 · Happymodel EX1204 5000KV 2-4S 电机（1204 5000KV 主流选型）
+# 渠道：Happymodel 官网 happymodel.cn（Tier 1）。所有数值均来自 source_url 实际打开核验（含官方测试表/称重图）；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+# 选型说明：任务要求"主流 1204 5000KV 2-3S"，选定 Happymodel EX1204 KV5000（官方标 2-4S，覆盖 2-3S）。
+id: "motor-1204-5000kv"
+name: "Happymodel EX1204 KV5000 Brushless Motor"
+sku: "EX1204-5000（官方型号 EX1204，KV 选项 KV5000/KV6500）"
+source_url: "https://www.happymodel.cn/index.php/2020/03/06/happymodel-ex1204-kv5000-kv6500-2-4s-high-efficiency-brushless-motor-for-toothpick-or-twig-fpv-drone-building/"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 5.9  # 官方 Weight 5.9g；文字未注明含线与否，官方称重照片为电机带引线 5.9g
+envelope_mm:
+  outer_diameter: 15.0      # 官方 Motor Dimension Φ15mm
+  motor_length: 16.2        # 官方 Φ15*16.2mm；未注明是否含轴，需到货实测
+  stator_diameter: 12.0     # 官方 Stator Diameter 12mm
+  stator_length: 4.0        # 官方 Stator Length 4mm
+  shaft_diameter: 1.5       # 官方 Outer Shaft Diameter Φ1.5mm（桨轴）
+  inner_shaft_diameter: 2.0 # 官方 Inner Shaft Diameter Φ2mm
+  shaft_length: null        # 官方未标注轴长，需到货卡尺实测
+  cable_length: null        # 官方未标注线长，需到货实测
+mounting_holes:
+  pitch_mm: null       # 官方未标注安装孔距，需到货卡尺实测
+  pattern: null        # 官方未标注孔数/布局（勿套用同门 EX1103S 的 4 孔描述）
+  diameter_mm: null    # 官方未标注孔径，需到货卡尺实测
+  recommended_screw: null  # 官方未标注螺钉规格与最大安全旋入深度，需到货实测防顶绕组
+  notes: >-
+    EX1204 官方页未给安装孔距/孔径/螺钉规格，全部需到货实测。
+    易混：EX1203（Φ15x15mm、4.7g、定子 12x3mm）与 EX1204（Φ15x16.2mm、5.9g、定子 12x4mm）外形相近勿混。
+connector_keepout:
+  type: null        # 官方未标注插头类型（产品图为裸线端，需到货确认）
+  orientation: null # 官方未标注出线方向，需到货确认
+  clearance_mm: null
+  notes: "官方未标注引线规格/插头，需到货实测"
+electrical:
+  voltage_v: "2-4S（官方 KV5000 support 2-4S，覆盖任务 2-3S；KV6500 版为 2-3S）"
+  max_current_a: "官方测试表（Gemfan 3025 76mm 双叶 @14.8V/4S）：最大测试点 7A / 103.6W / 227.6g 推力；空载 0.19A @2V（9740RPM）"
+  interface: "3-phase BLDC"
+  notes: "9N12P；官方测试为 4S 数据，2-3S 工作电流官方未给，需到货实测；KV6500 空载 0.27A @2V"
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"

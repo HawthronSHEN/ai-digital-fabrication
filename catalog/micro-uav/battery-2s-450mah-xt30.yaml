@@ -1,0 +1,38 @@
+# 数字孪生参数卡 · BetaFPV LAVA 2S 450mAh 75C XT30 电池（2S 450-550mAh 选型取 450mAh 版）
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验（含官方尺寸图）；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "battery-2s-450mah-xt30"
+name: "BETAFPV LAVA 2S 450mAh 75C Battery (2PCS)"
+sku: "LAVA 2S 450mAh 75C（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/products/lava-2s-3s-4s-450mah-75c-battery-2pcs"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 26.1  # 2S 版单节（官方对比表 Weight 26.1g）；官方未注明是否含线/插头
+envelope_mm:
+  length: 63.0            # 官方 Dimension 63*15.5*13.5mm
+  width: 15.5
+  height: 13.5
+  main_lead_length: 40.0    # 官方尺寸图主线 40mm
+  balance_lead_length: 25.0 # 官方尺寸图平衡头引线 25mm
+mounting_holes:
+  pitch_mm: null
+  pattern: "N/A（电池无安装孔，电池仓/扎带固定）"
+  diameter_mm: null
+  recommended_screw: "N/A"
+  notes: "Pavo20 Pro / Meteor85 / Pavo Femto 等 2S 机型原配；电池仓净空随机架而定，需按机架实测"
+connector_keepout:
+  type: "XT30（16AWG 硅胶线）+ JST-XH 2.54 平衡充头"
+  orientation: "同端出线（主线 40mm / 平衡线 25mm，官方尺寸图）"
+  clearance_mm: null   # 拔插/弯折净空官方未标注，需到货实测
+  notes: "官方提示充电须用平衡充；LiHV 专用充电器"
+electrical:
+  voltage_v: "2S LiHV：标称 7.6V，满电 8.7V（4.35V/芯；官方规格表 Voltage 7.6V）"
+  max_current_a: "33.75A 持续（按 450mAh x 75C 计算值）；峰值 C 数官方未标注"
+  interface: "XT30 电源输出"
+  notes: >-
+    官方 Power 3.42Wh；Z-Folding 工艺，内阻较常规低约 10mΩ（官方宣称）。
+    官方警告：LiHV 最高 4.35V/芯，严禁过充；负载下勿低于 3.0V/芯；长期存储 3.8-3.9V/芯；满电存放勿超 3 天。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+notes: "任务范围 2S 450-550mAh：本卡取 450mAh 版；同系列另有 LAVA 2S 550mAh 75C（本次未核验其规格，勿直接套用本卡数值）"

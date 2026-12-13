@@ -41,6 +41,28 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
 
     edge_counts: Counter[tuple[tuple[int, int, int], tuple[int, int, int]]] = Counter()
     dir_edges: Counter[tuple[tuple[int, int, int], tuple[int, int, int]]] = Counter()
+    vert_ids: dict[tuple[int, int, int], int] = {}
+    dsu_parent: list[int] = []
+
+    def _dsu_find(i: int) -> int:
+        while dsu_parent[i] != i:
+            dsu_parent[i] = dsu_parent[dsu_parent[i]]
+            i = dsu_parent[i]
+        return i
+
+    def _dsu_union(a: int, b: int) -> None:
+        ra, rb = _dsu_find(a), _dsu_find(b)
+        if ra != rb:
+            dsu_parent[rb] = ra
+
+    def _vid(q: tuple[int, int, int]) -> int:
+        idx = vert_ids.get(q)
+        if idx is None:
+            idx = len(dsu_parent)
+            vert_ids[q] = idx
+            dsu_parent.append(idx)
+        return idx
+
     signed_vol = 0.0
     degen = 0
     min_x = min_y = min_z = float("inf")
@@ -84,11 +106,15 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
             tri_records.append((area, nz, min(v0[2], v1[2], v2[2])))
 
         q0, q1, q2 = _qpt(v0), _qpt(v1), _qpt(v2)
+        i0, i1, i2 = _vid(q0), _vid(q1), _vid(q2)
+        _dsu_union(i0, i1)
+        _dsu_union(i1, i2)
         for a, b in ((q0, q1), (q1, q2), (q2, q0)):
             key = (a, b) if a <= b else (b, a)
             edge_counts[key] += 1
             dir_edges[(a, b)] += 1
 
+    connected_components = len({_dsu_find(i) for i in range(len(dsu_parent))}) if dsu_parent else 0
     open_edges = sum(1 for c in edge_counts.values() if c == 1)
     non_manifold_edges = sum(1 for c in edge_counts.values() if c > 2)
     winding_mismatches = sum(1 for (a, b), c in dir_edges.items() if dir_edges.get((b, a), 0) != c)
@@ -112,6 +138,7 @@ def analyze_stl_dfm(stl_path: Path) -> dict[str, Any]:
     return {
         "file": stl_path.name,
         "triangles": n_tris,
+        "connected_components": connected_components,
         "open_edges": open_edges,
         "non_manifold_edges": non_manifold_edges,
         "winding_mismatches": winding_mismatches,
@@ -309,8 +336,9 @@ def run_dfm_gate(
     stl_paths: list[Path],
     render_png_path: Path | None = None,
     max_radius_mm: float | None = None,
+    allow_multi_body: bool = False,
 ) -> dict[str, Any]:
-    """Run full v0.8.8 DFM topology/normal/overhang/envelope/micro-part audit across STL files."""
+    """Run full v0.9.0 DFM topology/connected-shell/normal/overhang/envelope/micro-part audit."""
     if not stl_paths:
         return {"status": "EMPTY", "stl_count": 0, "files": []}
 
@@ -320,6 +348,11 @@ def run_dfm_gate(
     total_wind = sum(f["winding_mismatches"] for f in files)
     bad_normals = [f["file"] for f in files if not f["outward_normals"]]
     high_overhang = [f["file"] for f in files if f["overhang_gt45_pct"] > 25.0]
+    disconnected_parts = [
+        {"file": f["file"], "connected_components": f["connected_components"]}
+        for f in files
+        if f["connected_components"] > 1
+    ]
     micro_parts = [
         {"file": f["file"], "volume_cm3": f["volume_cm3"]}
         for f in files
@@ -336,7 +369,7 @@ def run_dfm_gate(
                     "protrusion_mm": round(f["max_radius_xy_mm"] - max_radius_mm, 2),
                 })
 
-    if total_open > 0 or bad_normals or envelope_violations:
+    if total_open > 0 or bad_normals or envelope_violations or (disconnected_parts and not allow_multi_body):
         status = "FAIL"
     elif total_over2 > 0:
         status = "WARN_NON_MANIFOLD"
@@ -344,6 +377,17 @@ def run_dfm_gate(
         status = "PASS"
 
     hints: list[str] = []
+    if disconnected_parts and not allow_multi_body:
+        dp_desc = ", ".join(
+            f"{d['file']} ({d['connected_components']} shells)" for d in disconnected_parts
+        )
+        hints.append(
+            f"DISCONNECTED_SHELLS [FAIL]: {dp_desc}. A single printable STL part must be one "
+            "physically connected shell (`connected_components == 1`); floating guards, ducts, or "
+            "unjoined sub-bodies will collapse during printing or separate in air (LSN-0031). "
+            "Join all sub-bodies with real struts/bridges or pass `--allow-multi-body` only for "
+            "intentional multi-part print-in-place/plate assemblies."
+        )
     if envelope_violations:
         viol_desc = ", ".join(
             f"{v['file']} (r={v['max_radius_xy_mm']} > {v['limit_mm']} mm)" for v in envelope_violations
@@ -389,6 +433,8 @@ def run_dfm_gate(
         "non_manifold_edges": total_over2,
         "winding_mismatches": total_wind,
         "all_outward_normals": len(bad_normals) == 0,
+        "disconnected_parts": disconnected_parts,
+        "allow_multi_body": allow_multi_body,
         "max_radius_limit_mm": max_radius_mm,
         "outer_envelope_violations": envelope_violations,
         "fdm_micro_parts_lt_1cm3": micro_parts,
@@ -404,7 +450,7 @@ def run_dfm_gate(
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="Zero-dependency 3D DFM & Multi-View QA Gate (v0.8.8)")
+    ap = argparse.ArgumentParser(description="Zero-dependency 3D DFM & Multi-View QA Gate (v0.9.0)")
     ap.add_argument("targets", nargs="+", help="STL file(s) or directory containing *.stl")
     ap.add_argument("--render", default=None, help="Optional output PNG path for 2x2 multi-view contact sheet")
     ap.add_argument(
@@ -412,6 +458,11 @@ def main() -> int:
         type=float,
         default=None,
         help="Optional radial outer-envelope limit in mm (XY distance from Z-axis); fails if any STL vertex exceeds limit + 0.05 mm",
+    )
+    ap.add_argument(
+        "--allow-multi-body",
+        action="store_true",
+        help="Allow >1 disconnected mesh shells inside a single STL (default: FAIL on disconnected shells)",
     )
     args = ap.parse_args()
 
@@ -422,7 +473,12 @@ def main() -> int:
             stls.extend(sorted(p.glob("*.stl")))
         elif p.is_file():
             stls.append(p)
-    res = run_dfm_gate(stls, Path(args.render) if args.render else None, max_radius_mm=args.max_radius)
+    res = run_dfm_gate(
+        stls,
+        Path(args.render) if args.render else None,
+        max_radius_mm=args.max_radius,
+        allow_multi_body=args.allow_multi_body,
+    )
     summary = {k: v for k, v in res.items() if k != "files"}
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     return 0 if res["status"] in ("PASS", "WARN_NON_MANIFOLD") else 1

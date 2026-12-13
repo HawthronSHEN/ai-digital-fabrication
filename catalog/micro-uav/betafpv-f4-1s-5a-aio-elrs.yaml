@@ -1,0 +1,48 @@
+# 数字孪生参数卡 · BetaFPV F4 1S 5A AIO ELRS 2.4G（2022 Serial ELRS 版）
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "betafpv-f4-1s-5a-aio-elrs"
+name: "BETAFPV F4 1S 5A AIO Brushless Flight Controller (Serial ELRS 2.4G, 2022)"
+sku: "F4 1S 5A AIO FC (ELRS 2.4G)，Classical / Light 两版（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/products/f4-1s-5a-aio-brushless-flight-controller-elrs-2-4g"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 3.64  # Classical 版，含电机插座；Light 版 2.96g（不含电机插座）；两者均不含 BT2.0 电源线（官方规格表）
+envelope_mm:
+  board_length: 30.0        # 官方 FC Size: 30*30mm
+  board_width: 30.0
+  board_thickness: 0.8      # 官方对比表 Board Thickness 0.8mm
+  power_cable_length: 55.0  # 官方：55mm 电源线，带 BT2.0 插头
+mounting_holes:
+  pitch_mm: [26.0, 26.0]    # 官方 Mounting Hole Size: 26*26mm
+  pattern: "4 孔 whoop 十字板，26x26mm 孔距"
+  diameter_mm: null         # 官方未标注孔径，需到货卡尺实测
+  recommended_screw: "M1.2x4（官方随附 4 颗）；另随附 M1.4x5 x4、减震胶球 x4；Light 版另附电机插针 8 个"
+  notes: >-
+    易混型号提醒：老款 SPI ELRS 版页面写 Size 29x29mm（未区分板框/孔距），
+    2022 Serial ELRS 版明确板框 30x30mm、孔距 26x26mm（见 conflicts 双 URL）。
+    Meteor65 Pro 机架页亦标 FC mounting hole 26x26mm。安装净空与最大旋入深度官方未标注，需到货实测。
+connector_keepout:
+  type: "BT2.0（55mm 电源线，随附）"
+  orientation: "十字板底部尾端出线；USB 口亦位于板尾底面（官方 TOP/BOTTOM 图）"
+  clearance_mm: null        # BT2.0 拔插/弯折净空官方未标注，需到货实测
+  notes: "官方提醒：装 HD 数字 VTX（Walksnail/HDZero）时 RSSI 会下降，250Hz 理论失效 -108dBm，实际约 -92dBm 即可能失控"
+electrical:
+  voltage_v: "1S（官方仅标 1S，未给电压范围）"
+  max_current_a: "5A 持续 / 6A 峰值（3 秒）"
+  interface: "ELRS 2.4G（Serial，CRSF 协议）；4 路电机插座（Classical）/ 直焊焊盘（Light）"
+  notes: >-
+    STM32F411CEU6 @100MHz；BMI270 陀螺仪；8MB Blackbox；BB51 ESC + Bluejay（A_X_5）；
+    固件 betaflight_4.3.0_BETAFPVF411；线天线。官方：仅 Betaflight 4.3.0+ 支持 BMI270；
+    ELRS RX 可经 Wi-Fi / Betaflight 直通升级至 V3.0。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "板框尺寸 / 重量 / 陀螺仪（新老版本差异，非同一块板）"
+    values:
+      - "2022 Serial ELRS 版：板框 30x30mm、孔距 26x26mm、3.64g(Classical)/2.96g(Light)、BMI270、线天线"
+      - "老款 SPI ELRS 版：Size 29x29mm（未注明孔距）、3.13g（不含电源线）、ICM-20689/MPU-6000、SMD 陶瓷天线"
+    urls:
+      - "https://betafpv.com/products/f4-1s-5a-aio-brushless-flight-controller-elrs-2-4g"
+      - "https://betafpv.com/products/f4-1s-5a-aio-brushless-flight-controller"

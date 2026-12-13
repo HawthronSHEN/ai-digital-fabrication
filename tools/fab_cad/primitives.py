@@ -195,3 +195,69 @@ def make_square_flange_with_round_hole(
         tris.append((ob[j], ob[i], ib[i]))
         tris.append((ob[j], ib[i], ib[j]))
     return tris
+
+
+def make_arc_ring(
+    cx: float,
+    cy: float,
+    z0: float,
+    outer_r: float,
+    inner_r: float,
+    height: float,
+    start_deg: float = 0.0,
+    span_deg: float = 300.0,
+    segments: int = 40,
+) -> list[Tri]:
+    """Watertight C-shaped partial annular ring / propeller guard / cable clip (LSN-0031).
+
+    Uses direct annular quad-strips for the top/bottom caps plus two radial end-caps.
+    NEVER use a centroid triangle-fan `loft()` on non-convex C-shaped or annular polygons:
+    the centroid lands inside the hollow center and silently seals the ring into a solid disk
+    while still passing `open_edges == 0`.
+    """
+    if inner_r <= 0 or inner_r >= outer_r:
+        raise ValueError(f"Invalid arc ring radii: inner_r={inner_r}, outer_r={outer_r}")
+    if height <= 0:
+        raise ValueError(f"Height must be > 0, got {height}")
+    if span_deg <= 0:
+        raise ValueError(f"span_deg must be > 0, got {span_deg}")
+    if span_deg >= 360.0 - 1e-6:
+        return make_tube(cx, cy, z0, outer_r=outer_r, inner_r=inner_r, height=height, segments=segments)
+
+    z1 = z0 + height
+    n = max(4, int(segments))
+    a0 = math.radians(start_deg)
+    da = math.radians(span_deg) / n
+
+    ob, ot, ib, it = [], [], [], []
+    for i in range(n + 1):
+        a = a0 + da * i
+        ca, sa = math.cos(a), math.sin(a)
+        ob.append((cx + outer_r * ca, cy + outer_r * sa, z0))
+        ot.append((cx + outer_r * ca, cy + outer_r * sa, z1))
+        ib.append((cx + inner_r * ca, cy + inner_r * sa, z0))
+        it.append((cx + inner_r * ca, cy + inner_r * sa, z1))
+
+    tris: list[Tri] = []
+    for i in range(n):
+        j = i + 1
+        # Outer cylindrical wall (outward)
+        tris.append((ob[i], ob[j], ot[j]))
+        tris.append((ob[i], ot[j], ot[i]))
+        # Inner cylindrical wall (facing center)
+        tris.append((ib[j], ib[i], it[i]))
+        tris.append((ib[j], it[i], it[j]))
+        # Top annular quad-strip (+Z)
+        tris.append((ot[i], ot[j], it[j]))
+        tris.append((ot[i], it[j], it[i]))
+        # Bottom annular quad-strip (-Z)
+        tris.append((ob[j], ob[i], ib[i]))
+        tris.append((ob[j], ib[i], ib[j]))
+
+    # Start radial end-cap (at i=0, outward normal points -tangent)
+    tris.append((ib[0], ob[0], ot[0]))
+    tris.append((ib[0], ot[0], it[0]))
+    # End radial end-cap (at i=n, outward normal points +tangent)
+    tris.append((ob[n], ib[n], it[n]))
+    tris.append((ob[n], it[n], ot[n]))
+    return tris

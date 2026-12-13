@@ -15,7 +15,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG_DIR = ROOT / "catalog" / "seeed-cots"
+CATALOG_ROOT = ROOT / "catalog"
+CATALOG_SUBDIRS = ("seeed-cots", "micro-uav")
 
 VALID_EVIDENCE = {
     "E0_unverified",
@@ -55,10 +56,16 @@ def validate_catalog() -> tuple[int, list[str], list[str]]:
     errors: list[str] = []
     warnings: list[str] = []
 
-    if not CATALOG_DIR.exists():
-        return 0, [f"Missing catalog directory: {CATALOG_DIR}"], []
+    if not CATALOG_ROOT.exists():
+        return 0, [f"Missing catalog directory: {CATALOG_ROOT}"], []
 
-    yaml_files = sorted(CATALOG_DIR.glob("*.yaml"))
+    yaml_files: list[Path] = []
+    for sub in CATALOG_SUBDIRS:
+        sub_dir = CATALOG_ROOT / sub
+        if sub_dir.exists():
+            yaml_files.extend(sorted(sub_dir.glob("*.yaml")))
+    if not yaml_files:
+        return 0, [f"No COTS YAML files found under {CATALOG_ROOT}"], []
     for yf in yaml_files:
         rel = yf.relative_to(ROOT)
         data = parse_top_level_yaml(yf.read_text(encoding="utf-8"))

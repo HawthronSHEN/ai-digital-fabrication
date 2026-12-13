@@ -1,0 +1,44 @@
+# 数字孪生参数卡 · BetaFPV BT2.0 450mAh 1S 30C 电池
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验（含官方尺寸图/放电曲线）；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "battery-1s-450mah-bt2"
+name: "BETAFPV BT2.0 450mAh 1S 30C Battery (4PCS)"
+sku: "BT2.0 450mAh 1S 30C（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/products/bt2-0-450mah-1s-30c-battery-4pcs"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 12.7  # 单节（官方 Weight 12.7g/1pcs）；官方未注明是否含引线与插头
+envelope_mm:
+  length: 62.0    # 官方 Dimension 62*15.5*6.7mm；尺寸图总长 62mm（图示含插头端）
+  width: 15.5
+  height: 6.7
+mounting_holes:
+  pitch_mm: null
+  pattern: "N/A（电池无安装孔，电池仓/扎带固定）"
+  diameter_mm: null
+  recommended_screw: "N/A"
+  notes: >-
+    官方注明新版长度 +1.7mm、插头壳宽 -1mm（相对旧版）。
+    与 BT2.0 550mAh 页对比表尺寸冲突（62x15.5x6.7 vs 61x15x7.5，见 conflicts 双 URL），到货需卡尺实测仲裁。
+    易混：LAVA 1S 450mAh 75C 为另一产品（Z-Folding 工艺、75C），本卡仅针对 BT2.0 30C 版。
+connector_keepout:
+  type: "BT2.0"
+  orientation: "短引线端出；官方尺寸图总长 62mm（图示含插头端）"
+  clearance_mm: null   # 拔插/弯折净空官方未标注，需到货实测
+  notes: "BT2.0 为 1.0mm 香蕉头实心插针（官方）； Meteor75 (2022) 原配电池"
+electrical:
+  voltage_v: "1S LiHV：标称 3.8V，满电 4.35V（官方规格表 Voltage 4.35V；标签图 3.8V/1.71Wh）"
+  max_current_a: "13.5A 持续 / 27A 峰值（按 450mAh x 30C/60C 计算值）；官方放电对比测试电流 11A"
+  interface: "BT2.0 电源输出"
+  notes: "官方 Rate 30C/60C；官方与 Emax PH2.0 450mAh 对比测试在 11A 放电下进行"
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "外形尺寸（官方两页不一致，重量一致 12.7g）"
+    values:
+      - "450mAh 商品页规格表：62 x 15.5 x 6.7 mm"
+      - "550mAh 商品页 550 vs 450 对比表：61 x 15 x 7.5 mm"
+    urls:
+      - "https://betafpv.com/products/bt2-0-450mah-1s-30c-battery-4pcs"
+      - "https://betafpv.com/products/bt2-0-550mah-1s-battery-4pcs"

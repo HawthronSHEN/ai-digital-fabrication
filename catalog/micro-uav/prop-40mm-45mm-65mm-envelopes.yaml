@@ -1,0 +1,98 @@
+# 数字孪生参数卡 · 微型桨叶包络合集：40mm / 45mm / 65mm（BETAFPV 官方在售主流款）
+# 渠道：BETAFPV 官方商城（Tier 1）。每款数值均来自其 source_url 实际打开核验；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+# 单片克重：官方按 set（2CW+2CCW=4 片）标重的，已折算为 g/片并在注释标明"计算值"。
+id: "prop-40mm-45mm-65mm-envelopes"
+name: "微型桨叶包络合集：40mm / 45mm / 65mm（BETAFPV 官方在售 Gemfan 系列）"
+sku: "GF 1610 2B / GF 40mm 4B / GF 45mm 2B&3B / GF 1811 3B / BETAFPV 65mm 2B (HX100)"
+source_url: "https://betafpv.com/collections/1-2-inch-propellers"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: null   # 逐款单片克重见 variants[].mass_g
+envelope_mm:
+  diameters: [40.0, 45.0, 65.0]
+  shaft_bore_options: [1.0, 1.5]
+mounting_holes:
+  pitch_mm: null
+  pattern: "N/A（桨叶无安装孔；中心轴孔压配或桨夹固定）"
+  diameter_mm: null   # 逐款轴孔径见 variants[].envelope_mm.shaft_bore
+  recommended_screw: "N/A（1.0mm 轴多为压配；1.5mm 轴常用桨夹/螺钉，官方未统一标注）"
+  notes: "各款轴孔径/毂高见 variants；毂高仅部分款官方有标注"
+connector_keepout:
+  type: "N/A（被动桨叶，无电气连接器）"
+  orientation: "N/A"
+  clearance_mm: null   # 桨尖与涵道/机架净空随机架而定，官方未标注，需按机架实测
+  notes: ""
+electrical:
+  voltage_v: "N/A"
+  max_current_a: null
+  interface: "N/A（由 3-phase BLDC 电机驱动）"
+  notes: "桨叶负载电流见各电机卡负载表"
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+variants:
+  - id: "prop-40mm-2blade-1-0mm"
+    name: "Gemfan 40mm 2-Blade Propellers (1.0mm Shaft 4PCS)"
+    sku: "GF 1610（0802SE 官方负载表称 GF40mm-2B 1610）"
+    source_url: "https://betafpv.com/collections/1-2-inch-propellers/products/gemfan-40mm-2-blade-propellers-1-0mm-shaft-4pcs"
+    mass_g: 0.255   # 白色 1.02g/set(4片) 折算（计算值）；透明色 0.99g/set → 0.2475g/片
+    envelope_mm:
+      diameter: 40.0
+      shaft_bore: 1.0
+      hub_height: null   # 官方未标注毂高，需到货卡尺实测
+      pitch_mm: null     # 官方未标注桨距（1610 命名惯例 1.0inch，页面无明示），需实测
+    notes: "PC 材质；适配 0802SE/08028 等 1.0mm 轴电机；Meteor75 (2022) 原配；官方尺寸图 φ40/φ1.0"
+  - id: "prop-40mm-4blade-1-5mm"
+    name: "Gemfan 40mm 4-Blade Propellers (1.5mm Shaft)"
+    sku: "GF 40mm 4B（Beta75X 2S 原配）"
+    source_url: "https://betafpv.com/collections/frames-props/products/gemfan-40mm-4-blade-propellers-1-5mm-shaft"
+    mass_g: 0.55   # 官方 2.2g/set(2CW+2CCW=4片) 折算（计算值）
+    envelope_mm:
+      diameter: 40.0
+      shaft_bore: 1.5
+      hub_height: 7.2   # 官方规格 Height 7.2mm
+    notes: "透明塑料材质；官方注明孔位由三孔改单孔；适配 Beta75X 2S（1103 11000KV）"
+  - id: "prop-45mm-3blade-1-5mm"
+    name: "Gemfan 45mm 2-Blade & 3-Blade Propellers (1.5mm Shaft 4PCS)"
+    sku: "GF 45mm 2B/3B（Meteor75 Pro / Pavo Pico 系列原配 3 叶）"
+    source_url: "https://betafpv.com/products/gemfan-45mm-2-blade-3-blade-propellers-1-5mm-shaft-4pcs"
+    mass_g: 0.4225   # 3 叶 1.69g/set(4片) 折算（计算值）；2 叶 1.30g/set → 0.325g/片
+    envelope_mm:
+      diameter: 45.0
+      shaft_bore: 1.5
+      hub_height: null   # 官方未标注毂高，需到货卡尺实测
+      pitch_mm: 38.1     # 官方标 1.5 inch，换算 38.1mm
+    notes: "PC 材质；官方推荐 1102 电机；官方尺寸图 φ45/φ1.5"
+  - id: "prop-45mm-1811-3blade"
+    name: "Gemfan 1811 3-Blade Propellers (1.5mm Shaft)"
+    sku: "GF 1811 3B（Meteor75 Pro II / 1102 Freestyle 2026 配套）"
+    source_url: "https://betafpv.com/collections/accessory/products/gemfan-1811-3-blade-propellers-1-5mm-shaft"
+    mass_g: 0.32   # 官方 Weight 0.32g/1pcs
+    envelope_mm:
+      diameter: 45.0
+      shaft_bore: 1.5
+      hub_height: 4.4      # 官方 Center thickness 4.4mm
+      max_blade_width: 8.7 # 官方 Max Width 8.7mm
+      pitch_mm: 45.72      # 官方标 1.8 inch，换算 45.72mm
+    notes: "PC 材质；官方尺寸图 φ45/φ1.5；与 GF45mm（1.5inch 桨距）为不同款勿混"
+  - id: "prop-65mm-2blade-1-5mm"
+    name: "65mm 2-Blade Propellers for HX100 FPV Quad (1.5mm Shaft)"
+    sku: "BETAFPV 65mm 2B (HX100)"
+    source_url: "https://betafpv.com/collections/2-5-inch-props/products/65mm-2-blade-propellers-for-hx100-fpv-quad-1-5mm-shaft"
+    mass_g: 0.4   # 官方 1.6g/set(2CW+2CCW=4片) 折算（计算值）
+    envelope_mm:
+      diameter: 65.0
+      shaft_bore: 1.5
+      hub_height: null   # 官方未标注毂高，需到货卡尺实测
+      pitch_mm: null     # 官方未标注桨距，需实测
+    notes: >-
+      适配 1103 8000KV 等 1.5mm 轴电机、90-150mm 机架；官方尺寸图 φ65/φ1.5。
+      材质同页不一致：规格表 PC vs Bullet Point BC（见 conflicts）。
+conflicts:
+  - field: "65mm 桨材质（同一商品页两处不一致）"
+    values:
+      - "Specification 规格表：Product material: PC"
+      - "Bullet Point：Produced with BC material"
+    urls:
+      - "https://betafpv.com/collections/2-5-inch-props/products/65mm-2-blade-propellers-for-hx100-fpv-quad-1-5mm-shaft"

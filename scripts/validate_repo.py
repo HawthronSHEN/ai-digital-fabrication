@@ -155,7 +155,7 @@ def main() -> int:
     warnings: list[str] = []
 
     md_files = sorted(
-        p for p in ROOT.rglob("*.md") if ".git" not in p.parts
+        p for p in ROOT.rglob("*.md") if ".git" not in p.parts and "tmp" not in p.parts
     )
 
     for md_path in md_files:

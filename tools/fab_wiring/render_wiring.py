@@ -179,8 +179,15 @@ def render_wiring_svg(manifest: dict[str, Any]) -> str:
             )
             if lbl:
                 tag = f"{lbl} ({gauge})" if gauge else lbl
-                ty = min(ay, by) - 5 if abs(ay - by) > 12 else ay - 6
-                tx = (ax + cx) / 2 if abs(ax - cx) > 45 else cx
+                # Anchor label on the peripheral-module horizontal leg (MCU pins already have silkscreen labels;
+                # anchoring near the MCU can visually misalign BZ+/1S+ next to adjacent MCU pins).
+                a_on_mcu = abs(ax - MCU_X) < 1.5 or abs(ax - (MCU_X + MCU_W)) < 1.5
+                px, py = (bx, by) if a_on_mcu else (ax, ay)
+                ty = py - 7
+                if abs(cx - px) > 36:
+                    tx = (cx + px) / 2
+                else:
+                    tx = px + (32 if cx >= px else -32)
                 wires_svg.append(
                     f'<rect x="{tx - len(tag)*3.3 - 4}" y="{ty - 11}" width="{len(tag)*6.6 + 8}" height="14" rx="3" fill="#FBF8F1" fill-opacity="0.9"/>'
                     f'<text x="{tx}" y="{ty}" text-anchor="middle" font-size="10.5" font-weight="700" fill="{col}">{html.escape(tag)}</text>'

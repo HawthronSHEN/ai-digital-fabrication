@@ -1,0 +1,55 @@
+# 数字孪生参数卡 · BetaFPV 0802SE 19500KV 1S 电机（2022 Version）
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验（含官方尺寸图/负载表）；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "motor-0802se-19500kv"
+name: "BETAFPV 0802SE Brushless Motors 19500KV (2022 Version)"
+sku: "0802SE 19500KV (2022 Version)（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/products/0802se-22000kv-brushless-motors"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 1.83  # 官方电机页规格表（19500KV）；Meteor75 整机页写 1.88g/pc（冲突见 conflicts）；官方未注明是否含线
+envelope_mm:
+  base_length: 10.5        # 官方 Dimensions 10.5*10.5（方形安装底座）
+  base_width: 10.5
+  body_height: 8.8         # 官方尺寸图：机身 8.8mm（不含轴）
+  total_height: 13.8       # 2022 版总高（含 5mm 轴）；旧版 13.6mm（见 conflicts）
+  shaft_diameter: 1.0      # 官方 Shaft diameter 1mm
+  shaft_length: 5.0        # 官方 Shaft length 5mm
+  bottom_boss_diameter: 1.5 # 官方尺寸图底部凸台 φ1.5
+  cable_length: 35.0       # 官方 Cables: 35mm long, 30AWG
+mounting_holes:
+  pitch_mm: 6.6            # 官方 Hole distance 6.6mm；尺寸图 3-M1.4 EQS 均布于 φ6.6 圆
+  pattern: "3xM1.4 EQS，φ6.6mm 分布圆"
+  diameter_mm: 1.4         # 官方标 M1.4 螺纹规格；底孔孔径未标，需到货实测
+  recommended_screw: "M1.4x3（官方随附螺钉包）；官方未标注最大安全旋入深度，需到货实测防顶绕组"
+  notes: >-
+    Meteor75 Air 机架页标电机安装 3-M1.4-6.6mm，相互印证。
+    易混：0802（非 SE，滚珠轴承+PCB 插座版）与 0603 孔位不同，勿混用；
+    螺钉长度以官方随附 M1.4x3 为上限参考，旋入深度需实测。
+connector_keepout:
+  type: "JST 1.25 3Pin（官方尺寸图与包装图）"
+  orientation: "侧出线，35mm 30AWG 绞线"
+  clearance_mm: null   # 拔插/弯折净空官方未标注，需到货实测
+  notes: "引线焊在 PCB 上便于维修（官方 Bullet Point）；2022 版银色外观"
+electrical:
+  voltage_v: "1S（官方 Input Voltage: 1S）"
+  max_current_a: "官方负载表（样品数据）：GF40mm-2B 1610 桨 @4V 满油门约 3.7A / 14.8W / 33.5g 推力"
+  interface: "3-phase BLDC"
+  notes: "KV 19500；黄铜衬套（Brass Bushings）；同系 23000KV 为高 KV 版（1.80g/pc），勿混"
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "单电机重量（官方两页不一致）"
+    values:
+      - "电机商品页规格表：1.83g/pc（19500KV）；页首宣传语 1.8g/pc"
+      - "Meteor75 (2022) 整机页 Motors 段：1.88g/pc（该页 banner 亦标 1.88g/pc）"
+    urls:
+      - "https://betafpv.com/products/0802se-22000kv-brushless-motors"
+      - "https://betafpv.com/products/meteor75-brushless-whoop-quadcopter-1s"
+  - field: "电机总高（同页新老版本差异）"
+    values:
+      - "同页规格：10.5*10.5*13.6mm（旧版）"
+      - "同页规格：10.5*10.5*13.8mm（2022 版）；尺寸图总高 13.8 = 机身 8.8 + 轴 5"
+    urls:
+      - "https://betafpv.com/products/0802se-22000kv-brushless-motors"

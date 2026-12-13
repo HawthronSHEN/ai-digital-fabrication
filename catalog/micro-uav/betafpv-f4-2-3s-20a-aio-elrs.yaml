@@ -1,0 +1,47 @@
+# 数字孪生参数卡 · BetaFPV F4 2-3S 20A AIO FC V1（Serial ELRS 2.4G）
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "betafpv-f4-2-3s-20a-aio-elrs"
+name: "BETAFPV F4 2-3S 20A AIO FC V1 (Serial ELRS 2.4G)"
+sku: "F4 2-3S 20A AIO FC V1（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/products/f4-2-3s-20a-aio-fc-v1"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 5.92  # 含电机插座；不含电机插座与电源线为 5.58g（官方规格表两档）
+envelope_mm:
+  board_length: null   # 官方未标注整板外形长宽（仅标安装孔距 26x26），需到货卡尺实测
+  board_width: null    # 官方未标注，需到货卡尺实测
+  board_thickness: null # 官方未标注，需到货卡尺实测
+mounting_holes:
+  pitch_mm: [26.0, 26.0]   # 官方 Mounting Hole Size: 26mm x 26mm
+  pattern: "4 孔 whoop 菱形板，26x26mm 孔距"
+  diameter_mm: null        # 官方未标注孔径，需到货卡尺实测
+  recommended_screw: "M2x10（官方随附金属/尼龙各 4 颗 + M2 螺母 4 + 减震球 4）"
+  notes: >-
+    电机输出为底面 ESC1-4 焊盘（直焊）；可焊 JST1.25-3Pin 电机插座
+    （Pavo Pico II 页对比表标 Motor Connector: JST1.25-3Pin；FC 页重量区分含/不含电机插座）。
+    安装净空官方未标注，需到货实测。
+connector_keepout:
+  type: "XT30（随附电源线）；USB：SH1.0 4Pin（板尾）；DJI O3 6Pin PMU（顶面）"
+  orientation: "XT30 尾部出线；USB 板尾；HD VTX 6Pin 位于顶面（官方图）"
+  clearance_mm: null   # 拔插/弯折净空官方未标注，需到货实测
+  notes: "HD VTX 供电默认 9V，可改 5V（移动焊珠切换，官方 FAQ）；随附滤波电容、SH1.0/Type-C 转接"
+electrical:
+  voltage_v: "2-3S（官方 ESC input voltage: 2-3S）"
+  max_current_a: "20A 持续 / 25A 峰值"
+  interface: "ELRS 2.4G（Serial，CRSF；RX 固件 BETAFPV AIO 2400 RX ELRS V3.3.0）"
+  notes: >-
+    STM32F405RGT6 @168MHz；ICM42688P/ICM42605（SPI）；16MB Blackbox；BMP280/DSP310 气压计；
+    电压/电流计；5V@3A + 9V@2A 双 BEC（8V 输入标称，输出随温度降额）；BB51 Bluejay C_X_70_48（默认 48K）；
+    漆包线天线；4xUART + SBUS。官方提示：KV>20000 电机易烧；不建议刷 96K PWM（可能怠速不转）。
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "MCU 型号（2026-08 起两版随机发货，官方声明性能一致）"
+    values:
+      - "FC 商品页规格表：STM32F405RGT6 (168MHz)"
+      - "Pavo Pico II 页官方注：2026 年 8 月起 STM32F405 或 AT32F435 随机发货（288MHz，见该页规格浮层）"
+    urls:
+      - "https://betafpv.com/products/f4-2-3s-20a-aio-fc-v1"
+      - "https://betafpv.com/products/pavo-pico-ii-brushless-whoop-quadcopter"

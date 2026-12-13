@@ -1,0 +1,38 @@
+# 数字孪生参数卡 · BetaFPV 1103 11000KV 2S 电机
+# 渠道：BETAFPV 官方商城（Tier 1）。所有数值均来自 source_url 实际打开核验；
+# 官方未标注的字段填 null，并注明需到货实测。长度单位 mm，重量单位 g。
+id: "motor-1103-11000kv"
+name: "BETAFPV 1103 Brushless Motors 11000KV"
+sku: "1103 11000KV（官方以型号名销售，无独立 SKU 码）"
+source_url: "https://betafpv.com/collections/on-sale/products/1103-brushless-motors"
+verified_date: "2026-12-12"
+evidence_level: "E1_wiki_only"
+mass_g: 3.3  # 官方对比表 11000KV 档；官方未注明是否含线/插头
+envelope_mm:
+  total_height: 14.0     # 官方 Specification Height: 14mm
+  shaft_diameter: 1.5    # 官方 Shaft: φ1.5mm
+  outer_diameter: null   # 官方未标注外径，需到货卡尺实测
+  shaft_length: null     # 官方未标注轴长，需到货卡尺实测
+  cable_length: 32.0     # 官方对比表 11000KV 档 Cable Length 32mm
+mounting_holes:
+  pitch_mm: 8.5          # 官方 Motor Mount Holes: M1.6 on Dia 8.5mm（分布圆直径）
+  pattern: "3xM1.6，φ8.5mm 分布圆（官方文字 M1.6 on Dia 8.5mm；3 孔见官方产品图）"
+  diameter_mm: 1.6       # 官方标 M1.6 螺纹规格；底孔孔径未标，需到货实测
+  recommended_screw: "M1.6x4（官方随附备用螺钉包）；官方未标注最大安全旋入深度，需到货实测防顶绕组"
+  notes: >-
+    1103 命名惯例定子 11x3mm（官方页未明示，按行业命名惯例理解，需实测确认）。
+    易混：同系 8000KV（3S，3.8g）/15000KV（1S，3.7g）安装孔相同但 KV/电压不同；
+    Meteor/Air 系列螺钉包页确认 1103 用 M1.6x4。
+connector_keepout:
+  type: "Micro JST-1.25 3Pin（官方 Plug: Micro JST-1.25 3-pins connector）"
+  orientation: "侧出线，32mm 引线"
+  clearance_mm: null   # 拔插/弯折净空官方未标注，需到货实测
+  notes: "官方称加强引线更粗不易断；轴承/磁钢材质见官方页（N48H 磁钢、川崎硅钢片）"
+electrical:
+  voltage_v: "3.7-7.4V（官方对比表；推荐 2S，Beta75X 2S 定制）"
+  max_current_a: null   # 官方未标注持续/峰值电流，需到货实测
+  interface: "3-phase BLDC"
+  notes: "官方警告：11000KV 严禁上 3S，会过热烧毁电机甚至 ESC（原文 DO NOT recommend for 3S power）"
+kicad_footprint:
+  name: "COTS_External_Module"
+  standard_fallback: "N/A"
