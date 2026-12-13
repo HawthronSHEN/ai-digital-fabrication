@@ -1,0 +1,66 @@
+# 紧固件卡 · M3 方螺母（DIN 562，薄型，低形式）
+# 口径：DIN 562 尺寸表（M3：对边 s=5.5 max / 5.2 min，厚 m=1.8 max / 1.4 min，对角 e≥7.0，螺距 0.5）。
+# 用于激光切割箱体的 T 型槽（LASER-JOINT-02）。证据：E1_wiki_only（公开标准尺寸表）。本卡不含任何 E3 实测数据。
+id: fastener-m3-square-nut-din562
+name: "M3 方螺母（DIN 562 薄型四角螺母，低碳钢/不锈钢，无倒角）"
+sku: "DIN 562 M3 / Square Thin Nut M3×0.5"
+source_url: "https://fullerfasteners.com/tech/din-562-specifications-sqaure-thin-nuts/"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 0.35   # 约每千只 0.35 kg（钢），随材质与厂商变化
+envelope_mm:
+  across_flats_s: 5.5        # 标称 = 最大值；最小 5.2
+  across_flats_s_min: 5.2
+  thickness_m: 1.8           # 标称 = 最大值；最小 1.4
+  thickness_m_min: 1.4
+  across_corners_e_min: 7.0  # 标准保证的最小对角
+  across_corners_geometric_max: 7.78   # 5.5×√2，E2_calc；开槽长度按此取
+  thread: "M3×0.5"
+  notes: >-
+    DIN 562 是「低形式」薄螺母，牙长仅 1.8 mm（约 0.6 倍直径）。
+    易与 DIN 934 六角螺母（M3 厚 2.4 mm）混淆，采购与建模时按本卡尺寸核对。
+mounting_holes:
+  pitch_mm: null
+  diameter_mm: null
+  pattern: "装入板材现切的 T 型螺母槽：切出槽宽 ≥5.8 mm、切出槽长 ≥8.0 mm（对角 7.78 + 0.2）"
+  recommended_screw: "M3 × 8~10（3 mm 盖板 + 3 mm 载板）；螺钉长度须 ≥ 叠厚 + 1.8 mm"
+  notes: >-
+    螺母厚度 1.8 + 0.3 ≤ 载板厚度才能完全卧入：3 mm 板可用，2 mm 板不可用（需叠板）。
+    盖板只开螺杆过孔并压住螺母防转防脱；槽边到板边 ≥ max(3.0 mm, 板厚)。
+    所有槽尺寸为切出目标值，画线须按 LASER-KERF-01 减 kerf。
+connector_keepout:
+  type: "T 型螺母槽（LASER-JOINT-02）"
+  orientation: "螺母对边平行于槽侧壁；螺钉沿板面法向拧入"
+  clearance_mm: 0.3          # 槽宽/槽长相对螺母最大尺寸的单侧余量
+  notes: >-
+    有效啮合仅 1.8 mm，低于钢对钢约 1 倍直径的经验值：仅限面板定位锁紧，
+    受振动、拉脱或承载处改用尼龙六角隔离柱（fastener-m3-hex-standoff-nylon）或 DIN 934 螺母。
+electrical:
+  voltage_v: "N/A"
+  interface: "N/A（紧固件）"
+  notes: >-
+    钢制导电件：PCB 下方或裸露焊盘附近禁用，防止短路；需绝缘处使用尼龙隔离柱。
+kicad_footprint:
+  name: "N/A（非 PCB 器件）"
+  standard_fallback: "N/A"
+  cad_primitive: "tools/fab_cad/laser_primitives.py::tslot_cutout_spec（Track B）"
+conflicts:
+  - field: "螺母厚度口径"
+    values:
+      - "DIN 562 M3：m = 1.8 mm（本卡采用）"
+      - "DIN 934 六角螺母 M3：m = 2.4 mm（常见混淆项）"
+      - "Track B 原语默认参数 nut_t_mm=2.0（介于两者之间，核算时须改为 1.8）"
+    urls:
+      - "https://bugel.kz/static/uploads/uploaded_files/standarts/DIN%20562.pdf"
+  - field: "材质与强度等级"
+    values:
+      - "低碳钢（产品等级 B），可镀锌"
+      - "不锈钢 A2（部分厂商）"
+      - "具体强度等级随厂商，采购时须确认"
+  - field: "质量"
+    values:
+      - "约 0.35 g/只（钢，按每千只 0.35 kg 换算）"
+  - field: "待 E3 实测项"
+    values:
+      - "实物对边/厚度/对角（抽检）"
+      - "M3 螺钉在 3+3 mm 板叠中的拧入手感与防转效果"

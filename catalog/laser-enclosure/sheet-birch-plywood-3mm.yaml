@@ -1,0 +1,92 @@
+# 板材卡 · 3 mm 桦木胶合板（激光级，3 层，双面砂光）
+# 口径：SVEZA LASER 桦木板企业标准 STO 52654419-003-2024（标称 3.0 mm / 3 层 / 标称公差 ±0.3 / 同板厚度差 ≤0.2）。
+# 本卡是「板族包络基准」，不是某一张实物板的实测值：每张板下料前必须按 LASER-KERF-03 四点卡尺锁参。
+# 证据：E1_wiki_only（公开企业标准 / 厂商技术页）。本卡不含任何 E3 实测数据。
+id: sheet-birch-plywood-3mm
+name: "3 mm 桦木胶合板（激光级 Baltic / Laser Birch，3 层，双面砂光，脲醛胶 E1 级）"
+sku: "BIRCH-PLY-3.0 / 3mm Laser Birch Plywood"
+source_url: "https://sveza.com/upload/iblock/eef/6zky9v9736j3n7qjma91wgi9e0byh89g.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null   # 随板幅与含水率变化；按密度≈0.68 g/cm³ 自算（见 envelope_mm.notes），待称重复核
+envelope_mm:
+  length: 600          # 本空间常用裁板幅面（整板常见 1525×1525 / 2440×1220）
+  width: 400
+  nominal_thickness: 3.0
+  plies: 3             # 层数不少于 3（厂商标准表 3）
+  thickness_range_standard_mm: [2.7, 3.3]   # 厂商标准：标称公差 ±0.3
+  thickness_design_window_mm: [2.85, 3.15]   # 主仓 catalog/tolerances.yaml 登记的设计窗口
+  thickness_variation_within_sheet_max_mm: 0.2
+  density_g_cm3: 0.68  # 行业通值（约 680 kg/m³），本次未在 source_url 页面核验
+  notes: >-
+    600×400×3 mm 整块按 0.68 g/cm³ 估算质量 ≈ 490 g（E2_calc）。
+    原板长边方向即外层单板木纹方向；开料后每块面板须记录木纹角（LASER-MAT-02）。
+    测厚方法：距板边 ≥25 mm、四边中点各一点取平均。
+mounting_holes:
+  pattern: "N/A（板材无预制孔；孔与 T 型螺母槽现切，尺寸为切出目标值，画线须按 LASER-KERF-01 减 kerf）"
+  pitch_mm: null
+  diameter_mm: null
+  m3_screw_through_hole_cut_mm: 3.4        # M3 螺杆过孔切出目标（主仓公差表 M3 通孔 3.4）
+  tslot_m3_nut_slot_cut_mm:
+    width: 5.8                             # 切出槽宽 ≥ 对边 5.5 + 0.3
+    length: 8.0                            # 切出槽长 ≥ 对角 7.78 + 0.2
+  recommended_screw: "M3 × 8~10（3+3 mm 板叠 + DIN 562 方螺母，见 fastener-m3-square-nut-din562）"
+  notes: "3 mm 单层厚度足以卧入 DIN 562 M3 方螺母（厚 1.8 mm）；螺钉须从盖板穿过并拧满螺母。"
+connector_keepout:
+  type: "N/A（非电子件）；以下为结构保持区"
+  orientation: "板面法向为 Z；贴膜面朝上切割"
+  clearance_mm: null
+  notes: >-
+    孔/槽边到零件板边 ≥ max(3.0 mm, 板厚)；指接榫首末齿到板角留肩 ≥6.0 mm（LASER-JOINT-01）；
+    不同零件排料间距 ≥2.0 mm，幅面留白 ≥10 mm（LASER-NEST-03/04）。
+electrical:
+  voltage_v: "N/A"
+  interface: "N/A（绝缘板材）"
+  notes: >-
+    脲醛胶合板，切割烟尘须由排风带走；不可作电气绝缘件或耐热件使用。
+    力学参考（厂商标准下限）：顺纹抗弯 ≥45 MPa / 横纹 ≥30 MPa；顺纹弹性模量 ≥5000 MPa / 横纹 ≥3000 MPa。
+kicad_footprint:
+  name: "N/A（非 PCB 器件）"
+  standard_fallback: "N/A"
+  cad_primitive: "tools/fab_cad/laser_primitives.py::finger_joint_panel_spec（Track B，默认 finger_w_mm=8.0）"
+laser_params:
+  kerf_nominal_mm: 0.15                    # 主仓 catalog/tolerances.yaml；整板前须梳尺实测覆盖
+  kerf_measured_mm: null                   # 待 E3 梳尺
+  kerf_sanity_range_mm: [0.05, 0.40]
+  fit_compensation_per_side_mm: 0.08       # 主仓公差表 finger_joint_fit_compensation
+  fit_total_clearance_mm:
+    press_fit_glue: [0.00, 0.10]
+    slip_fit_removable: [0.15, 0.30]
+  finger_width_default_mm: 8.0
+  finger_width_min_mm: 6.0                 # max(6.0, 1.5×t)
+  shoulder_min_mm: 6.0
+  living_hinge_slit_pitch_mm: [1.5, 3.0]   # 切缝中心距；留桥 = 缝距 − kerf ≥0.5 mm
+  living_hinge_slit_direction: "平行于表板木纹（LASER-MAT-02）"
+  living_hinge_min_bend_radius_mm: 15.0    # 5×t
+  masking: "正反面贴纸/膜；开辅助气（LASER-MAT-03）"
+conflicts:
+  - field: "厚度公差口径"
+    values:
+      - "标称公差 ±0.3 mm → 2.7~3.3 mm（SVEZA LASER 企业标准，本卡采用为来料判定范围）"
+      - "设计窗口 2.85~3.15 mm（主仓 catalog/tolerances.yaml）"
+      - "Baltic birch 砂光板 3 mm：+0.3 / −0.4 mm（Wolstenholme 规格表）"
+    urls:
+      - "https://www.wolstenholme.com/pdf/Baltic%20Birch%20Plywood%20Specifications.pdf"
+  - field: "kerf"
+    values:
+      - "标称 0.15 mm（主仓公差表，本卡采用为默认值）"
+      - "行业范围 0.08~1 mm，随功率、焦距、气压、方向变化，须梳尺实测"
+    urls:
+      - "https://cutlasercut.com/drawing-resources/expert-tips/laser-kerf/"
+  - field: "活页切缝与木纹方向"
+    values:
+      - "切缝平行于表板木纹（本包 LASER-MAT-02 采用；kerf bending 综述与木工期刊经验）"
+      - "切缝垂直于木纹挠度更大（部分创客教程经验），须 A/B 试片实测后回写"
+    urls:
+      - "https://www.arch.uth.gr/uploads/users/205/publications/moNGeometrija2020_Paper_Kalama_Tzoni_Symeonidou_rev-1.pdf"
+      - "https://1c3d.com/howtos/creating-living-hinges-in-plywood"
+  - field: "待 E3 实测项"
+    values:
+      - "本批板材四点实测厚度与同板厚度差"
+      - "本机 kerf（梳尺）与配合试片的手感间隙"
+      - "密度/整板质量"

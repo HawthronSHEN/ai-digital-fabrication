@@ -1,0 +1,174 @@
+# Domain Seed Pitfalls Ledger · laser-enclosure（激光切割箱体与板材结构）
+# 目标入库路径：knowledge/domains/laser-enclosure/seed-pitfalls.yaml
+# 本稿产出于 tmp/laser-c-benchmark/（Track C），由总控三路交叉裁决后合并入库。
+#
+# 与 templates/pitfalls.yaml（fab-pitfalls/v1）同构，语义为「领域种子账本」：
+# 1. 种子条目（LASER-PIT-XXX）是该领域公开社区最高频真实失效的预防性沉淀，非本仓实测记录；
+#    证据等级只允许 E1_datasheet（材料规格 / 设备厂商禁切与工艺说明）/ E2_calc，严禁标 E3_measured。
+# 2. 盲测/复刻项目一旦真实触发对应失效，按 Write-on-Fail 在项目 log/pitfalls.yaml 追加
+#    项目级 PIT-XXX，并用 seed_ref 引用本账本条目；修复前先补可执行回归检查。
+# 3. 改版必读（Read-before-Build）：切整板前通读 entries[].invariant_rule.statement，
+#    并运行 python3 tools/fab_gates/laser_gate.py <laser-spec.json> --svg <nesting.svg> 确认 0 FAIL。
+# 4. check_rule_id 严格对齐公共契约：LASER-KERF-01..03 / LASER-JOINT-01..05 /
+#    LASER-NEST-01..04 / LASER-MAT-01..03（定义见 knowledge/domains/laser-enclosure/rules.md，Track A）。
+# 5. 规则语义映射（待交叉裁决）：本稿按派发提示词的列举顺序推定——
+#    KERF-01 kerf 实测声明 / KERF-02 紧配-滑配补偿公式 / KERF-03 板厚漂移锁参；
+#    JOINT-01 齿宽 / JOINT-02 角部留肩 / JOINT-03 T 型槽 / JOINT-04 活页弯折 / JOINT-05 亚克力内角与禁过盈；
+#    NEST-01 闭合与零重线 / NEST-02 图层分离与切割顺序 / NEST-03 板件间距 / NEST-04 幅面留白；
+#    MAT-01 禁切材料 / MAT-02 木纹方向 / MAT-03 贴膜与蜂窝床。
+#    若 Track A 的最终切分不同，只需改写 check_rule_id / related_rule_ids，编号前缀不变。
+
+schema: fab-pitfalls/v1
+project: "laser-enclosure"      # 领域种子账本（domain seed），非单一项目日志
+updated: "2026-12-13"
+
+usage:
+  before_every_revision: "切整板前先通读 entries[].invariant_rule.statement，并运行 python3 tools/fab_gates/laser_gate.py <laser-spec.json> --svg <nesting.svg> 确认 0 FAIL。"
+  at_project_close: "运行 python3 scripts/harvest_lessons.py <project_dir> --bundle 汇总 repo_candidate，经用户确认后回流主仓库。"
+  seed_semantics: "本账本为领域种子：项目真实踩坑时按 Write-on-Fail 追加项目级 PIT-XXX 并以 seed_ref 引用本条目。"
+  status_values: [open, fixed, watching, template]
+  scope_values: [project_only, repo_candidate]
+  target_asset_values: [lesson, catalog, gate, cockpit, template]
+  detected_by_values: [agent_gate, user_review, physical_test]
+  evidence_level_values: [E1_datasheet, E2_calc, E3_measured]   # 种子条目禁用 E3_measured
+
+entries:
+  - id: "LASER-PIT-001"
+    stage: "S2-来料实测 / S4-装配"
+    title: "按标称 3.0 mm 画榫槽，实测板厚漂移导致松垮或插不进"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "整板切完装配时才发现：同一批 3 mm 桦木胶合板有的位置榫头一插就晃、盒子一提就散，有的位置榫头插不到底、硬压后板边起层；亚克力件同样出现一批紧一批松。"
+    root_cause: "胶合板是砂光工艺产品，标称 3.0 mm 的板实测常见 2.7–3.2 mm 漂移，同一张板不同位置也不同；图纸按标称厚度生成榫槽，未做来料卡尺实测锁参。榫槽宽度偏差 0.2 mm 即相当于一个 kerf，滑配变松配或紧配。"
+    fix: "松垮件：在榫头侧面贴 0.1–0.2 mm 胶带或薄纸层恢复滑配手感，或重切该件；插不进件：用砂纸单向打磨榫头（沿木纹方向），不得敲击。"
+    prevention: "画第一行榫槽前，用卡尺在整板四角与中心 5 点测厚，取均值写入 laser-spec.material.measured_thickness_mm；极差 > 0.30 mm 的区域不得用于榫槽件；先切一对 30 × 30 mm 指接榫试配片验证滑配，再切整板；榫槽尺寸一律按实测厚度生成，不按标称值。"
+    check_rule_id: "LASER-KERF-03"
+    related_rule_ids: ["LASER-KERF-02", "LASER-JOINT-01"]
+    invariant_rule:
+      statement: "material.measured_thickness_mm 必须存在且在 [nominal_thickness_mm - 0.3, nominal_thickness_mm + 0.3] 内；缺失即 WARN，缺失且榫槽按标称值生成即 LASER-KERF-03 FAIL。"
+      kind: "spec_assert"
+      check: "measured_thickness_locked"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "胶合板厚度为砂光公差产物（规格级 E1，典型漂移 ±0.2–0.3 mm，具体以供应商为准）；滑配间隙 0.10 mm/侧 对 0.2 mm 板厚偏差的敏感性为 E2 推导；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "LASER-PIT-002"
+    stage: "S3-出图 / S4-装配"
+    title: "忘记 kerf 补偿或把亚克力按木板过盈敲击，当场开裂"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "按名义尺寸画的指接榫装上去不是松晃就是太紧；操作者像敲木头一样用锤子或掌根把亚克力榫头砸进榫槽，榫头根部或板面瞬间出现白色裂纹并整块劈开。"
+    root_cause: "激光切缝会移除约 0.1–0.2 mm 宽的材料：凸榫被切窄一个 kerf、榫槽被切宽一个 kerf，不做补偿则实际间隙比图纸大约 2 个 kerf；反向把间隙吃掉又会变成过盈。亚克力是脆性材料，对应力集中极敏感，内角为尖角时敲击过盈会在榫根起裂。"
+    fix: "松配：按 kerf 补偿公式重切该件；过盈：不得敲击，改用砂纸打磨榫头侧面至滑配；已开裂的亚克力件报废重切，不得用胶水粘补后继续使用。"
+    prevention: "先切 50 × 50 mm kerf 梳尺试片实测 kerf 并写入 kerf_mm 与 kerf_applied_mm；滑配按「图面凸榫宽 − 图面榫槽宽 = 2 × kerf − 目标总间隙」补偿；亚克力一律滑配、禁止敲击过盈；亚克力所有内角加 Ø3.0 mm 释放孔，内角 R ≥ 1.5 mm。"
+    check_rule_id: "LASER-JOINT-05"
+    related_rule_ids: ["LASER-KERF-01", "LASER-KERF-02"]
+    invariant_rule:
+      statement: "material.kerf_mm 与 joints.finger_joints[].kerf_applied_mm 必须存在且在 [0.08, 0.35] 内，且 |kerf_applied_mm - kerf_mm| <= 0.03；material.type 为亚克力且任一 joints 的 fit_mode == press → LASER-JOINT-05 FAIL。"
+      kind: "spec_assert"
+      check: "kerf_compensation_and_acrylic_no_press_fit"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "切缝使凸榫变窄、榫槽变宽各一个 kerf 的几何推导（E2）；浇铸/挤出亚克力为脆性材料、对应力集中敏感的材料特性（E1 级通识）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "LASER-PIT-003"
+    stage: "S3-排料"
+    title: "排料共边未去重导致双线重切，板材起火碳化"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "两块板件紧贴排料时，共用的那条边被切了两次：第二次经过时材料已被切穿，光束直接打到蜂窝床上，喷出明火并烧出焦黑碳化边，严重时引燃整张板材或损伤蜂窝床。"
+    root_cause: "两个零件的外框路径各自闭合，共边处存在两条完全重合的线段；切割软件默认把所有矢量都执行一遍。另外，同一文件里重复导入的图层、未合并的重复路径也会造成重线。"
+    fix: "立即暂停并扑灭明火，检查蜂窝床与镜片；删除重复线段，保留单条共边路径后重新切割；已碳化的零件边缘去除焦层或重切。"
+    prevention: "排料后运行零重线检查（duplicate_segments == 0），共边处只保留一条切割线；导出前合并重复路径与重复图层；板件之间保持 ≥ 2.0 mm 间距，不依赖紧贴共边；上机时全程有人值守并备灭火器材。"
+    check_rule_id: "LASER-NEST-01"
+    related_rule_ids: ["LASER-NEST-03"]
+    invariant_rule:
+      statement: "nesting[].closed_paths 必须全为 true 且 duplicate_segments 总和 == 0；--svg 解析得到的重合线段数 > 0 或非闭合路径数 > 0 即 LASER-NEST-01 FAIL。"
+      kind: "spec_assert"
+      check: "closed_paths_and_no_duplicate_segments"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "激光切割机厂商关于重复切割、空切与防火的操作说明（E1 级）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "agent_gate"
+
+  - id: "LASER-PIT-004"
+    stage: "S3-排料 / 切割上机"
+    title: "外轮廓先于内孔切割，零件掉落移位导致内孔全偏"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "切割顺序错误时，外框先被切穿，零件在重力、气流或蜂窝床摩擦不足的作用下轻微转动或下沉；随后再切内孔、T 型槽、榫槽时位置整体偏移 0.2–1 mm，小件甚至直接掉进蜂窝床。"
+    root_cause: "切割软件按图层或路径创建顺序执行，未按「先内后外」排序；外轮廓切穿后零件失去与母材的连接，失去定位。"
+    fix: "偏移零件报废重切；检查并重排图层顺序后重新出图。"
+    prevention: "按「雕刻 → 内孔 → 外轮廓」固定图层顺序（绿 / 蓝 / 红三色分图层），并在排料单中为每个面板写明 cut_order；小件外轮廓最后切并保留 1–2 处 0.5 mm 微连接；上机前预览刀路顺序。"
+    check_rule_id: "LASER-NEST-02"
+    related_rule_ids: ["LASER-NEST-01"]
+    invariant_rule:
+      statement: "nesting[].cut_order 必须满足：全部雕刻 < 全部内孔 < 全部外轮廓；任一面板外轮廓的 cut_order 小于其内孔的 cut_order 即 LASER-NEST-02 FAIL。"
+      kind: "spec_assert"
+      check: "inner_before_outer_cut_order"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "激光切割机厂商与切片软件关于「内孔先切、外轮廓最后切」的工艺说明（E1 级）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "agent_gate"
+
+  - id: "LASER-PIT-005"
+    stage: "S3-出图 / S4-装配"
+    title: "活页弯折切缝垂直于木纹或桥宽过窄，一折即断"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "3 mm 桦木板活页（Living Hinge）第一次翻开盖板时，弯曲带伴随断裂声整条撕开；或前几次开合正常，几次之后在缝端桥接处出现裂纹并迅速扩展。"
+    root_cause: "活页靠切缝之间残留的桥接材料扭转来变形。切缝长轴垂直于木纹时，桥接处相当于横纹受力，木材横向抗拉强度很低；切缝间距过密或缝端桥宽过窄时，剩余截面不足，弯曲半径过小进一步放大应变。"
+    fix: "更换连体件，按木纹方向重新排料出图；应急维修可在盖板与后墙之间加装 30 mm 小合页（降级方案，不作为交付标准）。"
+    prevention: "活页切缝长轴必须与木纹平行（即铰链轴线垂直于木纹），连体件排料时按此旋转并在 material.grain_axis 声明；切缝间距 ≥ 1.5 mm、缝端桥宽 ≥ 2.0 mm（标杆设计值 2.5 mm）；弯曲半径 ≥ 8 mm；首次装配前做 90° 弯折目视检查，发白即停。"
+    check_rule_id: "LASER-JOINT-04"
+    related_rule_ids: ["LASER-MAT-02"]
+    rule_mapping_note: "约定 joints.living_hinges[].grain_parallel == true 表示切缝长轴与木纹方向平行（供 Track A/B 交叉裁决统一字段语义）。"
+    invariant_rule:
+      statement: "每个 living_hinge 须满足 slit_pitch_mm >= 1.5、bridge_width_mm >= 2.0、bend_radius_mm >= 5.0 且 grain_parallel == true，任一不满足即 LASER-JOINT-04 FAIL；字段缺失报 FAIL/WARN，不得静默 PASS。"
+      kind: "spec_assert"
+      check: "living_hinge_pitch_bridge_radius_grain"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "木材顺纹/横纹力学性能差异（材料级 E1 通识）；桥接截面与弯曲应变的几何关系为 E2 推导；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "LASER-PIT-006"
+    stage: "S2-材料核验 / 切割上机"
+    title: "误把 PVC / ABS 板放进 CO2 激光机：PVC 释放氯化氢毒气腐蚀光路镜片"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "切割时冒浓白/黄绿色刺激性烟气并有黑烟，操作者咳嗽流泪；随后镜片、聚焦镜与机床金属件出现雾化腐蚀斑点，激光功率明显下降；ABS 则大量黑烟并熏黑镜片与蜂窝床。"
+    root_cause: "PVC 含氯，激光高温分解释放氯化氢（盐酸雾）等腐蚀性、有毒气体；ABS 与聚碳酸酯熔化冒烟并释放刺激性有机物。这类材料被绝大多数激光切割机厂商明确列为禁切材料，但外观常与亚克力、雪弗板混淆，领料环节缺少核对。"
+    fix: "立即停机、开排风并疏散，待烟气排净后清洁检查镜片与光路；被腐蚀的镜片需更换；污染的边角料按有害废弃物处理，不得焚烧。"
+    prevention: "只领用领域包允许的材料（桦木胶合板、浇铸亚克力等）；上机前由操作者目视核对并在 laser-spec.material.type 如实申报；laser_gate.py 对 pvc / abs / pc / vinyl / fiberglass 直接 FAIL；禁切材料清单张贴在机台旁；无法辨认的材料一律先查材料安全数据表再决定。"
+    check_rule_id: "LASER-MAT-01"
+    related_rule_ids: ["LASER-MAT-03"]
+    rule_mapping_note: "建议 rules.md 的 LASER-MAT-01 禁切清单明确包含 pvc / abs / pc / vinyl / fiberglass，并区分两种失效：PVC 释放氯化氢腐蚀光路，ABS/PC 冒毒烟污染镜片与机床（供总控交叉裁决）。"
+    invariant_rule:
+      statement: "material.type 不得为 pvc / abs / pc / vinyl / fiberglass，命中任一即 LASER-MAT-01 FAIL 且不得被其他 PASS 项抵消；material.type 缺失或不在允许清单内同样 FAIL。"
+      kind: "spec_assert"
+      check: "banned_laser_materials"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/laser_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "激光切割机厂商禁切材料清单与材料安全数据表中关于 PVC 热分解产物的说明（E1 级）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "user_review"

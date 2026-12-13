@@ -1,0 +1,61 @@
+# 五金卡 · 磁吸 D8×3 圆片磁铁（N35 钕铁硼，轴向充磁，镍铜镍镀层）
+# 口径：ALB Materials D-D8H3-N35 产品页（8×3 mm、±0.1 mm、N35、镍镀层、轴向、约 1.27 kg 吸力、1.131 g）。
+# 本卡定义为「两片磁铁对吸的磁吸扣」：盖板一片、箱体一片（或一片配钢片）。
+# 证据：E1_wiki_only（厂商产品页）。本卡不含任何 E3 实测数据。
+id: hardware-magnetic-catch-d8x3
+name: "磁吸扣磁铁 D8×3 mm 圆片（N35 钕铁硼，轴向充磁，NiCuNi 镀层）"
+sku: "D-D8H3-N35 / NdFeB Disc 8×3 mm N35"
+source_url: "https://www.albmaterials.com/disc-magnets/3989-8mm-dia-x-3mm-thick-round-disc-magnets-d-d8h3-n35.html"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: 1.13   # 单片（ALB 标 1.131 g）
+envelope_mm:
+  diameter: 8.0
+  height: 3.0
+  tolerance_mm: 0.1       # ±0.1 mm
+  magnetization: "轴向（两圆形端面为 N/S 极）"
+  grade: "N35"
+  coating: "NiCuNi 三层镀层"
+  max_operating_temp_c: 80
+  notes: >-
+    磁吸扣需两片配对：盖板与箱体各嵌一片，相对面须为异名极（N 对 S）。
+mounting_holes:
+  pitch_mm: null
+  diameter_mm: 8.0        # 压配孔切出目标 = 8.0；画线 = 8.0 − kerf（LASER-KERF-01）
+  pattern: "沉孔压入板材（孔深 = 板厚或 3 mm），配胶固定；孔底须为平面"
+  recommended_screw: "none（压入 + 胶固定）"
+  notes: >-
+    3 mm 板可整片卧入；两片磁铁的吸合面须与板面齐平（凹凸 ≤0.2 mm），间隙越大吸力衰减越快。
+    压入前须标记极性；同极相对会互斥导致盖子弹开。
+connector_keepout:
+  type: "磁吸扣"
+  orientation: "轴线垂直于盖板/箱体贴合面"
+  clearance_mm: 0.2       # 吸合面与板面的齐平度
+  notes: >-
+    吸力参考：单片对 ≥5 mm 钢板约 1.18~1.27 kg；磁铁对磁铁的吸力厂商未给出，须实测。
+    远离霍尔传感器、磁编码器、罗盘/IMU、RFID 卡与机械手表；两片磁铁相吸时易夹手或碎裂。
+electrical:
+  voltage_v: "N/A"
+  interface: "N/A（无源五金件）"
+  notes: >-
+    强磁场件：不得靠近磁敏感器件与磁条卡；N35 最高工作温度约 80°C，不可靠近热源。
+kicad_footprint:
+  name: "N/A（非 PCB 器件）"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "吸力口径"
+    values:
+      - "约 1.27 kg（ALB，直接吸合）"
+      - "约 1.18 kg（Got Magnets，对 ≥5 mm 钢板）"
+      - "磁铁对磁铁的吸力：厂商未给出，待 E3 实测"
+    urls:
+      - "https://www.gotmagnets.co.uk/product/d-8-x-3-mm-n35-neodymium-magnets-copy-2/"
+  - field: "品类口径"
+    values:
+      - "本卡 = 裸圆片磁铁两片配对成磁吸扣"
+      - "市售「磁吸门扣」为带铁壳/塑料壳的成品件，尺寸与吸力不同，不适用本卡"
+  - field: "待 E3 实测项"
+    values:
+      - "磁铁对磁铁的实际吸力与吸合间隙的关系"
+      - "压配孔切出尺寸与保持力（配胶/不配胶）"
+      - "带盖翻折 500 次后的吸力衰减"

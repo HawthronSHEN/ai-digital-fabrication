@@ -1,0 +1,58 @@
+# 五金卡 · 透明亚克力平接合页 30 mm（钢琴式连续折页，胶粘/自粘）
+# 口径：市售透明亚克力/PMMA 折页的常见规格（折页长度 30 mm，展开宽约 33~35 mm，厚约 3.0~3.5 mm，带不锈钢或塑料轴）。
+# 用于亚克力箱盖的掀盖铰接，替代亚克力活页（LASER-JOINT-04）。证据：E1_wiki_only（经销商/电商产品页）。
+# 本卡不含任何 E3 实测数据；市售同类件尺寸离散，到货须卡尺复核。
+id: hardware-butt-hinge-acrylic-30mm
+name: "透明亚克力平接合页 30 mm（PMMA 钢琴式连续折页，无孔胶粘/自粘，不锈钢或塑料轴）"
+sku: "ACRYLIC-HINGE-30 / 透明亚克力合页 30 mm"
+source_url: "https://caterpillar-red.com/hinges/"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null   # 厂商页未给出质量
+envelope_mm:
+  length: 30.0            # 折页长度（市场口径「中号 30」）
+  open_width: 33.0        # 两页展开总宽；市售同类件 30×33 / 30×35 mm 并存
+  leaf_width: 16.5        # 单页宽（展开宽度的一半），E2_calc
+  thickness: 3.0          # 约 3.0~3.5 mm
+  pin_diameter: null      # 轴径厂商未标，待卡尺
+  notes: >-
+    市售规格：30×33 mm（带金属轴）、30×35 mm（带金属轴）、30 mm 自粘钢琴铰链（厚 3.5 mm）。
+    无孔款靠双面胶或亚克力胶固定；部分款式带螺孔。采购时确认是否带胶、轴材质与展开宽度。
+mounting_holes:
+  pitch_mm: null
+  diameter_mm: null
+  pattern: "无孔款：胶粘/自粘，单页粘接面约 16.5×30 mm；带孔款孔位厂商未标，待实物卡尺"
+  recommended_screw: "none（无孔款）"
+  notes: >-
+    粘接面须为平整板面并清洁去脂；亚克力对亚克力用亚克力专用胶，亚克力对胶合板用双面胶或结构胶。
+    合页轴线须与盖板折边平行、与箱体后缘对齐，两侧各留 ≥5 mm。
+connector_keepout:
+  type: "外置铰链"
+  orientation: "轴线水平，位于盖板后缘；开合方向朝箱体后上方"
+  clearance_mm: 5.0       # 合页两端到盖板侧边的距离
+  notes: >-
+    盖板须为亚克力时优先用本件，不在 5 mm 亚克力上做活页（LASER-JOINT-04）。
+    承载与开合寿命厂商未标，重盖或频繁开合须做开合试验或改用金属合页。
+electrical:
+  voltage_v: "N/A"
+  interface: "N/A（无源五金件）"
+  notes: "PMMA 透明件，不遮挡视窗；避免与溶剂型胶水的不当组合（氰基丙烯酸酯类易致 PMMA 应力开裂）。"
+kicad_footprint:
+  name: "N/A（非 PCB 器件）"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "规格口径"
+    values:
+      - "30 mm 自粘钢琴铰链，厚 3.5 mm（Caterpillar Red，本卡 source_url）"
+      - "30×33 mm 带金属轴折页（电商列表）"
+      - "30×35 mm 带金属轴折页（电商列表）"
+      - "「小号 25 / 中号 30 / 大号 45」按长度分档，宽度未统一"
+    urls:
+      - "https://www.ebay.com/b/Plastic-Hinge-In-Cabinet-Hinges/41973/bn_7022441947"
+  - field: "开合角度"
+    values:
+      - "部分商品页标称可旋转约 315°（营销口径，未核验）"
+  - field: "待 E3 实测项"
+    values:
+      - "实物长×宽×厚、轴径、单页宽"
+      - "粘接后的撕裂强度与开合寿命"

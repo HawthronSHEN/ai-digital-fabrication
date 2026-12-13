@@ -1,0 +1,58 @@
+# 紧固件卡 · M3 尼龙六角隔离柱（Female-Female，PA66）
+# 口径：RS PRO 0382961（M3 通孔、6 mm 本体、对边 5.5 mm、聚酰胺 66）；Thread M3×0.5。
+# 用于亚克力/板材层间隔与绝缘支撑。证据：E1_wiki_only（经销商产品页）。本卡不含任何 E3 实测数据。
+id: fastener-m3-hex-standoff-nylon
+name: "M3 尼龙六角隔离柱（Female-Female，PA66，本色/白色，对边 5.5 mm）"
+sku: "RS PRO 0382961（6 mm）/ NYLON HEX STANDOFF M3 F-F"
+source_url: "https://uk.rs-online.com/web/p/standoffs/0382961"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null   # 厂商页未给出 6 mm 本体质量；25 mm 本体参考 0.565 g（Harwin R30-1612500），不可直接换算
+envelope_mm:
+  length: 6.0              # 本体长度；常见规格 5/6/8/10/12/15/20/25 mm
+  across_flats: 5.5        # 六角对边
+  across_corners: 6.35     # 5.5×2/√3，E2_calc
+  thread: "M3×0.5 内螺纹，两端贯通"
+  hole_depth_mm: 6.0       # 等于本体长度（全长螺纹）
+  material: "聚酰胺 66（Nylon 66）"
+  flammability: "UL94 V-2"
+  notes: >-
+    手拧装配，两端各用一枚 M3 螺钉；有效啮合长度取决于旋入深度，建议每端旋入 ≥3 mm。
+mounting_holes:
+  pitch_mm: null
+  diameter_mm: null
+  pattern: "两端 M3 内螺纹；穿过板材的螺杆过孔切出目标 3.4 mm"
+  recommended_screw: "M3 × 6~8（单侧穿 3 mm 板并旋入隔离柱 ≥3 mm）"
+  notes: >-
+    防转：六角对边 5.5 mm，在 3 mm 单层板内无法做沉台防转窝；需要防转时用两层板叠出 ≥5.5 mm 的六角窝（切出对边 5.7 mm），或靠螺钉夹紧力。
+    亚克力上禁止攻丝，层间支撑一律用本件 + M3 螺钉 + 垫片（LASER-JOINT-05）。
+connector_keepout:
+  type: "层间隔与绝缘支撑"
+  orientation: "轴线垂直于板面"
+  clearance_mm: 0.2        # 六角防转窝相对对边的单侧余量
+  notes: >-
+    隔离柱两端须落在平面上并有 ≥ 对边直径的承压面；在亚克力上夹紧时加垫片分散压应力。
+electrical:
+  voltage_v: "N/A（绝缘件）"
+  interface: "N/A"
+  notes: >-
+    绝缘紧固件，可用于 PCB 与金属板之间的隔离；耐温、体积电阻率等电气/热参数厂商页未给出，需要时查具体型号 TDS。
+kicad_footprint:
+  name: "N/A（非 PCB 器件；PCB 安装孔按 M3 通孔 3.4 mm）"
+  standard_fallback: "N/A"
+conflicts:
+  - field: "六角对边口径"
+    values:
+      - "5.5 mm A/F（RS PRO 0382961、Rapid 524344、Harwin R30-161 系列，本卡采用）"
+      - "6 mm A/F（部分厂商短规格，如 Farnell HTSN-M3-5-3/8-3 标 H=6）"
+    urls:
+      - "https://www.farnell.com/datasheets/2616299.pdf"
+      - "https://www.harwin.com/products/R30-1612500"
+  - field: "阻燃等级"
+    values:
+      - "UL94 V-2（RS PRO / Rapid 页面）"
+      - "UL94 V-0（PEEK 等其他材质，非本卡）"
+  - field: "待 E3 实测项"
+    values:
+      - "实物对边、本体长度与两端螺孔深度（抽检）"
+      - "质量与手拧扭矩手感"

@@ -1,0 +1,597 @@
+#!/usr/bin/env python3
+"""Standard-library unit tests and deterministic fixtures for laser_gate.py / laser_primitives.py."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from laser_gate import (  # noqa: E402
+    RULE_IDS,
+    analyze_nesting_svg,
+    check_laser_spec,
+    rect_gap_mm,
+)
+
+
+def _load_laser_primitives():
+    candidates = [
+        HERE / "laser_primitives.py",  # staging hand-off directory
+        HERE.parent / "fab_cad" / "laser_primitives.py",  # merged tools/fab_gates layout
+    ]
+    for candidate in candidates:
+        if candidate.is_file():
+            spec = importlib.util.spec_from_file_location("laser_primitives", candidate)
+            if spec is None or spec.loader is None:
+                break
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            return module
+    raise RuntimeError("Cannot locate laser_primitives.py in staging or merged repository layout")
+
+
+laser_primitives = _load_laser_primitives()
+GATE_PATH = HERE / "laser_gate.py"
+RULE_RE = re.compile(r"LASER-[A-Z]+-\d{2}")
+
+
+def pass_fixture() -> dict:
+    """Return a fresh, fully green 3 mm birch-ply organizer fixture (no shared mutable state)."""
+    return {
+        "material": {
+            "name": "birch_plywood",
+            "family": "plywood",
+            "thickness_nominal_mm": 3.0,
+            "thickness_measured_mm": 3.04,
+            "kerf_mm": 0.15,
+            "kerf_source": "measured",
+            "protective_film": True,
+            "grain_angle_deg": 0,
+        },
+        "machine": {
+            "name": "CO2-6040",
+            "bed_mm": [600, 400],
+            "kerf_mm": 0.15,
+            "bed_type": "honeycomb",
+            "air_assist": True,
+        },
+        "joints": {
+            "finger": [
+                {
+                    "name": "box_corners",
+                    "thickness_mm": 3.04,
+                    "finger_w_mm": 8.0,
+                    "shoulder_w_mm": 8.0,
+                    "inner_corner_r_mm": 0.5,
+                    "fit": "slide",
+                    "fit_clearance_mm": 0.2,
+                    "kerf_compensated": True,
+                    "tab_offset_mm": 0.1,
+                }
+            ],
+            "tslot": [
+                {
+                    "name": "lid_lock",
+                    "thickness_mm": 3.04,
+                    "screw_d_mm": 3.2,
+                    "nut_w_mm": 5.6,
+                    "nut_t_mm": 2.0,
+                    "screw_len_mm": 12.0,
+                    "slot_w_mm": 5.9,
+                    "slot_depth_mm": 2.3,
+                    "inner_corner_r_mm": 0.5,
+                }
+            ],
+            "living_hinge": [
+                {
+                    "name": "lid_hinge",
+                    "thickness_mm": 3.04,
+                    "bend_len_mm": 80,
+                    "width_mm": 20,
+                    "slit_pitch_mm": 1.8,
+                    "bridge_mm": 2.0,
+                    "bend_radius_mm": 12.0,
+                    "slit_to_grain_angle_deg": 0,
+                }
+            ],
+        },
+        "nesting": {
+            "bed_mm": [600, 400],
+            "margin_mm": 10,
+            "min_spacing_mm": 3.0,
+            "duplicate_line_count": 0,
+            "open_path_count": 0,
+            "cut_order": "inner_first",
+            "layers": {"inner_cut": "#0000FF", "outer_cut": "#FF0000", "engrave": "#00FF00"},
+            "panels": [
+                {"name": "bottom", "x_mm": 10, "y_mm": 10, "w_mm": 120, "h_mm": 80},
+                {"name": "lid", "x_mm": 140, "y_mm": 10, "w_mm": 120, "h_mm": 80},
+                {"name": "left_wall", "x_mm": 10, "y_mm": 100, "w_mm": 80, "h_mm": 76},
+            ],
+        },
+    }
+
+
+def acrylic_fixture() -> dict:
+    """Green cast-acrylic window fixture: clearance fit, R1.5 inner corners, no living hinge."""
+    spec = pass_fixture()
+    spec["material"] = {
+        "name": "cast_acrylic",
+        "family": "acrylic",
+        "thickness_nominal_mm": 3.0,
+        "thickness_measured_mm": 3.02,
+        "kerf_mm": 0.12,
+        "kerf_source": "measured",
+        "protective_film": True,
+    }
+    spec["machine"]["kerf_mm"] = 0.12
+    del spec["joints"]["living_hinge"]
+    finger = spec["joints"]["finger"][0]
+    finger.update({"thickness_mm": 3.02, "inner_corner_r_mm": 1.5, "fit_clearance_mm": 0.15, "tab_offset_mm": 0.09})
+    spec["joints"]["tslot"][0].update({"thickness_mm": 3.02, "inner_corner_r_mm": 1.5})
+    return spec
+
+
+def failure_rule_ids(report: dict) -> set[str]:
+    return {match.group(0) for finding in report["failures"] if (match := RULE_RE.search(finding))}
+
+
+class LaserGateFixtureTests(unittest.TestCase):
+    maxDiff = None
+
+    def assert_only_failure_rule(self, report: dict, expected_rule: str) -> None:
+        self.assertEqual(report["status"], "FAIL", report)
+        self.assertGreater(report["failure_count"], 0, report)
+        self.assertIn(expected_rule, failure_rule_ids(report), report["failures"])
+        self.assertEqual(failure_rule_ids(report), {expected_rule}, report["failures"])
+
+    def test_01_full_green_pass_fixture_covers_all_15_rules(self) -> None:
+        report = check_laser_spec(pass_fixture())
+        self.assertEqual(report["status"], "PASS", report)
+        self.assertEqual(report["failure_count"], 0, report)
+        self.assertEqual(report["warning_count"], 0, report)
+        self.assertEqual(report["failures"], [])
+        self.assertEqual(report["warnings"], [])
+        coverage = report["metrics"]["rule_coverage"]
+        self.assertEqual(set(coverage), set(RULE_IDS))
+        self.assertEqual(len(RULE_IDS), 15)
+        self.assertEqual({rule: state for rule, state in coverage.items() if state != "PASS"}, {}, coverage)
+        self.assertEqual(report["metrics"]["rules_evaluated"], 15)
+
+    def test_02_banned_pvc_abs_pc_fail_mat_01(self) -> None:
+        for name in ("PVC", "expanded PVC sheet", "ABS", "PC", "polycarbonate"):
+            with self.subTest(material=name):
+                spec = pass_fixture()
+                spec["material"]["name"] = name
+                report = check_laser_spec(spec)
+                self.assert_only_failure_rule(report, "LASER-MAT-01")
+
+    def test_03_panel_spacing_under_2mm_fails_nest_03(self) -> None:
+        spec = pass_fixture()
+        spec["nesting"]["panels"][1]["x_mm"] = 131.5  # 1.5 mm from the 120 mm wide bottom panel
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-03")
+        self.assertLess(report["metrics"]["nesting"]["spacing"]["min_panel_gap_mm"], 2.0)
+        self.assertGreaterEqual(rect_gap_mm((0, 0, 10, 10), (12, 5, 10, 10)), 2.0)
+
+    def test_04_duplicate_lines_fail_nest_01(self) -> None:
+        spec = pass_fixture()
+        spec["nesting"]["duplicate_line_count"] = 2
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-01")
+
+    def test_05_acrylic_sharp_inner_corner_fails_joint_05(self) -> None:
+        spec = acrylic_fixture()
+        spec["joints"]["finger"][0]["inner_corner_r_mm"] = 0.5
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-05")
+
+    def test_06_acrylic_interference_fit_fails_joint_03(self) -> None:
+        spec = acrylic_fixture()
+        spec["joints"]["finger"][0].update({"fit": "slide", "fit_clearance_mm": -0.1, "tab_offset_mm": 0.34})
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-03")
+        spec = acrylic_fixture()
+        spec["joints"]["finger"][0]["fit"] = "press"
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-03")
+
+    def test_07_narrow_finger_fails_joint_01(self) -> None:
+        spec = pass_fixture()
+        spec["joints"]["finger"][0]["finger_w_mm"] = 3.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-01")
+        spec = pass_fixture()
+        spec["joints"]["finger"][0]["shoulder_w_mm"] = 4.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-01")
+
+    def test_08_missing_critical_field_never_silently_passes(self) -> None:
+        spec = pass_fixture()
+        del spec["material"]["kerf_mm"]
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-KERF-01")
+        self.assertTrue(any("kerf_mm" in finding for finding in report["failures"]))
+
+        spec = pass_fixture()
+        del spec["joints"]["finger"][0]["fit_clearance_mm"]
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-KERF-02")
+
+        spec = pass_fixture()
+        spec["joints"]["finger"][0]["kerf_compensated"] = False
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-KERF-02")
+
+        report = check_laser_spec({})
+        self.assertEqual(report["status"], "FAIL")
+        self.assertGreaterEqual(report["failure_count"], 1)
+        self.assertIn("LASER-MAT-01", failure_rule_ids(report))
+        self.assertIn("JSON object", report["failures"][0])
+
+    def test_09_kerf_out_of_range_fails_kerf_01(self) -> None:
+        spec = pass_fixture()
+        spec["material"]["kerf_mm"] = 1.8  # slit pitch confused with kerf
+        report = check_laser_spec(spec)
+        self.assertEqual(report["status"], "FAIL")
+        # An implausible kerf also invalidates everything derived from it.
+        self.assertEqual(failure_rule_ids(report), {"LASER-KERF-01", "LASER-KERF-02", "LASER-JOINT-04"})
+
+    def test_10_tab_offset_formula_mismatch_fails_kerf_02(self) -> None:
+        spec = pass_fixture()
+        spec["joints"]["finger"][0]["tab_offset_mm"] = 0.5  # 2*0.15 - 0.2 = 0.10 expected
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-KERF-02")
+        self.assertAlmostEqual(report["metrics"]["joints"]["finger"][0]["expected_tab_offset_mm"], 0.1)
+
+    def test_11_thickness_drift_and_unlocked_joint_fail_kerf_03(self) -> None:
+        spec = pass_fixture()
+        spec["material"]["thickness_measured_mm"] = 2.6  # -13.3% drift
+        report = check_laser_spec(spec)
+        self.assertEqual(failure_rule_ids(report), {"LASER-KERF-03"})
+        self.assertLess(report["metrics"]["material"]["thickness_drift_pct"], -10.0)
+
+        spec = pass_fixture()
+        spec["joints"]["tslot"][0]["thickness_mm"] = 5.0  # sized on another sheet
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-KERF-03")
+
+    def test_12_tslot_undersized_and_short_screw_fail_joint_02(self) -> None:
+        spec = pass_fixture()
+        spec["joints"]["tslot"][0]["slot_w_mm"] = 5.4  # nut is 5.6 mm wide
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-02")
+        spec = pass_fixture()
+        spec["joints"]["tslot"][0]["screw_len_mm"] = 4.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-02")
+
+    def test_13_living_hinge_bridge_and_radius_fail_joint_04(self) -> None:
+        spec = pass_fixture()
+        spec["joints"]["living_hinge"][0]["bridge_mm"] = 1.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-04")
+        spec = pass_fixture()
+        spec["joints"]["living_hinge"][0]["bend_radius_mm"] = 4.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-JOINT-04")
+
+    def test_14_open_paths_and_outer_first_cut_fail_nest(self) -> None:
+        spec = pass_fixture()
+        spec["nesting"]["open_path_count"] = 1
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-01")
+
+        spec = pass_fixture()
+        spec["nesting"]["cut_order"] = "outer_first"
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-02")
+
+        spec = pass_fixture()
+        spec["nesting"]["layers"] = {"inner_cut": "#FF0000", "outer_cut": "#FF0000", "engrave": "#00FF00"}
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-02")
+
+    def test_15_bed_margin_violation_fails_nest_04(self) -> None:
+        spec = pass_fixture()
+        spec["nesting"]["panels"][0]["x_mm"] = 5.0
+        report = check_laser_spec(spec)
+        self.assert_only_failure_rule(report, "LASER-NEST-04")
+
+    def test_16_missing_nesting_and_unmeasured_kerf_warn(self) -> None:
+        spec = pass_fixture()
+        del spec["nesting"]
+        report = check_laser_spec(spec)
+        self.assertEqual(report["status"], "WARN")
+        self.assertEqual(report["failure_count"], 0)
+        self.assertIn("LASER-NEST-01", {RULE_RE.search(item).group(0) for item in report["warnings"]})
+        self.assertEqual(report["metrics"]["rule_coverage"]["LASER-NEST-03"], "NOT_EVALUATED")
+
+        spec = pass_fixture()
+        spec["material"]["kerf_source"] = "assumed"
+        del spec["material"]["thickness_measured_mm"]
+        report = check_laser_spec(spec)
+        self.assertEqual(report["status"], "WARN")
+        self.assertEqual(report["failure_count"], 0)
+        warned = {RULE_RE.search(item).group(0) for item in report["warnings"]}
+        self.assertTrue({"LASER-KERF-01", "LASER-KERF-03"} <= warned, report["warnings"])
+
+    def test_17_joints_as_flat_list_are_grouped_by_type(self) -> None:
+        spec = pass_fixture()
+        joints = spec["joints"]
+        spec["joints"] = [
+            dict(joints["finger"][0], type="finger"),
+            dict(joints["tslot"][0], type="t_slot"),
+            dict(joints["living_hinge"][0], type="living_hinge"),
+        ]
+        report = check_laser_spec(spec)
+        self.assertEqual(report["status"], "PASS", report)
+        counts = report["metrics"]["joints"]
+        self.assertEqual((len(counts["finger"]), len(counts["tslot"]), len(counts["living_hinge"])), (1, 1, 1))
+
+    def test_18_cli_json_report_exit_codes_and_svg(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="laser-gate-test-") as temp_dir:
+            root = Path(temp_dir)
+            spec_path = root / "laser-spec.json"
+            report_path = root / "report.json"
+            svg_path = root / "nesting.svg"
+            spec_path.write_text(json.dumps(pass_fixture()), encoding="utf-8")
+            export = laser_primitives.export_panels_to_svg(
+                _export_panels(), [600, 400], svg_path
+            )
+            self.assertEqual(export["panels_outside_bed"], [])
+
+            passed = subprocess.run(
+                [sys.executable, str(GATE_PATH), str(spec_path), "--svg", str(svg_path), "--out", str(report_path)],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+            report = json.loads(passed.stdout)
+            self.assertEqual(report["status"], "PASS", report)
+            self.assertEqual(json.loads(report_path.read_text(encoding="utf-8"))["status"], "PASS")
+            svg_metrics = report["metrics"]["svg"]
+            self.assertTrue(svg_metrics["inner_before_outer"])
+            self.assertEqual(svg_metrics["duplicate_cut_count"], 0)
+            self.assertEqual(svg_metrics["open_cut_count"], 0)
+            self.assertEqual(svg_metrics["counts"]["outer_cut"], 3)
+            self.assertGreaterEqual(svg_metrics["spacing"]["min_panel_gap_mm"], 2.0)
+
+            bad = pass_fixture()
+            bad["material"]["name"] = "PVC"
+            spec_path.write_text(json.dumps(bad), encoding="utf-8")
+            failed = subprocess.run(
+                [sys.executable, str(GATE_PATH), str(spec_path)],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertEqual(json.loads(failed.stdout)["status"], "FAIL")
+
+            missing = subprocess.run(
+                [sys.executable, str(GATE_PATH), str(root / "does-not-exist.json")],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+            self.assertEqual(missing.returncode, 1, missing.stdout + missing.stderr)
+            self.assertEqual(json.loads(missing.stdout)["failure_count"], 1)
+
+
+def _export_panels() -> list[dict]:
+    finger = laser_primitives.finger_joint_panel_spec(120, 80, 3.0, edges={"top": "tab", "right": "slot", "bottom": "tab", "left": "slot"})
+    tslot = laser_primitives.tslot_cutout_spec()
+    hinge = laser_primitives.living_hinge_pattern_spec(80, 20)
+    return [
+        {
+            "name": "bottom",
+            "x_mm": 15,
+            "y_mm": 15,
+            "w_mm": 120,
+            "h_mm": 80,
+            "outline_mm": finger["outline_mm"],
+            "holes": [{"cx_mm": 15, "cy_mm": 15, "d_mm": 3.2}, {"outline_mm": tslot["through_outline_mm"]}],
+            "engraving": [{"text": "BOTTOM", "x_mm": 40, "y_mm": 40}],
+        },
+        {"name": "lid", "x_mm": 150, "y_mm": 10, "w_mm": 120, "h_mm": 80},
+        {
+            "name": "hinge_strip",
+            "x_mm": 10,
+            "y_mm": 100,
+            "w_mm": 80,
+            "h_mm": 20,
+            "holes": [{"outline_mm": _slit_rect(slit)} for slit in hinge["slits"]],
+        },
+    ]
+
+
+def _slit_rect(slit: dict) -> list[list[float]]:
+    """A kerf-wide rectangle standing in for one hinge slit."""
+    half = 0.075
+    return [[slit["x_mm"] - half, slit["y_start_mm"]], [slit["x_mm"] + half, slit["y_start_mm"]],
+            [slit["x_mm"] + half, slit["y_end_mm"]], [slit["x_mm"] - half, slit["y_end_mm"]]]
+
+
+class LaserSvgAnalysisTests(unittest.TestCase):
+    def _write(self, root: Path, body: str) -> Path:
+        path = root / "nesting.svg"
+        path.write_text(body, encoding="utf-8")
+        return path
+
+    def test_19_svg_detects_duplicate_open_and_outer_first(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="laser-svg-test-") as temp_dir:
+            root = Path(temp_dir)
+            clean = self._write(
+                root,
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                '<g stroke="#0000FF" data-panel="a"><circle cx="30" cy="30" r="2"/></g>'
+                '<g stroke="#FF0000" data-panel="a"><path d="M 20 20 L 50 20 L 50 50 L 20 50 Z"/></g></svg>',
+            )
+            report = check_laser_spec(pass_fixture(), svg_path=clean)
+            self.assertEqual(report["status"], "PASS", report)
+            self.assertTrue(report["metrics"]["svg"]["inner_before_outer"])
+
+            duplicate = self._write(
+                root,
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                '<path stroke="#0000FF" d="M 5 5 L 15 5 Z"/><path stroke="#0000FF" d="M 5 5 L 15 5 Z"/>'
+                '<path stroke="#FF0000" d="M 0 0 L 20 0 L 20 20 L 0 20 Z"/></svg>',
+            )
+            analysis = analyze_nesting_svg(duplicate)
+            self.assertEqual(analysis["duplicate_cut_count"], 1)
+
+            open_path = self._write(root, '<svg xmlns="http://www.w3.org/2000/svg"><path stroke="#FF0000" d="M 0 0 L 10 0 L 10 10"/></svg>')
+            self.assertEqual(analyze_nesting_svg(open_path)["open_cut_count"], 1)
+
+            outer_first = self._write(
+                root,
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#FF0000">'
+                '<g data-panel="a"><path d="M 0 0 L 20 0 L 20 20 L 0 20 Z"/></g>'
+                '<circle cx="10" cy="10" r="2" stroke="blue"/></svg>',
+            )
+            analysis = analyze_nesting_svg(outer_first)
+            self.assertFalse(analysis["inner_before_outer"])
+            self.assertEqual(analysis["counts"]["inner_cut"], 1)
+
+            missing = analyze_nesting_svg(root / "missing.svg")
+            self.assertFalse(missing["ok"])
+            report = check_laser_spec(pass_fixture(), svg_path=root / "missing.svg")
+            self.assertIn("LASER-NEST-01", failure_rule_ids(report))
+
+    def test_20_exported_svg_is_1to1_mm_and_inner_cuts_come_first(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="laser-export-test-") as temp_dir:
+            path = Path(temp_dir) / "nested" / "nesting.svg"
+            result = laser_primitives.export_panels_to_svg(_export_panels(), [600, 400], path)
+            text = path.read_text(encoding="utf-8")
+            self.assertIn('width="600mm"', text)
+            self.assertIn('height="400mm"', text)
+            self.assertIn('viewBox="0 0 600 400"', text)
+            self.assertIn('stroke="#0000FF"', text)
+            self.assertIn('stroke="#FF0000"', text)
+            self.assertIn('stroke="#00FF00"', text)
+            self.assertLess(text.index('id="layer-inner-cut"'), text.index('id="layer-outer-cut"'))
+            self.assertLess(text.index('id="layer-outer-cut"'), text.index('id="layer-engrave"'))
+            self.assertEqual(result["layer_counts"]["outer_cut"], 3)
+            self.assertEqual(result["layer_counts"]["inner_cut"], 2 + 44)
+            self.assertEqual(result["layer_counts"]["engrave"], 1)
+            self.assertIn('<circle cx="30" cy="30" r="1.6"/>', text)
+            self.assertEqual(result["panel_boxes_mm"]["lid"], [150.0, 10.0, 270.0, 90.0])
+            # Tabs and slots alternate on every jointed edge, so the outline grows one thickness outward.
+            self.assertEqual(result["panel_boxes_mm"]["bottom"], [12.0, 12.0, 138.0, 98.0])
+
+    def test_21_export_rejects_bad_input(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="laser-export-test-") as temp_dir:
+            root = Path(temp_dir)
+            with self.assertRaises(ValueError):
+                laser_primitives.export_panels_to_svg([], [600, 400], root / "a.svg")
+            with self.assertRaises(ValueError):
+                laser_primitives.export_panels_to_svg([{"name": "a"}], [0, 400], root / "a.svg")
+            with self.assertRaises(ValueError):
+                laser_primitives.export_panels_to_svg(
+                    [{"name": "a", "w_mm": 10, "h_mm": 10, "holes": [{"d_mm": 3, "r_mm": 1.5}]}], [600, 400], root / "a.svg"
+                )
+
+
+class LaserPrimitiveTests(unittest.TestCase):
+    def test_22_finger_joint_edges_mate_and_sum_to_panel_size(self) -> None:
+        result = laser_primitives.finger_joint_panel_spec(120, 80, 3.0, kerf_mm=0.15, finger_w_mm=8.0, shoulder_w_mm=8.0, fit_clearance_mm=0.1)
+        top, bottom, right = result["edges"]["top"], result["edges"]["bottom"], result["edges"]["right"]
+        self.assertEqual((top["pattern"], top["tab_count"], top["slot_count"]), ("tab", 7, 6))
+        self.assertEqual((bottom["pattern"], bottom["tab_count"], bottom["slot_count"]), ("tab", 7, 6))
+        self.assertEqual((result["edges"]["left"]["tab_count"], result["edges"]["left"]["slot_count"]), (3, 4))
+        self.assertEqual((right["pattern"], right["finger_count"]), ("slot", 7))
+        for edge in ("top", "right", "bottom", "left"):
+            self.assertAlmostEqual(result["edges"][edge]["edge_length_residual_mm"], 0.0, places=6)
+        self.assertAlmostEqual(top["tab_w_mm"] - top["slot_w_mm"], 0.2)  # 2*kerf - clearance
+        self.assertAlmostEqual(top["tab_w_mm"] - 0.2, top["finger_w_mm"])
+        self.assertEqual(result["bbox_mm"], [-3.0, -3.0, 123.0, 83.0])
+        self.assertTrue(result["topology_contract"]["closed_outline"])
+        self.assertGreater(len(result["outline_mm"]), 20)
+
+    def test_23_finger_joint_edges_parameter_forms(self) -> None:
+        by_dict = laser_primitives.finger_joint_panel_spec(60, 40, 3.0, edges={"left": "tab", "right": "slot"})
+        by_list = laser_primitives.finger_joint_panel_spec(60, 40, 3.0, edges=("flat", "slot", "flat", "tab"))
+        self.assertEqual(by_dict["edges"]["left"]["pattern"], "tab")
+        self.assertEqual(by_dict["edges"]["top"]["pattern"], "flat")
+        self.assertEqual(by_dict["outline_mm"], by_list["outline_mm"])
+        all_tab = laser_primitives.finger_joint_panel_spec(60, 40, 3.0, edges="tab")
+        self.assertEqual({all_tab["edges"][edge]["pattern"] for edge in ("top", "right", "bottom", "left")}, {"tab"})
+        with self.assertRaises(ValueError):
+            laser_primitives.finger_joint_panel_spec(60, 40, 3.0, edges={"diagonal": "tab"})
+        with self.assertRaises(ValueError):
+            laser_primitives.finger_joint_panel_spec(60, 40, 3.0, edges="wobble")
+
+    def test_24_finger_joint_rejects_impossible_geometry(self) -> None:
+        with self.assertRaises(ValueError):
+            laser_primitives.finger_joint_panel_spec(12, 40, 3.0, finger_w_mm=8.0, shoulder_w_mm=8.0)  # no room for fingers
+        with self.assertRaises(ValueError):
+            laser_primitives.finger_joint_panel_spec(120, 0, 3.0)
+        with self.assertRaises(ValueError):
+            laser_primitives.finger_joint_panel_spec(120, 80, 3.0, fit_clearance_mm=5.0)  # wider than a finger
+
+    def test_25_tslot_keeps_nut_captive_and_screw_engaged(self) -> None:
+        result = laser_primitives.tslot_cutout_spec()
+        self.assertAlmostEqual(result["shaft_slot_w_mm"], 3.4)
+        self.assertAlmostEqual(result["nut_slot_w_mm"], 5.9)
+        self.assertAlmostEqual(result["nut_slot_depth_mm"], 2.3)
+        self.assertAlmostEqual(result["entry_ligament_mm"], 0.7)
+        self.assertAlmostEqual(result["screw_engagement_min_mm"], 2.7)
+        self.assertEqual(result["cut_layers"], {"through_outline": "inner_cut", "nut_pocket": "inner_cut"})
+        for key in ("through_outline_mm", "nut_pocket_outline_mm"):
+            outline = result[key]
+            self.assertGreaterEqual(len(outline), 4)
+            self.assertNotEqual(outline[0], outline[-1])  # closed ring stored without a repeated vertex
+            xs = [point[0] for point in outline]
+            ys = [point[1] for point in outline]
+            self.assertLess(min(xs), 0.0)
+            self.assertGreater(max(xs), 0.0)
+            self.assertLess(min(ys), 0.0)
+            self.assertGreater(max(ys), 0.0)
+        ligament, nut_t = result["cross_section_mm"]["through_channel_uv_mm"], result["cross_section_mm"]["nut_pocket_uv_mm"]
+        self.assertAlmostEqual(ligament[3] - nut_t[1], result["nut_slot_depth_mm"])
+
+    def test_26_tslot_rejects_short_screw_and_thin_panel(self) -> None:
+        with self.assertRaises(ValueError):
+            laser_primitives.tslot_cutout_spec(screw_len_mm=2.0)  # cannot reach the nut
+        with self.assertRaises(ValueError):
+            laser_primitives.tslot_cutout_spec(thickness_mm=2.2)  # pocket would break through the entry face
+        with self.assertRaises(ValueError):
+            laser_primitives.tslot_cutout_spec(nut_t_mm=-1.0)
+
+    def test_27_living_hinge_alternates_bridges(self) -> None:
+        result = laser_primitives.living_hinge_pattern_spec(80, 20)
+        self.assertEqual(result["slit_count"], 44)
+        self.assertAlmostEqual(result["slit_pitch_actual_mm"], 80 / 44, places=5)
+        self.assertAlmostEqual(result["slit_length_mm"], 18.0)
+        self.assertEqual({slit["bridge_side"] for slit in result["slits"]}, {"near", "far"})
+        self.assertTrue(all(result["slits"][i]["y_start_mm"] == (0.0 if i % 2 == 0 else 2.0) for i in range(44)))
+        self.assertAlmostEqual(result["ligament_between_slits_mm"], 80 / 44 - 0.15, places=5)
+        self.assertAlmostEqual(result["cut_length_total_mm"], 44 * 18.0)
+        self.assertEqual(result["grain_requirement"], "slits_parallel_to_grain_for_solid_wood")
+
+    def test_28_living_hinge_rejects_weak_geometry(self) -> None:
+        with self.assertRaises(ValueError):
+            laser_primitives.living_hinge_pattern_spec(80, 20, bridge_mm=0.5)  # snaps on the first fold
+        with self.assertRaises(ValueError):
+            laser_primitives.living_hinge_pattern_spec(80, 20, slit_pitch_mm=0.1, kerf_mm=0.15)  # slits merge
+        with self.assertRaises(ValueError):
+            laser_primitives.living_hinge_pattern_spec(2.0, 20)  # one slit is not a hinge
+        with self.assertRaises(ValueError):
+            laser_primitives.living_hinge_pattern_spec(80, 2.0, bridge_mm=2.0)  # nothing left to cut
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

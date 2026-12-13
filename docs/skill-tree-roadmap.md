@@ -18,8 +18,8 @@
 
 | 顺位 | Domain Pack | 核心覆盖范围 | 拟建门禁前缀 | 拟补 COTS 目录 | 验收标杆项目 | 当前状态 |
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
-| **W1-1** | **`power-battery`**<br>通用电源与锂电安全 | 1S–4S LiPo/18650 充放电与 Load-Sharing、防反接/反插、保险丝/PTC、线径压降与温升、电池仓防穿刺与膨胀余量、UVLO 滞回 | `PWR-SAFE-*`<br>`PWR-THERM-*`<br>`PWR-MECH-*`<br>`PWR-BOM-*` | 18650 电池盒、TP4056/BQ24074、IP5306、USB-C PD 诱骗板、XT30、JST-PH 2P、MT3608/MP1584 | [便携 2S 18650 USB-C 充放稳压电源盒](benchmarks/power-battery-benchmark-prd.md) | 🔵 **已入库 · 待盲测**<br>[15 条红线](../knowledge/domains/power-battery/rules.md) · `power_gate.py`（13/13 PASS） |
-| **W1-2** | **`laser-enclosure`**<br>激光切割箱体与板材结构 | 3 mm/5 mm 桦木板与亚克力 `kerf` 切缝补偿、指接榫（Finger Joint）与 T 型槽螺母、活页弯折（Living Hinge）、DXF/SVG 闭合轮廓与排料 | `LASER-KERF-*`<br>`LASER-JOINT-*`<br>`LASER-NEST-*`<br>`LASER-MAT-*` | 3/5 mm 亚克力与桦木板工艺卡、M3 方形螺母、尼龙六角铜柱、磁吸门碰 | 桌面激光切割 + 3D 打印混合工具收纳箱 | 🟡 **启动中**<br>[查看 A/B/C 派发提示词](harvest-prompts/laser-enclosure-abc.md) |
+| **W1-1** | **`power-battery`**<br>通用电源与锂电安全 | 1S–4S LiPo/18650 充放电与 Load-Sharing、防反接/反插、保险丝/PTC、线径压降与温升、电池仓防穿刺与膨胀余量、UVLO 滞回 | `PWR-SAFE-*`<br>`PWR-THERM-*`<br>`PWR-MECH-*`<br>`PWR-BOM-*` | 18650 电池盒、TP4056/BQ24074、IP5306、USB-C PD 诱骗板、XT30、JST-PH 2P、MT3608/MP1584 | [便携 2S 18650 USB-C 充放稳压电源盒](benchmarks/power-battery-benchmark-prd.md) | 🟢 **盲测通过 · 已回流**<br>[15 条红线](../knowledge/domains/power-battery/rules.md) · `power_gate.py`（14/14 PASS） |
+| **W1-2** | **`laser-enclosure`**<br>激光切割箱体与板材结构 | 3 mm/5 mm 桦木板与亚克力 `kerf` 切缝补偿、指接榫（Finger Joint）与 T 型槽螺母、活页弯折（Living Hinge）、DXF/SVG 闭合轮廓与排料 | `LASER-KERF-*`<br>`LASER-JOINT-*`<br>`LASER-NEST-*`<br>`LASER-MAT-*` | 3/5 mm 亚克力与桦木板工艺卡、M3 方形螺母、尼龙六角铜柱、磁吸门碰 | [桌面激光切割 + 3D 打印混合工具收纳箱](benchmarks/laser-enclosure-benchmark-prd.md) | 🔵 **已入库 · 待盲测**<br>[15 条红线](../knowledge/domains/laser-enclosure/rules.md) · `laser_gate.py`（28/28 PASS） |
 | **W1-3** | **`desktop-iot`**<br>桌面 IoT 交互终端 | XIAO/ESP32-S3/C3 引脚避坑（strapping/ADC2）、OLED/墨水屏开窗与排线弯折、EC11/按键消抖、免胶水快拆卡扣/旋锁壳体、USB-C 插头外包络让位 | `IOT-PIN-*`<br>`IOT-HMI-*`<br>`IOT-ENCL-*` | 0.96"/1.3" OLED、2.9" 墨水屏、EC11 实测卡、Grove 4P 沉孔座、轻触按键 | 一体化桌面环境监测与快捷控制终端 | ⚪ 待启动 |
 
 ---

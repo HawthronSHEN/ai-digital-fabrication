@@ -1,0 +1,82 @@
+# 板材卡 · 5 mm 浇铸亚克力板（PMMA，Cell Cast / GS）
+# 口径：ISO 7823-1（PLEXIGLAS GS 技术页）：厚度公差 ±(0.4 + 0.1 × 标称厚度) → 5 mm 板为 ±0.9 mm。
+# 本卡是「板族包络基准」，不是某一张实物板的实测值：每张板下料前必须按 LASER-KERF-03 四点卡尺锁参。
+# 证据：E1_wiki_only（厂商技术页 / 公开标准说明）。本卡不含任何 E3 实测数据。
+id: sheet-cast-acrylic-5mm
+name: "5 mm 浇铸亚克力板（PMMA，Cell Cast / GS，透明，双面贴保护纸/膜）"
+sku: "PMMA-GS-5.0 / 5mm Cast Acrylic Sheet"
+source_url: "https://www.plexiglas.de/en/contact"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+mass_g: null   # 随板幅变化；按密度≈1.19 g/cm³ 自算（见 envelope_mm.notes），待称重复核
+envelope_mm:
+  length: 600          # 本空间常用裁板幅面
+  width: 400
+  nominal_thickness: 5.0
+  thickness_range_standard_mm: [4.1, 5.9]   # ISO 7823-1：±(0.4 + 0.1×5) = ±0.9
+  thickness_design_window_mm: null          # 主仓 catalog/tolerances.yaml 未登记 5 mm 亚克力，待 E3 标定
+  density_g_cm3: 1.19  # PMMA 行业通值，本次未在 source_url 页面核验
+  length_width_tolerance_mm: 2.0             # 长宽公差 ±2 mm（ACRYLITE 浇铸板技术页）
+  thermal_expansion_allowance_mm_per_m: 5.0  # 厂商给出的安装伸缩余量
+  notes: >-
+    600×400×5 mm 整块按 1.19 g/cm³ 估算质量 ≈ 1428 g（E2_calc）。
+    5 mm 板厚度公差带达 1.8 mm，视窗/隔板槽必须按实测厚度开。
+mounting_holes:
+  pattern: "N/A（板材无预制孔；孔现切，尺寸为切出目标值，画线须按 LASER-KERF-01 减 kerf）"
+  pitch_mm: null
+  diameter_mm: null
+  m3_screw_through_hole_cut_mm: 3.4        # M3 螺杆过孔切出目标；禁止在亚克力上攻丝
+  recommended_screw: "M3 + 尼龙隔离柱/垫片，不得直接拧紧到亚克力板面（LASER-JOINT-05）"
+  notes: >-
+    亚克力节点只做间隙配合（总间隙 ≥0.10 mm）并胶接，禁止敲击过盈装配（LASER-JOINT-03）。
+connector_keepout:
+  type: "N/A（非电子件）；以下为结构保持区"
+  orientation: "板面法向为 Z；双面贴膜切割"
+  clearance_mm: null
+  notes: >-
+    内角 R≥1.0 mm（设计目标 1.5 mm）；特征最窄处 ≥1.0 mm，建议不小于板厚；孔边到板边 ≥2.0 mm（LASER-JOINT-05）。
+    被框/槽两端嵌装的亚克力件须预留伸缩量 ≥2.5 mm/m（LASER-JOINT-03）。
+    排料间距 ≥2.0 mm，幅面留白 ≥10 mm。
+electrical:
+  voltage_v: "N/A"
+  interface: "N/A（绝缘板材）"
+  notes: >-
+    PMMA 表面易静电吸尘；切割气味须排风。不可作光学遮光件使用（透明）。
+    5 mm 板切割功率高、切缝熔边与回火风险大，建议降功率多刀并开辅助气（LASER-MAT-03）。
+kicad_footprint:
+  name: "N/A（非 PCB 器件）"
+  standard_fallback: "N/A"
+  cad_primitive: "tools/fab_cad/laser_primitives.py::finger_joint_panel_spec（Track B；5 mm 板须显式传入 thickness_mm=5.0 与 finger_w_mm=10.0）"
+laser_params:
+  kerf_nominal_mm: null                   # 主仓公差表未登记 5 mm 亚克力；下料前必须梳尺实测
+  kerf_measured_mm: null                  # 待 E3 梳尺
+  kerf_sanity_range_mm: [0.05, 0.40]
+  fit_total_clearance_mm: [0.10, 0.30]     # 间隙配合 + 胶接；过盈即 FAIL
+  finger_width_default_mm: 10.0
+  finger_width_min_mm: 10.0                # max(8.0, 2×t)
+  inside_corner_radius_min_mm: 1.0         # 契约阈值；标杆项目设计目标 1.5
+  min_feature_width_mm: 1.0
+  living_hinge: "禁止（5 mm 及以上亚克力不做活页，改用外置合页，见 LASER-JOINT-04）"
+  masking: "正反面必须贴保护纸/膜；开辅助气；建议降功率多刀（LASER-MAT-03）"
+conflicts:
+  - field: "厚度公差口径"
+    values:
+      - "ISO 7823-1：±(0.4 + 0.1×t) → 5 mm 板 4.1~5.9 mm（本卡采用为来料判定范围）"
+      - "部分厂商资料表列 2.5~5 mm 板 ±0.9 mm"
+      - "主仓 catalog/tolerances.yaml 未登记 5 mm 亚克力设计窗口"
+    urls:
+      - "https://www.cmngroup.eu/wp-content/uploads/2020/01/Cap_1_Plastic_Material_December19_en-.pdf"
+  - field: "浇铸板与挤出板"
+    values:
+      - "浇铸板（GS）按 ISO 7823-1，公差为公式 ±(0.4 + 0.1×t)"
+      - "挤出板（XT）按 ISO 7823-2，≥3 mm 板公差 ±5%（5 mm 即 4.75~5.25 mm）；来料须确认是浇铸板"
+    urls:
+      - "https://www.formulor.de/fr/knowledge/acrylic-thickness-tolerance"
+  - field: "密度"
+    values:
+      - "约 1.19 g/cm³（PMMA 行业通值，本次未在 source_url 核验）"
+  - field: "待 E3 实测项"
+    values:
+      - "本批板材四点实测厚度"
+      - "本机 5 mm 亚克力 kerf（梳尺）、单刀/多刀参数与回火情况"
+      - "密度/整板质量"
