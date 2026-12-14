@@ -20,7 +20,7 @@
 | :---: | :--- | :--- | :--- | :--- | :--- | :--- |
 | **W1-1** | **`power-battery`**<br>通用电源与锂电安全 | 1S–4S LiPo/18650 充放电与 Load-Sharing、防反接/反插、保险丝/PTC、线径压降与温升、电池仓防穿刺与膨胀余量、UVLO 滞回 | `PWR-SAFE-*`<br>`PWR-THERM-*`<br>`PWR-MECH-*`<br>`PWR-BOM-*` | 18650 电池盒、TP4056/BQ24074、IP5306、USB-C PD 诱骗板、XT30、JST-PH 2P、MT3608/MP1584 | [便携 2S 18650 USB-C 充放稳压电源盒](benchmarks/power-battery-benchmark-prd.md) | 🟢 **盲测通过 · 已回流**<br>[15 条红线](../knowledge/domains/power-battery/rules.md) · `power_gate.py`（14/14 PASS） |
 | **W1-2** | **`laser-enclosure`**<br>激光切割箱体与板材结构 | 3 mm/5 mm 桦木板与亚克力 `kerf` 切缝补偿、指接榫（Finger Joint）与 T 型槽螺母、活页弯折（Living Hinge）、DXF/SVG 闭合轮廓与排料 | `LASER-KERF-*`<br>`LASER-JOINT-*`<br>`LASER-NEST-*`<br>`LASER-MAT-*` | 3/5 mm 亚克力与桦木板工艺卡、M3 方形螺母、尼龙六角铜柱、磁吸门碰 | [桌面激光切割 + 3D 打印混合工具收纳箱](benchmarks/laser-enclosure-benchmark-prd.md) | 🟢 **盲测通过 · 已回流**<br>[15 条红线](../knowledge/domains/laser-enclosure/rules.md) · `laser_gate.py`（29/29 PASS） |
-| **W1-3** | **`desktop-iot`**<br>桌面 IoT 交互终端 | XIAO/ESP32-S3/C3 引脚避坑（strapping/ADC2）、OLED/墨水屏开窗与排线弯折、EC11/按键消抖、免胶水快拆卡扣/旋锁壳体、USB-C 插头外包络让位 | `IOT-PIN-*`<br>`IOT-HMI-*`<br>`IOT-ENCL-*` | 1.3" SH1106 OLED、2.9" 墨水屏、SHT40/SCD41、侧按开关、USB-C 插头外包络、无源蜂鸣器、M2.5 热熔螺母 | [一体化桌面环境监测与快捷控制终端](benchmarks/desktop-iot-benchmark-prd.md) | 🟡 **盲测中（test12）**<br>[15 条红线](../knowledge/domains/desktop-iot/rules.md) · `iot_gate.py`（25/25 PASS） |
+| **W1-3** | **`desktop-iot`**<br>桌面 IoT 交互终端 | XIAO/ESP32-S3/C3 引脚避坑（strapping/ADC2）、OLED/墨水屏开窗与排线弯折、EC11/按键消抖、免胶水快拆卡扣/旋锁壳体、USB-C 插头外包络让位 | `IOT-PIN-*`<br>`IOT-HMI-*`<br>`IOT-ENCL-*` | 1.3" SH1106 OLED、2.9" 墨水屏、SHT40/SCD41、侧按开关、USB-C 插头外包络、无源蜂鸣器、M2.5 热熔螺母 | [一体化桌面环境监测与快捷控制终端](benchmarks/desktop-iot-benchmark-prd.md) | 🟢 **盲测通过 · 已回流**<br>[15 条红线](../knowledge/domains/desktop-iot/rules.md) · `iot_gate.py`（26/26 PASS） |
 
 ---
 
@@ -46,6 +46,6 @@
 
 ## 推进节奏与验收红线
 
-1. **Wave 1 收官**：Wave 1 三大高频横切底座（`power-battery` / `laser-enclosure` / `desktop-iot`）已全部入库，当前推进 W1-2 / W1-3 轻量模型盲测回流，随后切入 Wave 2。
+1. **Wave 1 全绿收官**：Wave 1 三大高频横切底座（`power-battery` / `laser-enclosure` / `desktop-iot`）已全部完成入库、低成本模型盲测与摩擦点回流（🟢🟢🟢），现全面推进 Wave 2。
 2. **门禁必须可独立运行**：每个 Pack 的 `*_gate.py` 必须能被 `projects/<id>/` 与跨领域项目（例如 `desktop-iot` + `power-battery` 组合）直接复用。
 3. **每次盲测必须留痕**：盲测结果与暴露的工具链缺陷必须形成具体 commit 回流主仓，驱动主仓版本号演进。

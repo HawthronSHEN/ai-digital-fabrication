@@ -343,6 +343,13 @@ class IoTPrimitiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             iot_primitives.sensor_vent_louver_spec(slot_pitch_mm=1.6)
 
+    def test_26_screen_bezel_exact_boundary_tolerates_float_rounding(self):
+        # (31.82 - 29.42) / 2 == 1.1999999999999993 in IEEE 754 float64; must not fail margin=1.2.
+        result = iot_primitives.screen_bezel_spec(29.42, 14.7, 31.82, 17.1, bezel_margin_mm=1.2)
+        self.assertEqual(result["bezel_overlap_per_side_mm"], [1.2, 1.2])
+        with self.assertRaises(ValueError):
+            iot_primitives.screen_bezel_spec(29.42, 14.7, 31.80, 17.1, bezel_margin_mm=1.2)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

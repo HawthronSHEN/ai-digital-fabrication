@@ -40,7 +40,7 @@
 
 ## 4. 物理、供电与制造工艺约束
 
-- **整体尺寸**：≈ 64 × 52 × 48 mm（底壳 + 25° 斜面板 + 后盖三件式）；面板 25° 倾角、底壳配重使重心投影落于底面支撑多边形内且距边界 ≥10 mm（`IOT-ENCL-05`）。
+- **整体尺寸**：≈ 64 × 52 × 48 mm（底壳 + 25° 斜面板 + 后盖三件式）；面板 STL 一律按平板落底（`Z=0`）打印姿态导出，`25°` 倾角作为装配属性（`ergonomics.panel_tilt_deg = 25`）声明，底壳配重使重心投影落于底面支撑多边形内且距边界 ≥10 mm（`IOT-ENCL-05`）。
 - **供电预算（E2_calc）**：USB-C 5V 常电输入；板载 3.3V LDO 按 **500 mA** 额定（catalog E2，Wiki 另注 3V3 可抽 700 mA，Stage 2 以 Track A 卡 + XIAO 原理图核定，此处取保守值）。80% 红线 = 400 mA：
   - MCU 峰值（Wi-Fi TX 突发）≈ 350 mA（catalog E2_cad_verified）
   - 3.3V 外设峰值 ≈ 25 mA（OLED ≈20 mA + SHT40 测量脉冲 ≈3.2 mA + EC11 上拉 ≈1 mA）
@@ -56,15 +56,15 @@
 | D3 | GPIO5 | EC11 B | 输入，内部上拉 + RC 消抖 | ADC2_CH0，**仅数字**；Wi-Fi 下禁模拟采样 |
 | D10 | GPIO10 | EC11 SW（按压） | 输入，内部上拉 + 消抖 | 单按键，无相邻按键间距问题 |
 | D1 | GPIO3 | 蜂鸣器驱动 | 输出，PWM → NPN 基极 | 非 Strapping/非调试口，蜂鸣器接 5V 轨 + 续流二极管 |
-| D0 / D8 / D9 | GPIO2 / 8 / 9 | 悬空 | 无下拉、无开机负载 | **Strapping 脚，严禁接按键/下拉** |
+| D0 / D8 / D9 | GPIO2 / 8 / 9 | 保留（无外部负载） | 内部弱上拉（`pull_up`），无下拉 | **Strapping 脚，严禁接按键/强下拉** |
 | D6 / D7 | GPIO21 / 20 | 预留（UART0） | — | 保留 UART0 TX/RX 下载调试口，不接外部负载 |
 
-  - **Strapping**：`GPIO2/8/9`（D0/D8/D9）全部悬空、无下拉、无开机冲突外设（`IOT-PIN-01`）。
+  - **Strapping**：`GPIO2/8/9`（D0/D8/D9）无外部负载与下拉，在 `iot-spec.json` 中显式声明 `pull_mode: pull_up`（片上弱上拉），与 `IOT-PIN-01` 门禁一致。
   - **ADC2**：`D3=GPIO5=ADC2_CH0` 仅作 EC11 数字输入，全机零模拟采样（`IOT-PIN-02`）。
   - **I2C**：单总线 `0x3C`（OLED）与 `0x44`（SHT40）地址唯一；SDA/SCL 4.7 kΩ 上拉（2.2–10 kΩ 内）（`IOT-PIN-03`）。
   - **GPIO/下载口**：一物理引脚一外设，无复用冲突；USB 原生 D+/D-（GPIO18/19）与 UART0（D6/D7）不受强占用，USB-C 直插刷机保持可用（`IOT-PIN-05`）。
 - **SHT40 热隔离（`IOT-ENCL-03`）**：SHT40 独立下沉隔热腔 + 上下对流百叶孔，**距 ESP32/屏幕热源 ≥18 mm**（红线 ≥15 mm，+3 mm 设计裕量），防自发热漂移 +3–5 °C。
-- **USB-C 开口（`IOT-ENCL-01`）**：**14.5×8.6 mm 阶梯沉孔**（容纳线缆注塑插头外包络 ≥14.0×8.2 mm），内层容纳金属母座，沉孔口壁厚 **1.6 mm ≤ 2.0 mm**，保证插头顶壳也能插到底。
+- **USB-C 开口（`IOT-ENCL-01`）**：按 **14.5×8.6 mm 线缆注塑插头包络**设计，经 `usb_c_recess_spec` 单边加 0.2 mm 配合余量后外沉孔开口 **14.9×9.0 mm**（≥14.0×8.2 mm 红线），内层容纳金属母座，沉孔口壁厚 **1.6 mm ≤ 2.0 mm**，保证插头插到底。
 - **天线净空（`IOT-ENCL-02`）**：板载陶瓷天线正上方与周围 **≥6 mm** 严禁金属螺钉/铜柱/大面积铺铜（红线 ≥5 mm，+1 mm 裕量）；4×M2.5 热熔螺母柱全部落在天线禁区外；可换 U.FL 外置天线贴片，外壳内预留非金属粘贴面。
 - **免胶水快拆（`IOT-ENCL-04`）**：后盖 4×M2.5 热熔螺母 + 机螺钉，无胶水无超声焊，单螺丝刀 2 分钟内无损开壳（SERVICE 态）。
 - **屏幕/FPC（`IOT-HMI-01/02`）**：OLED AA 29.42×14.7 mm 开窗 100% 露出，四周压边/遮黑边与 FPC 焊盘 ≥1.0 mm（设计取 1.2 mm）；FPC 出线区预留 ≥3.5 mm 让位槽，弯曲半径 R≥1.5 mm，严禁 180° 死折。
@@ -91,7 +91,7 @@
 | 主控 MCU | Seeed XIAO ESP32C3（SKU 113991054） | `catalog/seeed-cots/xiao-esp32c3.yaml`（E2_cad_verified） | 5V USB-C IN / 3.3V ≤500 mA；Wi-Fi active ≈75 mA、TX 突发峰值 ≈350 mA |
 | 显示屏 | 1.3" SH1106 128×64 I2C OLED | Track A `display-oled-1p3-sh1106.yaml`（E1，待卡尺复核） | AA 29.42×14.7 mm、外框 35.4×33.5 mm；`0x3C`，列偏移 +2 |
 | 温湿度 | Sensirion SHT40 I2C 模块 | Track A `sensor-sht40-breakout.yaml`（E1，待复核） | `0x44`；测量脉冲 ≈3.2 mA；发热敏感需热隔离 |
-| 旋钮 | ALPS EC11E 11 mm 旋转编码器（15 mm D 轴 + 按压） | `catalog/seeed-cots/ec11-rotary-encoder.yaml`（E1_wiki_only） | 5V/10 mA；轴入旋钮盲孔 ≥5 mm 需 `assert_shaft_engagement()` 核验 |
+| 旋钮 | ALPS EC11E 11 mm 旋转编码器（15 mm D 轴 + 按压） | `catalog/seeed-cots/ec11-rotary-encoder.yaml`（E1_wiki_only） | 5V/10 mA；D 轴插入旋钮盲孔深度 ≥5 mm（在 CAD 参数与 `iot-spec.json` 中显式声明核验） |
 | 蜂鸣器 | Ø12×9.5 mm 无源蜂鸣器 | Track A `buzzer-passive-12095.yaml`（E1，待复核） | 5V 轨 ≈25 mA；NPN 低边 + 续流二极管；Ø3 mm 出音孔、7.6 mm 针距 |
 | 紧固件 | M2.5×4.0 mm 黄铜热熔螺母 ×4 | Track A `fastener-m2p5-heatset-insert.yaml`（E1，待复核） | 熔孔 Ø3.6–3.8 mm、最小支柱外径 Ø7 mm、壁厚 1.6 mm |
 | 反例教学件（不进 BOM） | 侧按轻触 6×6 按键接 D9、SHT40 贴屏幕背板 | Track A `switch-tact-side-6x6.yaml` 等 | 专供门禁 FAIL 反例夹具（IOT-PIT-001/003） |

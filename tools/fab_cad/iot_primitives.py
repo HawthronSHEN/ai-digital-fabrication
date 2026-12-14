@@ -80,9 +80,9 @@ def screen_bezel_spec(
     glass_h = _positive(glass_h_mm, "glass_h_mm")
     margin = _positive(bezel_margin_mm, "bezel_margin_mm")
     clearance = _positive(fpc_clearance_mm, "fpc_clearance_mm")
-    if margin < MIN_BEZEL_MARGIN_MM:
+    if margin < MIN_BEZEL_MARGIN_MM - 1e-9:
         raise ValueError("bezel_margin_mm must be >= 1.0 mm")
-    if clearance < MIN_FPC_CLEARANCE_MM:
+    if clearance < MIN_FPC_CLEARANCE_MM - 1e-9:
         raise ValueError("fpc_clearance_mm must be >= 3.0 mm")
     if not isinstance(fpc_edge, str):
         raise ValueError("fpc_edge must be one of top/right/bottom/left")
@@ -92,7 +92,7 @@ def screen_bezel_spec(
 
     overlap_x = (glass_w - aa_w) / 2.0
     overlap_y = (glass_h - aa_h) / 2.0
-    if overlap_x < margin or overlap_y < margin:
+    if overlap_x < margin - 1e-9 or overlap_y < margin - 1e-9:
         raise ValueError(
             "glass must exceed AA by at least %.3f mm per side; got X %.3f, Y %.3f"
             % (margin, overlap_x, overlap_y)
