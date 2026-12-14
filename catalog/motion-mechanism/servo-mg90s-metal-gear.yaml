@@ -1,0 +1,38 @@
+id: servo-mg90s-metal-gear
+name: "Tower Pro MG90S 9g Metal Gear Micro Servo"
+sku: "MG90S"
+source_url: "https://www.towerpro.com.tw/product/mg90s-3/"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  body_length: 22.8
+  body_width: 12.2
+  body_height: 28.5
+  flange_total_length: 32.5
+  shaft_offset_from_top_mm: 5.8
+  spline_diameter_mm: 4.8
+  spline_tooth_count: 21
+  notes: "官方本体 22.8×12.2×28.5mm、重 13.4g；含安装耳总长约 32.5mm。花键齿数各厂 20–21T 略异，装配舵机臂前须实测（待卡尺复核）。"
+mounting_holes:
+  pitch_mm: 27.5
+  diameter_mm: 2.0
+  recommended_screw: "M2 x 2"
+  notes: "上下固定耳片，孔距约 27.5mm（与 ES08A/SG90 家族一致，E1_wiki_only 待卡尺复核）；腔体宽留 ≥12.5mm，耳壁厚 ≥2.0mm 且 2 颗螺钉防转。"
+connector_keepout:
+  type: "JR 3-pin（棕 GND / 红 VCC / 橙 PWM）"
+  orientation: "bottom_side_cable_exit"
+  clearance_mm: 8.0
+  notes: "标配 JR 3 线，出线口需留 ≥8mm 弯折空间；独立 5V 供电，严禁从 MCU 板载 5V/USB 直取。"
+electrical:
+  voltage_v: "4.8V - 6.0V"
+  stall_current_ma: 750
+  running_current_ma: 220
+  interface: "50Hz PWM（脉宽 0.5–2.5ms）"
+  recommended_trace_width_mm: 1.20
+  notes: "堵转 1.8 kg·cm@4.8V / 2.2 kg·cm@6.0V；堵转电流约 0.75A，须独立 5V 供电 + 共地 + ≥220uF 储能电容。"
+kicad_footprint:
+  name: "Servo_JR_3P_2.54mm"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+  pitch_mm: 2.54
+  drill_mm: 1.0
+  pad_mm: 1.7

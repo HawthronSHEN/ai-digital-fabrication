@@ -1,0 +1,34 @@
+id: hardware-shaft-d5-m3-coupler
+name: "Ø5mm Rigid Shaft Coupler with M3 Set Screw (D-Shaft Clamp)"
+sku: "D5-M3-COUPLER"
+source_url: "https://mecha4makers.co.nz/product/flanged-rigid-coupling-for-5mm-shaft/"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  outer_diameter: 14.0
+  length: 20.0
+  bore_diameter: 5.0
+  set_screw: "M3"
+  notes: "Ø5mm 刚性联轴器，外径 Ø14mm × 长 20mm（圆柱型，E1_wiki_only 待卡尺复核）；2×M3 顶丝，顶丝须垂直压紧 D 轴扁位。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "2× M3 顶丝（内六角，随件自带）"
+  notes: "联轴器本体无独立安装孔；靠 M3 顶丝分别压紧光轴/D 轴。顶丝压紧点必须落在轴扁位（平面）上，禁止压在光圆面（打滑）。"
+connector_keepout:
+  type: "none"
+  orientation: "n/a"
+  clearance_mm: 0.0
+  notes: "纯机械件，无电气接口；联轴器两端需留轴伸入余量。"
+electrical:
+  voltage_v: "N/A (passive mechanical part)"
+  peak_current_ma: 0
+  interface: "none"
+  recommended_trace_width_mm: 0.0
+  notes: "刚性联轴器不允许偏心/角向偏差，装配须对中；输出轴连接须为 D 轴顶丝（d_shaft_setscrew），禁止光圆轴纯胶粘。"
+kicad_footprint:
+  name: "N/A (mechanical part, no PCB footprint)"
+  standard_fallback: "none"
+  pitch_mm: 0.0
+  drill_mm: 0.0
+  pad_mm: 0.0

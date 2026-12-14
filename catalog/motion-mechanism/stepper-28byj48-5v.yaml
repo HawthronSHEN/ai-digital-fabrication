@@ -1,0 +1,36 @@
+id: stepper-28byj48-5v
+name: "28BYJ-48 5V 4-Phase Unipolar Geared Stepper Motor (1:64)"
+sku: "28BYJ-48-5V"
+source_url: "https://www.mouser.com/datasheet/2/758/stepd-01-data-sheet-1143075.pdf"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  body_diameter: 28.0
+  body_height: 19.0
+  shaft_diameter: 5.0
+  shaft_flat_thickness: 3.0
+  shaft_length: 9.0
+  notes: "本体 Ø28×19mm（部分厂商标 20mm）、重约 36–40g；Ø5mm D 型双扁轴（扁宽约 3.0mm）、轴长约 9mm。E1_wiki_only，孔位待卡尺复核。"
+mounting_holes:
+  pitch_mm: 35.0
+  diameter_mm: 3.0
+  recommended_screw: "M3 x 2"
+  notes: "前端面双安装耳，孔距约 35mm、孔径约 Ø3.0mm（E1_wiki_only 待卡尺复核）；耳壁厚 ≥2.0mm 且 2 颗螺钉防转。"
+connector_keepout:
+  type: "5 线 XH-5P（蓝/粉/黄/橙 四相 + 红公共端）"
+  orientation: "rear_cable_exit"
+  clearance_mm: 6.0
+  notes: "尾部 5 芯排线（约 23cm）出线，出线口留 ≥6mm 弯折空间；配 ULN2003 驱动板直插 XH-5P。"
+electrical:
+  voltage_v: "5V (5-12V 可用)"
+  coil_resistance_ohm: 50
+  phase_current_ma: 200
+  interface: "4 相单极步进，8 拍/4 拍时序，步距角 5.625°（1:64 减速，半拍 4096 步/圈）"
+  recommended_trace_width_mm: 0.25
+  notes: "1:64 减速（实际 63.68:1）；保持/堵转扭矩约 0.25–0.35 kg·cm（减速输出）；单相电流约 0.16–0.2A，线圈电阻约 50Ω（±7%）。"
+kicad_footprint:
+  name: "JST_XH_B5B-XH-A_5P_2.50mm"
+  standard_fallback: "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
+  pitch_mm: 2.5
+  drill_mm: 0.8
+  pad_mm: 1.4

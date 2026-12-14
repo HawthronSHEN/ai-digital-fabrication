@@ -1,0 +1,37 @@
+id: motor-n20-micro-metal-gear
+name: "N20 6V Micro Metal Gear Motor (D-Shaft, Direct Output)"
+sku: "N20-6V-D3"
+source_url: "https://sharvielectronics.com/product/n20-6v-60-rpm-micro-metal-gear-motor/"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  body_length: 24.0
+  body_width: 12.0
+  body_height: 10.0
+  shaft_diameter: 3.0
+  shaft_flat_thickness: 2.5
+  shaft_length: 10.0
+  notes: "本体约 12×10×24mm（电机+齿轮箱，待卡尺复核）；Ø3mm D 型直出轴、扁位约 2.5mm、轴长约 10mm。区别于主仓 motor-1218-n20-worm 蜗杆版：本卡为直出 D 轴版。"
+mounting_holes:
+  pitch_mm: 9.0
+  diameter_mm: 1.6
+  recommended_screw: "M1.6/M2 x 2"
+  notes: "齿轮箱前端面 2 颗安装螺孔（约 M1.6/M2，孔距约 9mm，E1_wiki_only 待卡尺复核）；建议独立压板/卡箍固定而非仅靠端面螺孔。"
+connector_keepout:
+  type: "电机尾线/焊片（2 线，有刷 DC）"
+  orientation: "rear_exit"
+  clearance_mm: 4.0
+  notes: "尾部 2 线出线或焊片，出线口留 ≥4mm 弯折空间；正反转由 H 桥换向。"
+electrical:
+  voltage_v: "3V - 6V (6V typ)"
+  running_current_ma: 60
+  stall_current_ma: 800
+  interface: "H-Bridge（25kHz PWM）"
+  recommended_trace_width_mm: 1.20
+  notes: "堵转电流依减速比约 0.67–0.98A，门禁预算取 0.8A；堵转扭矩 0.5–2.6 kg·cm 依减速比。堵转 >300mA，须独立供电 + 共地 + ≥220uF。"
+kicad_footprint:
+  name: "JST-PH-2P-2.00mm"
+  standard_fallback: "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+  pitch_mm: 2.0
+  drill_mm: 0.8
+  pad_mm: 1.4

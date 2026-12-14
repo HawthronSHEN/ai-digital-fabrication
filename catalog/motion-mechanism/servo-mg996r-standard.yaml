@@ -1,0 +1,37 @@
+id: servo-mg996r-standard
+name: "Tower Pro MG996R 55g Standard Metal Gear Servo"
+sku: "MG996R"
+source_url: "https://www.towerpro.com.tw/product/mg996r/"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  body_length: 40.7
+  body_width: 19.7
+  body_height: 42.9
+  flange_total_length: 54.0
+  spline_diameter_mm: 5.9
+  spline_tooth_count: 25
+  notes: "官方本体 40.7×19.7×42.9mm、重 55g；含安装耳两端约 54mm。25T 金属花键为通用标注，装配前待卡尺复核。"
+mounting_holes:
+  pitch_mm: 47.0
+  diameter_mm: 3.0
+  recommended_screw: "M3 x 4"
+  notes: "标准舵机 4 耳安装（上 2 + 下 2）；耳端到耳端约 54mm，主孔距约 47mm、孔径约 Ø3.0mm（E1_wiki_only 待卡尺复核）。耳壁厚 ≥2.0mm 且 ≥2 颗螺钉防转。"
+connector_keepout:
+  type: "JR 3-pin（棕 GND / 红 VCC / 橙 PWM）"
+  orientation: "bottom_side_cable_exit"
+  clearance_mm: 10.0
+  notes: "JR 3 线约 30cm；出线口留 ≥10mm 弯折空间。堵转电流大，必须独立供电，严禁从 MCU 5V/USB 直取。"
+electrical:
+  voltage_v: "4.8V - 6.6V"
+  stall_current_ma: 2500
+  running_current_ma: 170
+  interface: "50Hz PWM（脉宽 0.5–2.5ms）"
+  recommended_trace_width_mm: 1.80
+  notes: "堵转 9.4 kg·cm@4.8V / 11 kg·cm@6.0V；原厂堵转 1.4A、市面标称可达 2.5A，门禁预算取 2.5A 上限。独立 5V/3A 电源轨 + 共地 + ≥470uF 储能电容。"
+kicad_footprint:
+  name: "Servo_JR_3P_2.54mm"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical"
+  pitch_mm: 2.54
+  drill_mm: 1.0
+  pad_mm: 1.7

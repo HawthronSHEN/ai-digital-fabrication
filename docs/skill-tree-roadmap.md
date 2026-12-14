@@ -28,7 +28,7 @@
 
 | 顺位 | Domain Pack | 核心覆盖范围 | 拟建门禁前缀 | 验收标杆项目 | 当前状态 |
 | :---: | :--- | :--- | :--- | :--- | :--- |
-| **W2-1** | **`motion-mechanism`**<br>舵机/步进/连杆与齿轮传动 | SG90/MG90S/N20/28BYJ-48 扭矩与堵转电流余量、渐开线齿轮模数与中心距、舵机臂与连杆全行程扫掠零干涉 | `MECH-TORQ-*`, `MECH-GEAR-*`, `MECH-SWEEP-*` | 双轴桌面联动云台（`07-dual-axis-desktop-gimbal`） | 🟡 **采矿中（A/B/C 三路）**<br>[三路收割提示词](harvest-prompts/motion-mechanism-abc.md) |
+| **W2-1** | **`motion-mechanism`**<br>舵机/步进/连杆与齿轮传动 | SG90/MG90S/N20/28BYJ-48 扭矩与堵转电流余量、渐开线齿轮模数与中心距、舵机臂与连杆全行程扫掠零干涉 | `MECH-TORQ-*`, `MECH-GEAR-*`, `MECH-SWEEP-*` | [双轴桌面联动云台（`07-dual-axis-desktop-gimbal`）](benchmarks/motion-mechanism-benchmark-prd.md) | 🔵 **已入库 · 待盲测**<br>[15 条红线](../knowledge/domains/motion-mechanism/rules.md) · `mech_gate.py`（83/83 PASS） |
 | **W2-2** | **`acoustic-audio`**<br>扬声器音腔与麦克风阵列 | 腔体等效容积、开孔率与防共振筋、声学短接隔离、麦克风拾音孔防遮挡与防风噪棉位 | `AUDIO-CAV-*`, `AUDIO-MIC-*`, `AUDIO-PWR-*` | 离线桌面语音助手音箱 | ⚪ 规划中 |
 | **W2-3** | **`optics-light`**<br>漫射光柱、导光管与光学窗口 | 半透 PLA/亚克力壁厚与混光距离（避免灯珠颗粒感）、WS2812B 电平匹配与限流钳位、雷达/红外/摄像头 FOV 锥角无遮挡 | `OPT-DIFF-*`, `OPT-FOV-*`, `OPT-LED-*` | 桌面氛围状态灯 / 端侧视觉传感器罩 | ⚪ 规划中 |
 

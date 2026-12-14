@@ -1,0 +1,34 @@
+id: driver-uln2003-28byj48
+name: "ULN2003 7-Darlington Stepper Motor Driver Board (for 28BYJ-48)"
+sku: "ULN2003-28BYJ48"
+source_url: "https://cdn.velleman.eu/downloads/25/prototyping/manual_wpi401.pdf"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 35.0
+  width: 32.0
+  thickness_pcb: 10.0
+  max_height_with_components: 15.0
+  notes: "板体 35×32×10mm（Velleman WPI401；市面常见 35×31mm 略异，待卡尺复核）。ULN2003A 七达林顿驱动。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.0
+  recommended_screw: "M3 x 4"
+  notes: "四角 4×Ø3.0mm 安装孔（无固定中心距约定，按实物开长孔/可调位）；板厚 + 元件高留 ≥15mm 净空。"
+connector_keepout:
+  type: "XH-5P 电机接口 + 4-pin 控制排针(IN1-IN4) + 2-pin 电源 + 跳线帽"
+  orientation: "vertical_thru_hole"
+  clearance_mm: 4.0
+  notes: "板载 XH-5P 直插 28BYJ-48；IN1-IN4 接 MCU GPIO；供电跳线帽选 5V 内供或 5–12V 外供。"
+electrical:
+  voltage_v: "5V - 12V"
+  peak_current_ma: 500
+  interface: "IN1-IN4 TTL/CMOS 电平输入；ULN2003A 每路 500mA（含续流二极管）"
+  recommended_trace_width_mm: 1.20
+  notes: "28BYJ-48 用 5V 时电机由板上电源轨取电；大负载/多电机须外供并共地。驱动板供电不要再从 MCU 5V 直取（见 MECH-TORQ-03）。"
+kicad_footprint:
+  name: "JST_XH_B5B-XH-A_5P_2.50mm"
+  standard_fallback: "Connector_JST:JST_XH_B5B-XH-A_1x05_P2.50mm_Vertical"
+  pitch_mm: 2.5
+  drill_mm: 0.8
+  pad_mm: 1.4

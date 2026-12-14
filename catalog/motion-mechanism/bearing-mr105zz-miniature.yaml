@@ -1,0 +1,34 @@
+id: bearing-mr105zz-miniature
+name: "MR105ZZ Miniature Deep Groove Ball Bearing (5x10x4 mm)"
+sku: "MR105ZZ"
+source_url: "https://www.nsk.com/tw-zh/engineering/products/bearings/ball-bearings/deep-groove-ball-bearings/extra-small-ball-bearings-and-miniature-ball-bearings-metric-series/mr105zzmc5-apn.html"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  bore_diameter: 5.0
+  outer_diameter: 10.0
+  width: 4.0
+  fillet_radius_min: 0.15
+  notes: "微型深沟球轴承，双面防尘盖；ID5 × OD10 × W4mm、倒角 0.15mm。适配 Ø5mm 副轴与连杆铰链。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none（压配/滑配嵌入轴承座或连杆铰链孔）"
+  notes: "无安装孔；FDM 轴承座孔 = OD − 0.05~0.25mm（压配过盈），外圈壁厚 ≥2.4mm；连杆铰链侧建议压配 + 压盖。"
+connector_keepout:
+  type: "none"
+  orientation: "n/a"
+  clearance_mm: 0.0
+  notes: "纯机械件，无电气接口。"
+electrical:
+  voltage_v: "N/A (passive mechanical part)"
+  peak_current_ma: 0
+  interface: "none"
+  recommended_trace_width_mm: 0.0
+  notes: "动态额定载荷 475N、静态 168N（NSK MR105ZZ）；用于双端支撑副轴、四杆铰链等轻载关节。"
+kicad_footprint:
+  name: "N/A (mechanical part, no PCB footprint)"
+  standard_fallback: "none"
+  pitch_mm: 0.0
+  drill_mm: 0.0
+  pad_mm: 0.0
