@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG_ROOT = ROOT / "catalog"
-CATALOG_SUBDIRS = ("seeed-cots", "micro-uav", "power-battery", "laser-enclosure")
+CATALOG_SUBDIRS = ("seeed-cots", "micro-uav", "power-battery", "laser-enclosure", "desktop-iot")
 
 VALID_EVIDENCE = {
     "E0_unverified",

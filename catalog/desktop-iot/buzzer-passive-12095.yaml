@@ -1,0 +1,36 @@
+id: buzzer-passive-12095
+name: "Passive Magnetic Buzzer 12 x 9.5 mm (12095)"
+sku: "TDA-12095-5S (generic 12095 passive buzzer)"
+source_url: "https://www.tda-buzzer.com/tda-buzzer/2023/05/24/tda-12095-5sv2.0.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 12.0
+  width: 12.0
+  body_height_mm: 9.5
+  diameter_mm: 12.0
+  pin_pitch_mm: 7.6
+  notes: "圆柱形无源电磁蜂鸣器 Ø12.0×9.5 mm，引脚间距按 12095 常见值 7.6 mm（0.3 in）填写，厂商承认书未给出，待卡尺复核。无源 = 内部无振荡电路，须由 MCU 输出方波驱动。面板出音孔须与蜂鸣器顶部出音口对齐：同心偏差 ≤1.0 mm，开口面积 ≥80%（IOT-HMI-04）。"
+mounting_holes:
+  pitch_mm: 7.6
+  diameter_mm: 1.0
+  recommended_screw: "none (2-pin THT soldered on PCB)"
+  notes: "靠两根引脚焊在 PCB 上固定；无卡扣、无定位孔。"
+connector_keepout:
+  type: "2-pin THT"
+  orientation: "top_sound_outlet_vertical"
+  clearance_mm: 1.0
+  notes: "蜂鸣器顶部出音口到面板内侧留 ≥1.0 mm，避免顶死面板；出音孔中心与蜂鸣器轴线对齐。"
+electrical:
+  voltage_v: "4–7V DC (rated 5V)"
+  peak_current_ma: 30
+  avg_current_ma: 30
+  interface: "passive, external square wave drive, 2300 ± 300 Hz, ≥85 dB @10 cm / 5V"
+  recommended_trace_width_mm: 0.3
+  notes: "3.3 V 逻辑直驱时声压会低于标称值，建议用三极管/MOS 驱动并并联续流二极管；电流 MAX 30 mA @5V。"
+kicad_footprint:
+  name: "Buzzer_Beeper:Buzzer_12x9.5RM7.6"
+  standard_fallback: "Buzzer_Beeper:Buzzer_12x9.5RM7.6"
+  pitch_mm: 7.6
+  drill_mm: 0.8
+  pad_mm: 1.5

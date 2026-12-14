@@ -1,0 +1,40 @@
+id: display-epaper-2p9-ssd1680
+name: "2.9 inch E-Paper Display 296x128 B/W (SSD1680, SPI)"
+sku: "GDEY029T94 (SSD1680, Black/White)"
+source_url: "https://www.good-display.com/product/389.html"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 79.0
+  width: 36.7
+  thickness_pcb: 1.2
+  max_height_with_components: 1.2
+  active_area_mm: "66.896 x 29.056"
+  pixel_pitch_mm: "0.227 x 0.226"
+  margin_left_right_mm: 6.05
+  margin_top_bottom_mm: 3.82
+  fpc_location: "24-pin FPC (0.5 mm pitch) exits from one short end of the panel"
+  notes: "外形 79×36.7×1.2 mm，有效显示区 66.896×29.056 mm，FPC 从短边一侧引出（尺寸来自厂商产品页，FPC 根部补强板长度与连接器型号未核实）。FPC 弯曲红线：任何位置弯曲半径 R≥1.5 mm；从 ZIF 连接器 / 补强板端部起 ≥3.0 mm 内不得起弯，壳体须在该区域留出直段让位。玻璃基板易碎，严禁螺钉或卡扣压在显示区上。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none (front bezel pocket + rear backing)"
+  notes: "无安装孔。靠面板开窗压边定位，压边落在显示区外的边框上（左右约 6.05 mm、上下约 3.82 mm），压边每边 ≥1.0 mm。"
+connector_keepout:
+  type: "24P FPC, 0.5 mm pitch (ZIF connector on driver board)"
+  orientation: "short_end_exit"
+  clearance_mm: 8.0
+  notes: "FPC 出线侧须预留 ≥8.0 mm 的走线与弯折空间，弯折半径 R≥1.5 mm，连接器旁 ≥3.0 mm 直段内不得起弯。"
+electrical:
+  voltage_v: "3.3V"
+  peak_current_ma: 10
+  avg_current_ma: 3
+  interface: "SPI (SCK / MOSI / CS / DC / RST / BUSY), controller SSD1680, 296x128, up to 4 grayscale"
+  recommended_trace_width_mm: 0.25
+  notes: "厂商给出刷新功耗 9 mW、待机 0.003 mW；峰值电流未公布，本卡 peak_current_ma 为估算值（avg 按 9 mW @ 3.3 V 折算约 2.7 mA），待实测复核。"
+kicad_footprint:
+  name: "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal"
+  standard_fallback: "Connector_FFC-FPC:Hirose_FH12-24S-0.5SH_1x24-1MP_P0.50mm_Horizontal"
+  pitch_mm: 0.5
+  drill_mm: 0.0
+  pad_mm: 0.3

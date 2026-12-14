@@ -1,0 +1,35 @@
+id: connector-usb-c-cable-overmold
+name: "USB Type-C Cable Plug Overmold Envelope (reference card)"
+sku: "USB Type-C cable assembly (reference, not a stocked part)"
+source_url: "https://www.amphenol-socapex.com/faq/faq_product/293/faq_product_type/211/faq_product_range/213/subjects/447?f[1]=subjects:447"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 0.0
+  width: 12.35
+  height: 6.5
+  overmold_max_after_ecn_mm: "12.85 x 7.0"
+  plug_tip_to_overmold_min_mm: 6.51
+  required_enclosure_opening_mm: "14.0 x 8.2"
+  notes: "本卡为线缆注塑插头的外包络参考，不是某一款具体线缆。USB-IF 规定的插头注塑外包络上限为宽 12.35 mm × 高 6.5 mm；2023 年规范修订（ECN）放宽到 12.85 × 7.0 mm。插头金属壳自尖端起到外包络开始处的长度不小于 6.51 mm。外壳让位开口须 ≥14.0×8.2 mm（含打印公差），母座前端到外壳外壁 ≤2.0 mm（IOT-ENCL-01）。length 字段不适用（随线缆变化），置 0。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none"
+  notes: "线缆无需固定；可在外壳内加应力释放夹，夹持线缆直径按实际线材取值。"
+connector_keepout:
+  type: "USB Type-C plug overmold"
+  orientation: "insertion_axis_horizontal"
+  clearance_mm: 12.0
+  notes: "插头外包络在外壳外侧仍需 ≥12 mm 的直线插入空间；避免外壳转角或装饰面挡住加粗线材与 L 形插头。"
+electrical:
+  voltage_v: "5V (VBUS); 3A / 5A 视线缆规格"
+  peak_current_ma: 5000
+  interface: "USB 2.0 / USB 3.x / USB4 视线缆规格"
+  recommended_trace_width_mm: 0.0
+kicad_footprint:
+  name: "n/a (cable, not a PCB part; receptacle footprint see bases/xiao-series-base.yaml)"
+  standard_fallback: "n/a"
+  pitch_mm: 0.0
+  drill_mm: 0.0
+  pad_mm: 0.0

@@ -1,0 +1,35 @@
+id: fastener-m2p5-heatset-insert
+name: "M2.5 x 4.0 mm Brass Heat-Set Insert"
+sku: "M2.5 x 4.0 mm heat-set threaded insert (generic)"
+source_url: "https://www.albanycountyfasteners.com/media/64/3d/5a/1764619189/heat-set-inserts-specs.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 4.0
+  outer_diameter_mm: "3.6 - 4.6 (brand dependent)"
+  hole_diameter_mm: "per maker table (3.7 Albany / 4.0 CNC Kitchen)"
+  boss_outer_diameter_min_mm: 5.5
+  min_wall_mm: 1.6
+  blind_hole_depth_min_mm: 5.0
+  notes: "黄铜热熔螺母 M2.5×4.0 mm。外径与孔径随品牌差异很大，入库时未绑定具体品牌：Albany County Fasteners 表列 M2.5 孔径 3.7 mm、外径 4.0 mm、凸台外径 ≥5.5 mm；CNC Kitchen 的 M2.5×4.0 为外径 4.6 mm、孔径 4.0 mm、最小壁厚 1.6 mm。下单后必须按所购品牌的孔径表建模，并用卡尺量一次滚花外径。盲孔深度 = 螺母长度 + ≥1.0 mm。仅允许 M2.5 / M3 两种规格（IOT-ENCL-04）。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 3.7
+  recommended_screw: "M2.5 machine screw"
+  notes: "diameter_mm 为 Albany 表的孔径占位值；实际以品牌孔径表为准，FDM 打印孔通常偏小 0.2–0.3 mm，首件须试打孔径阶梯块。"
+connector_keepout:
+  type: "none"
+  orientation: "vertical_press_fit"
+  clearance_mm: 1.0
+  notes: "螺母孔周围至少保留 1.6 mm 实体壁（3 圈以上周长），孔中心到外壳内壁、屏幕腔体、FPC 走线区之间须留出熔池不侵入的间距。"
+electrical:
+  voltage_v: "n/a"
+  peak_current_ma: 0
+  interface: "n/a"
+  recommended_trace_width_mm: 0.0
+kicad_footprint:
+  name: "n/a (mechanical fastener, not a PCB part)"
+  standard_fallback: "n/a"
+  pitch_mm: 0.0
+  drill_mm: 0.0
+  pad_mm: 0.0

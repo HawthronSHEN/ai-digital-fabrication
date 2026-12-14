@@ -1,0 +1,166 @@
+# Domain Seed Pitfalls Ledger · desktop-iot（桌面 IoT 交互终端）
+# 目标入库路径：knowledge/domains/desktop-iot/seed-pitfalls.yaml
+# 本稿产出于 tmp/iot-c-benchmark/（Track C），由总控三路交叉裁决后合并入库。
+#
+# 与 templates/pitfalls.yaml（fab-pitfalls/v1）同构，语义为「领域种子账本」：
+# 1. 种子条目（IOT-PIT-XXX）是该领域公开社区最高频真实失效的预防性沉淀，非本仓实测记录；
+#    证据等级只允许 E1_datasheet / E2_calc，严禁标 E3_measured。
+# 2. 盲测/复刻项目一旦真实触发对应失效，按 Write-on-Fail 在项目 log/pitfalls.yaml 追加
+#    项目级 PIT-XXX，并用 seed_ref 引用本账本条目；修复前先补可执行回归检查。
+# 3. 改版必读（Read-before-Build）：启动 revN 前通读 entries[].invariant_rule.statement，
+#    并运行 python3 tools/fab_gates/iot_gate.py <iot-spec.json> 确认 0 FAIL。
+# 4. check_rule_id 严格对齐公共契约：IOT-PIN-01..05 / IOT-HMI-01..05 /
+#    IOT-ENCL-01..05（定义见 knowledge/domains/desktop-iot/rules.md，Track A）。
+
+schema: fab-pitfalls/v1
+project: "desktop-iot"          # 领域种子账本（domain seed），非单一项目日志
+updated: "2026-12-13"
+
+usage:
+  before_every_revision: "先通读 entries[].invariant_rule.statement，并运行 python3 tools/fab_gates/iot_gate.py <iot-spec.json> 确认 0 FAIL。"
+  at_project_close: "运行 python3 scripts/harvest_lessons.py <project_dir> --bundle 汇总 repo_candidate，经用户确认后回流主仓库。"
+  seed_semantics: "本账本为领域种子：项目真实踩坑时按 Write-on-Fail 追加项目级 PIT-XXX 并以 seed_ref 引用本条目。"
+  status_values: [open, fixed, watching, template]
+  scope_values: [project_only, repo_candidate]
+  target_asset_values: [lesson, catalog, gate, cockpit, template]
+  detected_by_values: [agent_gate, user_review, physical_test]
+  evidence_level_values: [E1_datasheet, E2_calc, E3_measured]   # 种子条目禁用 E3_measured
+
+entries:
+  - id: "IOT-PIT-001"
+    stage: "S2-引脚分配"
+    title: "按键/传感器下拉接到 ESP32-C3/S3 Strapping 脚，上电卡死进下载模式"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "上电不进主程序，串口无正常启动日志；偶尔误入下载模式需要手动按住 BOOT 才能刷机；万用表测该引脚被下拉或外设钳位到低电平。"
+    root_cause: "ESP32-C3 的 GPIO2/8/9（XIAO D0/D8/D9）、ESP32-S3 的 GPIO0/3/45/46 是 Strapping 脚，上电瞬间的电平决定启动模式；创客把按键/传感器下拉或低电平外设接到这些脚，把电平拉错（尤其 GPIO9 拉低进 Download Boot）。"
+    fix: "移除外设并换到非 Strapping 脚；已损坏的板卡按原厂维修；重新上电验证正常进入主程序。"
+    prevention: "引脚分配表先行排除全部 Strapping 脚（XIAO C3 的 D0/D8/D9）；Strapping 脚保持悬空或只接高阻/上拉，严禁下拉与开机冲突外设；用 iot_gate.py 的 pin_map 做确定性校核。"
+    check_rule_id: "IOT-PIN-01"
+    related_rule_ids: ["IOT-PIN-05"]
+    invariant_rule:
+      statement: "mcu.board in [xiao_esp32c3, xiao_esp32s3] 时，pin_map 任一外设落在该板 Strapping 脚且 pull_mode 为下拉或低电平驱动 → FAIL。"
+      kind: "spec_assert"
+      check: "strapping_pin_abuse"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "ESP32-C3/S3 数据手册 Strapping 脚启动模式表（GPIO2/8/9 与 GPIO0/3/45/46）；Seeed XIAO Wiki 明确提示 Strapping 误用会导致无法上传/执行程序。"
+    detected_by: "physical_test"
+
+  - id: "IOT-PIT-002"
+    stage: "S2-引脚分配"
+    title: "开启 Wi-Fi 后读取 ADC2 引脚，读数乱跳、报错或死机"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "未开 Wi-Fi 时模拟读数正常，一旦启用 Wi-Fi，D3（GPIO5=ADC2_CH0）读数乱跳、esp_adc 返回错误甚至死机；改回 ADC1 引脚即恢复。"
+    root_cause: "ESP32 系列 ADC2 与 Wi-Fi 射频硬件共享/互斥，Wi-Fi 发射期间 ADC2 采样不可靠（XIAO Wiki 亦标注 A3/GPIO5 使用 ADC2，可能出现虚假采样信号）。"
+    fix: "把模拟量改接到 ADC1（XIAO C3 的 A0/A1/A2 对应 D0/D1/D2）；或该脚只作数字用途、模拟采样改走外部 ADC。"
+    prevention: "需要模拟采样一律落在 ADC1；wifi_enabled=true 时 ADC2 脚只作数字 I/O 并在 spec 显式声明；用 iot_gate.py 检查『Wi-Fi 开启 + ADC2 模拟』冲突。"
+    check_rule_id: "IOT-PIN-02"
+    related_rule_ids: ["IOT-PIN-01"]
+    invariant_rule:
+      statement: "mcu.wifi_enabled == true 且 pin_map 任一 role == analog 落在 ADC2 通道 → FAIL。"
+      kind: "spec_assert"
+      check: "wifi_adc2_conflict"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "ESP32-C3 数据手册 ADC2 与 Wi-Fi 互斥说明；Seeed XIAO ESP32C3 Wiki 对 A3(GPIO5) 的 ADC2 虚假采样提醒。"
+    detected_by: "physical_test"
+
+  - id: "IOT-PIT-003"
+    stage: "S3-CAD / S4-装配"
+    title: "SHT40 紧贴 ESP32 与屏幕背板，实测温度长期偏高 4–6 °C"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "终端显示温度比校准温度计高 4–6 °C，且随屏幕亮度/ESP32 负载上下漂移；把传感器移出壳体即回落正常。"
+    root_cause: "SHT40 紧贴 ESP32（LDO/射频发热）与 OLED 背板，自发热经 PCB 热传导、背板辐射与密闭腔对流污染传感器，温湿度漂移叠加。"
+    fix: "把 SHT40 移远并独立成腔；补上下对流百叶孔；重新做温湿度对照校准（E3 回写）。"
+    prevention: "传感器距 ESP32/LDO/屏幕热源 ≥15 mm（标杆设计取 ≥18 mm）；独立下沉隔热腔 + 上下对流百叶孔；传感器进风口严禁被屏幕背板遮挡；用 iot_gate.py 的 thermal_sensors 做确定性校核。"
+    check_rule_id: "IOT-ENCL-03"
+    related_rule_ids: []
+    invariant_rule:
+      statement: "thermal_sensors 任一 dist_to_heat_source_mm < 15 且 isolated_chamber == false 且 vent_holes == false → FAIL。"
+      kind: "cad_assert"
+      check: "sensor_heat_isolation"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "热传导/对流/辐射到传感器温度漂移的机理推导（+3–5 °C 量级）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "IOT-PIT-004"
+    stage: "S3-CAD"
+    title: "USB-C 只按 9×3.5 mm 金属母座开口，线缆注塑头顶壳插不到底"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "USB-C 线插上后明显留缝、插不到底，充电/刷机间歇性断连；手压住插头才恢复。"
+    root_cause: "壳体开孔只按 USB-C 金属母座（约 9×3.5 mm）尺寸开，未让位线缆注塑插头外包络（典型约 12.5×6.8 mm），插头被壳体口壁顶住。"
+    fix: "扩孔为阶梯沉孔：外层容纳注塑头、内层对准母座；补打/重打印壳体；复测插头到底且不松脱。"
+    prevention: "外层开口 ≥14.0×8.2 mm 容纳注塑外包络，内层对齐金属母座；沉孔口壁厚 ≤2.0 mm（标杆 1.6 mm）；用 iot_gate.py 的 usb_c_cutout 做确定性校核。"
+    check_rule_id: "IOT-ENCL-01"
+    related_rule_ids: []
+    invariant_rule:
+      statement: "enclosure.usb_c_cutout.w_mm < 14.0 或 h_mm < 8.2 或 wall_thickness_mm > 2.0 → FAIL。"
+      kind: "cad_assert"
+      check: "usb_c_overmold_clearance"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "USB-C 金属母座与线缆注塑插头外包络几何差（金属口 ~9×3.5 mm vs 注塑头 ~12.5×6.8 mm）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "IOT-PIT-005"
+    stage: "S3-CAD / S4-装配"
+    title: "OLED/墨水屏 FPC 排线贴加强筋 180° 死折，装壳一压即断线黑屏"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "装壳后屏幕黑屏、花屏或缺行，压一压壳体又恢复；拆开发现 FPC 折痕处铜箔断裂/起皮。"
+    root_cause: "FPC 软排线贴着加强筋或锐边做 180° 死折，弯曲半径 <1.5 mm，应力集中在单点，反复装拆或螺丝压紧即断线。"
+    fix: "更换受损屏；壳体加 FPC 让位槽并保证 R≥1.5 mm 过渡；移除折弯路径上的锐边筋条。"
+    prevention: "FPC 最小弯曲半径 R≥1.5 mm，严禁 180° 死折；出线区预留 ≥3.0 mm 让位槽；折弯路径禁锐边/螺丝压点；用 iot_gate.py 的 displays.fpc_bend_radius_mm 做确定性校核。"
+    check_rule_id: "IOT-HMI-02"
+    related_rule_ids: ["IOT-HMI-01"]
+    invariant_rule:
+      statement: "hmi.displays 任一 fpc_bend_radius_mm < 1.5 或 fpc_clearance_mm < 3.0 → FAIL。"
+      kind: "cad_assert"
+      check: "fpc_bend_radius_clearance"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "FPC 铜箔最小弯曲半径疲劳/断裂机理（R≥1.5 mm 工程经验值）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "IOT-PIT-006"
+    stage: "S3-CAD / S4-装配"
+    title: "金属螺柱/铜皮紧贴 XIAO 陶瓷天线，Wi-Fi 信号掉 20 dB 频繁断连"
+    date: "2026-12-13"
+    status: "watching"
+    symptom: "开盖信号正常、合盖后 RSSI 掉约 20 dB、频繁断连/重连；金属螺柱或大面积覆铜恰好在陶瓷天线正上方/周围。"
+    root_cause: "金属螺柱、铜柱、电池或大面积铺铜紧贴 XIAO 陶瓷天线，改变天线谐振并遮挡/吸收 2.4 GHz 射频能量。"
+    fix: "移走天线净空区内的金属件；换绝缘尼龙柱或把螺母柱外移；重新测 RSSI 对比（E3 回写）。"
+    prevention: "陶瓷天线正上方与周围 ≥5 mm（标杆 ≥6 mm）严禁金属螺钉/铜柱/电池/大面积覆铜；所有紧固件 3D 包络落于天线禁区外；外置 U.FL 天线贴片粘贴面保持非金属；用 iot_gate.py 的 antenna_keepout 做确定性校核。"
+    check_rule_id: "IOT-ENCL-02"
+    related_rule_ids: ["IOT-ENCL-04"]
+    invariant_rule:
+      statement: "enclosure.antenna_keepout.min_metal_dist_mm < 5 或 overhead_metal == true → FAIL。"
+      kind: "cad_assert"
+      check: "antenna_metal_keepout"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/iot_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "2.4 GHz 天线近场失谐与金属遮挡的射频机理（掉约 20 dB 量级）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"

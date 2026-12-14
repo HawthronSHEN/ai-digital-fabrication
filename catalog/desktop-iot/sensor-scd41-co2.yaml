@@ -1,0 +1,36 @@
+id: sensor-scd41-co2
+name: "CO2 Humidity and Temperature Sensor - SCD41 (Qwiic breakout)"
+sku: "SparkFun CO2 Humidity and Temperature Sensor - SCD41 (Qwiic)"
+source_url: "https://sparkfun.github.io/SparkFun_Qwiic_CO2_Sensor_SCD4X/hardware_overview/"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 25.4
+  width: 25.4
+  thickness_pcb: 1.6
+  max_height_with_components: 9.0
+  sensor_package_mm: "10.1 x 10.1 x 6.5 (LGA)"
+  notes: "SparkFun 1×1 英寸（25.4×25.4 mm）Qwiic 标准板型，四角安装孔适配 4-40 螺钉；max_height_with_components 为经销商页面给出的整板高度，未卡尺复核。SCD41 为光声（photoacoustic）CO₂ 传感器，量程 400–5000 ppm，内置温湿度补偿。安装要求：距热源 ≥15.0 mm 或置于独立隔热通气腔，外壳须有通气开口；传感器顶部开孔不得被胶、标签或线缆遮挡。"
+mounting_holes:
+  pitch_mm: 22.86
+  diameter_mm: 2.2
+  recommended_screw: "4-40 (M2 可替代)"
+  notes: "四角安装孔，孔距 0.90 in（22.86 mm），按厂商外形图标注；孔径按 4-40 通孔取值，未实测。"
+connector_keepout:
+  type: "2x JST SH 1.0mm 4P (Qwiic) + 1x4 2.54mm PTH"
+  orientation: "edge_horizontal"
+  clearance_mm: 12.0
+  notes: "两侧 Qwiic 插座与板边排针均须预留 ≥12 mm 插拔与线缆弯折净空。"
+electrical:
+  voltage_v: "3.3V (sensor range 2.4–5.5V)"
+  peak_current_ma: 205
+  avg_current_ma: 15
+  interface: "I2C, 0x62, 时钟 ≤100 kHz, 上电/复位后约 1000 ms 才可通信"
+  recommended_trace_width_mm: 0.4
+  notes: "峰值电流 175 mA（典型）/ 205 mA（最大）@3.3 V，周期测量平均 15 mA（最大 18 mA），低功耗模式约 3.2 mA；电源纹波须 ≤30 mVpp。峰值远超 XIAO 板载 3.3 V 输出预算，须由独立 LDO 供电并满足 IOT-PIN-04（Σ峰值 ≤ 0.8×额定）。板上 I2C 上拉为 2.2 kΩ。"
+kicad_footprint:
+  name: "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+  standard_fallback: "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
+  pitch_mm: 1.0
+  drill_mm: 0.0
+  pad_mm: 0.6

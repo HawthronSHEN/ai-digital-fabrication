@@ -1,0 +1,34 @@
+id: switch-tact-side-6x6
+name: "Side-Actuated (90 deg) 6x6mm Through-Hole Tactile Switch"
+sku: "SKHHLNA010 (Alps SKHH series, side push, 1.57 N)"
+source_url: "https://tech.alpsalpine.com/assets/catalog/product-catalog-ta-01.zh-hans.pdf"
+verified_date: "2026-12-13"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 6.2
+  width: 7.85
+  body_height_mm: 7.1
+  actuator_protrusion_mm: 0.5
+  travel_mm: 0.25
+  notes: "尺寸取 Alps SKHH 系列侧按式（Side push）型号的外形 6.2×7.85×7.1 mm（宽×深×高，含侧面按钮），操作力 1.57 N、行程 0.25 mm、寿命 50 万次；同系列另有 0.98 N / 2.55 N 版本。actuator_protrusion_mm 为侧面按钮凸出量，厂商目录未给出，待卡尺复核。按压方向与 PCB 平行，用于前面板厚度受限的侧按键。"
+mounting_holes:
+  pitch_mm: 6.5
+  diameter_mm: 1.0
+  recommended_screw: "none (4-pin snap-in THT soldered on PCB)"
+  notes: "4 脚直插（snap-in）；脚距须以具体型号的外形图为准，本卡 pitch 取 SKHH 顶按型的 6.5×4.5 mm 作为占位值，侧按型未核实。"
+connector_keepout:
+  type: "side actuator + 4-pin THT"
+  orientation: "side_actuated_horizontal"
+  clearance_mm: 2.0
+  notes: "侧面按钮轴线须与外壳键帽孔同轴；键帽与开关按钮之间保留 0.4–0.6 mm 行程余量，防止预压卡死；键帽与面板孔单边间隙 0.25–0.40 mm；相邻按键中心距 ≥12.0 mm（IOT-HMI-03）。"
+electrical:
+  voltage_v: "12V DC max (50 mA)"
+  peak_current_ma: 50
+  interface: "SPST-NO momentary, pull-up + 10–100 ms software debounce (IOT-HMI-05)"
+  recommended_trace_width_mm: 0.25
+kicad_footprint:
+  name: "Button_Switch_THT:SW_PUSH_6mm"
+  standard_fallback: "Button_Switch_THT:SW_PUSH_6mm (top-push reference; verify pin positions against maker drawing)"
+  pitch_mm: 6.5
+  drill_mm: 1.0
+  pad_mm: 1.6
