@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORMSHOP · 离线工具</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#21221f;font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{max-width:1270px;margin:auto;padding:0 5% 48px}
+header,footer,.line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:25px 0;border-bottom:2px solid}
+.brand{font:1000 24px/1 Arial,sans-serif;letter-spacing:-1px;display:flex;align-items:center;gap:12px}
+.logo{display:block;width:29px;height:29px;background:radial-gradient(circle,#ec421d 3.5px,transparent 4px) 0 0/10px 10px}
+small,.tag,time{font:12px/1.6 ui-monospace,Menlo,monospace;letter-spacing:.045em}
+small,footer,.note,time{color:#67685f}
+.tag{color:#a13417;font-weight:700}
+section{display:grid;grid-template-columns:1.08fr 1fr;gap:6%;margin:40px 0}
+h1{font-size:clamp(32px,4.1vw,58px);line-height:1.15;letter-spacing:-.05em;margin:12px 0 22px}
+h2{font-size:21px;margin:0}h3{margin:0 0 10px;font-size:17px}
+textarea,button,input,a{font:inherit;color:inherit}
+textarea,input{background:#fffefa;border:1px solid #c5c7bc;border-radius:4px;padding:13px;width:100%}
+textarea{min-height:106px;resize:vertical;font-size:17px;line-height:1.65}
+button,a{display:inline-block;cursor:pointer;text-decoration:none;background:none;border:0;font-size:14px;padding:0;font-weight:600}
+button:hover,a:hover{color:#b33a1c}
+button:disabled{opacity:.5;cursor:wait}input:invalid{outline:2px solid #d43c1d}
+.choices{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 26px}
+.choices button{border-bottom:1px solid #aaa}
+.primary{display:block;background:#21221e;color:white;text-align:center;font-size:16px;padding:14px 22px;width:100%;border-radius:4px}
+.primary:hover{background:#d43c1d;color:#fff}
+#params{border-top:1px solid #c5c7bc;padding-top:18px}
+#inputs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{font-size:13px;display:block}input{font:600 18px monospace;padding:10px;margin:6px 0 2px}
+.note{font-size:13px;line-height:1.65;margin:14px 0}
+#err{color:#ac2700;font-size:14px}
+figure{margin:0;background-color:#e9e9df;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:24px;border-radius:4px}
+figure:before{content:'';position:absolute;inset:0;background:radial-gradient(#a9aa9a 0.65px,transparent .9px) 0 0/17px 17px;opacity:.5;pointer-events:none}
+figure>*{z-index:1}
+#art svg,#art img{width:100%;height:auto;max-height:410px;display:block}
+#art{margin:6% 0}
+#art ol{font-size:16px;padding-left:24px;line-height:2.15}
+figcaption{border-top:1px solid #c1c2b6;padding-top:14px;font-size:14px}
+#result a{color:#a93212;margin-right:20px;text-decoration:underline}
+#history{margin:18px 0 36px;border-top:1px solid #bcbeb3}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) auto auto auto;gap:20px;align-items:center;border-bottom:1px solid #cccec2;padding:14px 0}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+footer{font-size:12px} [hidden]{display:none!important}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:24px;margin-top:28px}figure{padding:16px}.row{grid-template-columns:1fr auto auto auto;gap:12px}.row time{display:none}.brand{font-size:19px}header small{font-size:10px}label{font-size:12px}#art svg{max-height:300px}}
+</style>
+<main>
+<header><div class="brand"><i class="logo"></i>FORMSHOP</div><a href="/">← 返回造物工作台</a></header>
+<section>
+<div>
+<div class="tag">01　/　离线工具</div>
+<h1>试调示例参数</h1>
+<p>这里仅使用本地规则调整三个示例，不调用 Codex。其他想法可存成需求单，或<a href="/">回到工作台与 Codex 一起设计</a>。</p>
+<textarea id="idea" maxlength="1200" aria-label="示例参数或离线需求" placeholder="输入示例尺寸或记录想法"></textarea>
+<div class="choices"><small>试一试</small><button id="demo1">折纸莲灯</button><button id="demo2">手机支架</button><button id="demo3">激光板件</button><button id="new">空白需求单</button></div>
+<div id="params" hidden><div class="line"><h3 id="name"></h3><button id="other">仅记录需求</button></div><div id="inputs"></div><p id="bound" class="note"></p></div>
+<p id="err" role="alert"></p>
+<button id="go" class="primary">提取设计参数　→</button>
+</div>
+<figure>
+<div class="line"><small id="fig">02　/　形态示意</small><b id="mark" class="tag"></b></div>
+<div id="art"></div>
+<figcaption><div id="next"></div><div id="result"></div></figcaption>
+</figure>
+</section>
+<div class="line"><h2>离线记录</h2><small>显示最近 16 条 · 每次另存新版本</small></div>
+<div id="history"></div>
+<footer><strong>为真实的世界而教育</strong><span>仅保存在本机 · 不会启动加工设备或自动上传</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let info, draft, forceCustom=false;
+const samples=['做一盏五瓣折纸莲灯，花瓣长 72 毫米。手靠近时收拢，退开 4 秒后恢复观察。','做一个桌面手机支架，手机含壳宽 76 毫米、厚 11 毫米，屏幕与桌面夹角 65 度。','激光切割 2 块矩形板，宽 80 mm，高 50 mm，厚 3 mm，中心孔径 6 mm。'];
+async function request(url,d){
+ const res=await fetch(url,d?{method:'POST',headers:{'Content-Type':'application/json','X-Fab-Token':'__FAB_TOKEN__'},body:JSON.stringify(d)}:{});
+ const data=await res.json();if(!res.ok)throw Error(data.error||'请求未完成');return data
+}
+function art(){
+ const v=draft.spec, k=draft.kind;
+ $('mark').textContent=k==='custom'?'BRIEF':'概念示意 · 非比例图';
+ $('fig').textContent=k==='custom'?'02　/　设计讨论':'02　/　'+info.names[k];
+ $('next').textContent=info.first[k];
+ if(k==='custom'){$('art').innerHTML='<ol>'+info.questions.map(q=>'<li>'+q+'</li>').join('')+'</ol>';return}
+ let shape='';
+ if(k==='lotus'){
+   const n=v.count===5?5:6,r=(v.length_mm>=70&&v.length_mm<=78)?v.length_mm*1.95:145;
+   for(let i=0;i<n;i++)shape+='<g transform="rotate('+(n===5?[72,0,-72,-136,-224][i]:i*360/n)+')"><path d="M-12 -16 L-48 -89 L0 -'+r+' L48 -89 L12 -16Z" fill="#fffef8" stroke="#262823" stroke-width="1.5"/><path d="M0 -'+r+' L48 -89 L12 -16 L0 -20" fill="#d0d2c5"/><path d="M0 -'+r+' V-18 M-48 -89 L0 -72 L48 -89" stroke="#606257" fill="none"/></g>';
+   shape+='<circle r="27" fill="#fc5931" stroke="#262823"/><circle r="17" stroke="#fff" fill="none"/>';
+ }else if(k==='plate'||k==='cut'){
+   if(k==='cut'){$('art').textContent='自定义轮廓请在 design.json 中修改并使用 rebuild 重建。';return}
+   const z=290/Math.max(1,v.width_mm,v.height_mm),w=z*v.width_mm,h=z*v.height_mm;
+   shape='<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" stroke="#1a2320" fill="#fffef8" stroke-width="2"/><circle r="'+(v.bore_mm*z/2)+'" stroke="#d44422" stroke-width="2" fill="#e9e9df"/>';
+ }else{
+   const a=Number.isFinite(v.angle_deg)?v.angle_deg:65;
+   shape='<path d="M-140 117H140M-106 109H91L60 15L-33 86H-90V69H-106Z" stroke="#252522" stroke-width="2" fill="#c6c8bb"/><g transform="translate(-67 77) rotate('+(90-a)+')"><rect x="-16" y="-240" width="32" height="238" rx="10" fill="#fb562b" stroke="#252522" stroke-width="2"/><path d="M-9 -224V-21" stroke="#fff" stroke-width="3"/></g>';
+ }
+ $('art').innerHTML='<svg viewBox="-210 -175 420 350" role="img" aria-label="简化形态示意"><g fill="none" stroke="#a0a295" stroke-dasharray="5 5"><circle r="156"/><path d="M-190 0H190M0 -170V170"/></g>'+shape+'</svg>';
+}
+function show(d){
+ forceCustom=false;draft=d;$('idea').value=d.idea;$('params').hidden=false;$('result').replaceChildren();$('err').textContent='';
+ $('name').textContent=d.kind==='custom'?'离线需求单':info.names[d.kind];$('inputs').replaceChildren();$('other').hidden=d.kind==='custom';
+ for(const [key,[title,unit,min,max]] of Object.entries(info.fields[d.kind]||{})){
+   const label=document.createElement('label'),input=document.createElement('input'),hint=document.createElement('small');
+   label.textContent=title;input.type='number';input.value=d.spec[key];input.min=min;input.max=max;input.step=['count','qty'].includes(key)?1:'any';input.required=true;
+   hint.textContent=min+'–'+max+' '+unit+(d.defaults?.includes(key)?' · 建议':'');
+   input.oninput=()=>{d.spec[key]=input.valueAsNumber;art();$('result').replaceChildren()};label.append(input,hint);$('inputs').append(label);
+ }
+ $('bound').textContent=d.kind==='custom'?'仅保存需求与记录表。需要继续设计时，复制想法到造物工作台发送给 Codex。':'仅将以上参数写入样件，其余描述留在需求单中。请核对设计值。';
+ $('go').textContent=d.kind==='custom'?'保存离线需求单　→':'确认参数并生成试制包　→';art();
+}
+function reset(){draft=null;$('params').hidden=true;$('result').replaceChildren();$('go').textContent=forceCustom?'查看需求单　→':'提取设计参数　→';$('err').textContent='';$('art').textContent='';$('fig').textContent='02　/　工艺路径';$('mark').textContent='';$('next').textContent='本机可识别折纸莲灯、手机支架和矩形板的部分参数。其他想法仅保存为需求单。'}
+function link(d,zip){
+ const a=document.createElement('a');a.href='/p/'+d.id+(zip?'/project.zip':'/project/index.html');a.textContent=zip?'下载 ZIP':'查看项目 ↗';if(zip)a.download=d.kind+'-'+d.id+'.zip';else{a.target='_blank';a.rel='noopener'}return a
+}
+function historyList(){
+ $('history').replaceChildren();
+ if(!info.recent.length)$('history').textContent='生成后，项目记录会显示在这里。';
+ for(const d of info.recent){
+  const row=document.createElement('div'),t=document.createElement('time'),s=document.createElement('span'),b=document.createElement('button');
+  row.className='row';t.textContent=d.id.slice(0,8)+' '+d.id.slice(9,11)+':'+d.id.slice(11,13);s.textContent=d.idea;
+  b.textContent=d.kind==='cut'?'复用':'改版';b.onclick=()=>{show(structuredClone(d));window.scrollTo(0,0)};row.append(t,s,b,link(d,false),link(d,true));$('history').append(row);
+ }
+}
+async function run(fn){
+ const controls=[...document.querySelectorAll('input,button,textarea')];controls.forEach(i=>i.disabled=true);const old=$('go').textContent;$('go').textContent='正在处理…';$('err').textContent='';
+ try{await fn()}catch(e){$('err').textContent=e.message}
+ finally{controls.forEach(i=>i.disabled=false);if($('go').textContent==='正在处理…')$('go').textContent=old}
+}
+$('idea').oninput=reset;
+$('demo1').onclick=()=>run(async()=>show(await request('/plan',{idea:samples[0]})));
+$('demo2').onclick=()=>run(async()=>show(await request('/plan',{idea:samples[1]})));
+$('demo3').onclick=()=>run(async()=>show(await request('/plan',{idea:samples[2]})));
+$('new').onclick=()=>{forceCustom=true;reset();$('idea').value='';$('idea').focus()};
+$('other').onclick=()=>run(async()=>show(await request('/plan',{idea:$('idea').value,kind:'custom'})));
+$('go').onclick=()=>run(async()=>{
+ if(!draft)return show(await request('/plan',{idea:$('idea').value,kind:forceCustom?'custom':null}));
+ if([...$('inputs').querySelectorAll('input')].some(i=>!Number.isFinite(i.valueAsNumber)||i.valueAsNumber<+i.min||i.valueAsNumber>+i.max||(i.step==='1'&&!Number.isInteger(i.valueAsNumber))))throw Error('请检查数值范围和花瓣数量。');
+ const d=await request('/build',draft);info.recent.unshift(d);info.recent.length=Math.min(16,info.recent.length);historyList();
+ if(d.kind!=='custom'){$('fig').textContent='03　/　实际生成图';$('mark').textContent='未实测';const img=new Image();img.alt='工程预览';img.src='/p/'+d.id+'/project/preview.svg';$('art').replaceChildren(img)}
+ $('result').replaceChildren(link(d,false),link(d,true));$('go').textContent='另存新版本　→';
+});
+run(async()=>{info=await request('/data');historyList();show(await request('/plan',{idea:samples[0]}))});
+</script></html>

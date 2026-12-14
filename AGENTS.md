@@ -4,13 +4,13 @@
 
 ## FORMSHOP 分支入口
 
-先读 [本机工作台说明](formshop/README.md)。本分支以“为真实的世界而教育”为项目原则。默认使用中文。用户的最新说明优先。不要把上游示例的制造参数当作本机实测值。
+本分支沿用下方六阶段流程。默认中文，以用户最新说明为准。
 
-- 收到“继续最新课题”时，在 workshop/ 下按时间倒序寻找最近一个 design.json 中 kind 为 custom 的项目，先读对应 brief.md，复述使用场景和可观察结果。已有输入无需重问。用户指定项目时以指定版本为准。
-- 普通新作品沿用下方的分阶段设计方法。先明确核心体验、工艺限制和最早能做的试验。确认需求与方案后，在独立项目内记录接口、材料、加工误差、尺寸来源和测试。只做作品需要的工程环节。没有电子系统的作品省去 PCB 和固件。
-- 复用已有方案时，先核对用户需求是否都能被参数表达。可调用 fab.py plan 检查，已明确的参数用 fab.py build 或 rebuild 生成并检验。超出范围的功能要列明并开发对应结构或软件，禁止静默忽略。改版必须核对工位、BOM 数量、配合、装配说明、状态机和测试的同步性。
-- 记录数字检查、首件和整机三个层次的证据，保留失败记录。学生决策、试验结果和验收结论由参与者提供。未经明确授权不上传私有课题、课堂材料、个人信息和实测记录，不启动设备或向板厂下单。
-- 生成器修改后执行 .venv/bin/python -m unittest -v formshop.test_pipeline 及本文件末尾的仓库检查。不要修改未受影响的上游原件。
+- 收到新造物想法，直接在当前对话开始 Stage 0。任何品类都可以提出，不要求命中现有生成器，也不要求另开工作台。先复述使用体验，最多问五个会影响设计的问题，给推荐选项，已知信息不重复问。
+- 在 `projects/fs-<slug>/` 创建独立项目。可用 `python3 scripts/init_project.py fs-<slug> --title "项目名"`。将示例尺寸、供电和工艺替换为真实约束，未知值标为待确认。更新 `prd.md`、`guide/cockpit-manifest.json` 的 `stage` 和 `prd_summary`，运行 `python3 tools/fab_cockpit/build_cockpit.py projects/fs-<slug>/guide/cockpit-manifest.json`。在本地运行 `python3 fab.py sync fs-<slug>` 同步工作台快照，每次直接改版并重新编译后再同步。给出可打开的项目页，等待需求确认，再出 2–3 个可比较的方案。未经选定不写 CAD 或 PCB。
+- 继续时先读原项目的 PRD、清单、约束、genome 和避坑记录。若只有旧版 `workshop/*/project/brief.md`，从原描述接续，保留原件。不要将未回答的问题视为已确认。只开发作品需要的部分，纯机械项目无需电路和固件。模板缺少的结构或程序在项目内按需新写，每次改动后重建并核验相关文件。
+- 只有明确要求使用离线样例时才用 `fab.py plan/build/rebuild`。界面说明见 [工作台指南](formshop/README.md)。修改工作台后运行 `python3 -m unittest formshop.test_pipeline formshop.test_projects`，并检查仓库。
+- 分开记录数字检查、首件实测和整机验收。未经明确授权不公开项目、课堂资料、个人信息或实测记录，不启动设备或下单。
 
 ## 0. 新建科创项目强制工作流（Fab Academy 6 阶段门禁流）
 

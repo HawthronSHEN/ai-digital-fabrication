@@ -11,7 +11,10 @@ from formshop import engine
 def main():
     cli = argparse.ArgumentParser(description="FORMSHOP · 从描述到试制")
     sub = cli.add_subparsers(dest="action", required=True)
-    sub.add_parser("serve", help="打开本机工作台").add_argument("--no-browser", action="store_true")
+    ui = sub.add_parser("serve", help="打开本机工作台")
+    ui.add_argument("--no-browser", action="store_true")
+    ui.add_argument("--port", type=int, default=0)
+    sub.add_parser("sync", help="同步本机对话里的项目到工作台").add_argument("slug")
     for action in ("plan", "build"):
         p = sub.add_parser(action)
         p.add_argument("idea")
@@ -20,7 +23,12 @@ def main():
     args = cli.parse_args()
     if args.action == "serve":
         from formshop.server import serve
-        serve(args.no_browser)
+        serve(args.no_browser, args.port)
+        return
+    if args.action == "sync":
+        from formshop.projects import sync
+        data = sync(args.slug)
+        print(data["title"], "Stage", data["stage"], "· 已同步到本机工作台")
         return
     if args.action == "rebuild":
         data = json.loads(args.file.read_text(encoding="utf-8"))
