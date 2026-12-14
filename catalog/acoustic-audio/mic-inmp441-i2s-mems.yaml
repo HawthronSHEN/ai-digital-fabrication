@@ -1,0 +1,42 @@
+id: mic-inmp441-i2s-mems
+name: "INMP441 Omnidirectional I2S MEMS Microphone Module (Bottom Port, L/R Stereo)"
+sku: "INMP441-MOD (generic breakout, TDK InvenSense INMP441ACEZ-R0)"
+source_url: "https://product.tdk.com/en/search/sw_piezo/mic/mems-mic/info?part_no=INMP441"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 14.0
+  width: 14.0
+  thickness_pcb: 1.6
+  max_height_with_components: 3.0
+  chip_package_mm: "4.72 x 3.76 x 1.00 (LGA_CAV, bottom port)"
+  port_hole_dia_mm: 1.0
+  notes: "常见模块为 Ø14 mm 圆板或 14×14 mm 方板两种板型，本卡按 14×14 方板入库；板型/厚度随供应商变化，待实物卡尺复核。芯片底进音：模块 PCB 上有 Ø≈1.0 mm 通孔正对芯片声孔，载板与壳体必须逐层对齐开孔（AUDIO-MIC-05）。TDK 已将 INMP441 标为 Obsolete，市售模块仍大量流通；新设计可评估 ICS-43434 替代（见 mic-ics43434-i2s-mems）。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none typical (open pocket + 2mm EVA gasket compression mount)"
+  notes: "多数模块无安装孔；做开放式浅槽 + 闭孔 EVA 垫圈压紧密封拾音通道（AUDIO-MIC-01），同轴偏差 <= 0.5 mm。禁止热熔胶覆盖声孔区。"
+connector_keepout:
+  type: "1x6 2.54mm Header (VDD, GND, L/R, WS, SCK, SD)"
+  orientation: "vertical_thru_hole"
+  clearance_mm: 6.0
+  notes: "排针在板边一侧，壳内留 6 mm 插拔/走线净空；L/R 接 GND=左声道、接 VDD=右声道，两颗麦 WS/SCK/SD 三线并接即可同总线立体声（每总线最多 2 颗）。"
+electrical:
+  voltage_v: "1.8V - 3.3V"
+  peak_current_ma: 3
+  sleep_current_ua: 0.0
+  supply_current_typ_ma: 2.2
+  sensitivity_dbfs: "-26 +/-3 (1kHz, 94dB SPL)"
+  snr_dba: 61
+  acoustic_overload_db_spl: 120
+  interface: "I2S 24-bit, 每 WS 帧必须 64 个 SCK（32 SCK/数据字）；L/R 引脚选声道"
+  recommended_trace_width_mm: 0.25
+  notes: "底进音 MEMS：PCB 背面通孔对齐核验是装配门禁项（AUDIO-MIC-05）。与喇叭同机须距 >= 40 mm 或减振+AEC（AUDIO-MIC-03），拾音通道 L/D <= 3（AUDIO-MIC-02）。麦地单独回电源入口，勿串功放回流（AUDIO-PWR-05）。"
+kicad_footprint:
+  name: "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical"
+  pitch_mm: 2.54
+  row_spacing_mm: 0.0
+  drill_mm: 1.0
+  pad_mm: 1.7

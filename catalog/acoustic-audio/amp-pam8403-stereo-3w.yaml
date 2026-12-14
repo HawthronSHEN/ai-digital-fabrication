@@ -1,0 +1,39 @@
+id: amp-pam8403-stereo-3w
+name: "PAM8403 5V 3W x2 Stereo Filterless Class-D Amplifier Board (BTL, Analog Input)"
+sku: "PAM8403-MOD (generic red mini board, Diodes PAM8403)"
+source_url: "https://www.mouser.com/datasheet/2/115/PAM8403-247318.pdf?srsltid=AfmBOopDmDE1cFmMwptLJFspNLgl49nQmUI2nlwvzxHk_IUpnMghD5_L"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 22.0
+  width: 17.0
+  thickness_pcb: 1.6
+  max_height_with_components: 4.0
+  notes: "常见红色迷你板约 22×17 mm（带电位器版本明显更大，板型繁多）；本卡为芯片级数据手册 + 通用板标称尺寸，孔位/端子位置待实物卡尺复核，结构一律开放式固定。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "none typical (open pocket + M2 nylon standoffs if holes present)"
+  notes: "多数迷你板无安装孔，靠焊盘/排针固定或开放槽 + 泡棉压紧；有孔版本孔径待实测。"
+connector_keepout:
+  type: "Solder pads: L/R/GND analog in, 5V/GND power, L+/L-/R+/R- speaker out"
+  orientation: "edge_pads"
+  clearance_mm: 5.0
+  notes: "四边焊盘：模拟输入 L/R/GND、电源 5V/GND、喇叭 L+/L- 与 R+/R-。BTL 输出严禁任一端接地或 L-/R- 短接共地（AUDIO-PWR-03），不能接共地耳机座。"
+electrical:
+  voltage_v: "2.5V - 5.5V (5V typ)"
+  peak_current_ma: 1400
+  sleep_current_ua: 0.0
+  output_w: "3W x2 into 4 Ohm at 5V, 10% THD"
+  efficiency_pct: 90
+  amp_min_ohm: 4
+  interface: "Analog L/R input (NOT I2S!) + SHDN/MUTE (板型而定)"
+  recommended_trace_width_mm: 0.80
+  notes: "与 MAX98357A 的本质区别：PAM8403 是模拟输入，无 I2S 解码。ESP32S3 无 DAC，须 PWM+RC 低通或外挂 I2S DAC 才能喂它；纯 I2S 链路首选主仓 max98357a-i2s-amp。6W 总输出/90% 效率/5V ≈ 1.33 A 峰值，取整 1.4 A；5V/2A 供电须核 AUDIO-PWR-02（0.8×2=1.6 A，加 MCU 0.35 A 后 1.75 A 超限，须降额或限幅）。就近 >= 220 uF + 0.1 uF 退耦；无滤波架构建议喇叭出线串磁珠抑 EMI（原厂应用笔记）。"
+kicad_footprint:
+  name: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical (per pad group)"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  pitch_mm: 2.54
+  row_spacing_mm: 0.0
+  drill_mm: 1.0
+  pad_mm: 1.7

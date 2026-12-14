@@ -1,0 +1,35 @@
+id: hardware-speaker-grille-mesh-cloth
+name: "Acoustic Dust-Proof Mesh Cloth + Printed Grille Reference (Open Area >= 45%)"
+sku: "ACOUSTIC-MESH-PET (generic PET monofilament, e.g. SAATIfil Acoustex class)"
+source_url: "https://www.saati.com/industries/filtration/acoustics-consumer-electronics/loudspeakers/"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 0.0
+  width: 0.0
+  thickness_pcb: 0.1
+  max_height_with_components: 0.3
+  cloth_thickness_mm: "0.048 - 0.3 (vendor dependent)"
+  notes: "工艺参考卡：PET 单丝精密编织透声网布（SAATI Acoustex 同类），厚度约 0.05–0.3 mm 随型号，按网罩轮廓裁切/模切，背胶或绷框贴于 3D 打印网罩内侧。单丝均匀孔径保证透气量与声阻抗一致（SAATI 官方特性）；具体型号透气量/声阻按供应商数据表，待选型后补录。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "n/a (adhesive die-cut or tensioned behind printed grille)"
+  notes: "网布必须绷平贴紧网罩内侧：松弛下垂会吃掉振膜前净空（AUDIO-CAV-05），下垂 1.5 mm 即可搭上振膜。背胶只贴在网罩筋条投影区，禁止整面涂胶封死通声孔。"
+connector_keepout:
+  type: "none"
+  orientation: "inner_face_lamination"
+  clearance_mm: 0.0
+  notes: "网布 + 网罩组合后的总厚计入栅格厚度（AUDIO-CAV-03 <= 2.5 mm）与拾音通道总长（AUDIO-MIC-02）。"
+electrical:
+  voltage_v: "n/a"
+  peak_current_ma: 0
+  interface: "n/a (acoustic process material)"
+  recommended_trace_width_mm: 0.0
+  notes: "喇叭侧：打印网罩开孔率 >= 45%（推荐 >= 50% 以补偿网布插入损耗），单孔 >= 1.8 mm、栅格厚 <= 2.5 mm（AUDIO-CAV-03）；蜂窝 Ø2.4@3.2 mm = 51% 为推荐默认。麦克风侧：同裁小片作防尘防喷层（AUDIO-MIC-05），选高声透型号并计入通道长径比。防尘防水兼透声为 SAATI 声学网布官方定位。"
+kicad_footprint:
+  name: "n/a (acoustic fabric material, not a PCB part)"
+  standard_fallback: "n/a"
+  pitch_mm: 0.0
+  drill_mm: 0.0
+  pad_mm: 0.0

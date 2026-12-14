@@ -1,0 +1,39 @@
+id: speaker-oval-3020-cavity-8ohm-2w
+name: "3020 Oval BOX Speaker with Integrated Sealed Cavity (8 Ohm 2W, 30x20x7mm)"
+sku: "ZXT-BOX3020 / generic 3020 cavity 8R 2W"
+source_url: "https://detail.1688.com/offer/900953558772.html"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 30.0
+  width: 20.0
+  thickness_pcb: 7.0
+  max_height_with_components: 7.0
+  has_integrated_enclosure: true
+  notes: "30×20 mm 跑道形（椭圆）自带塑料密闭音腔 BOX 喇叭，本卡按 7 mm 厚 BOX 款入库。市售 3020 存在侧出音 3.75 mm 超薄款与 7 mm BOX 款等多种厚度，下单必须与卖家确认厚度与出音方向；外形公差与出音面位置待实物卡尺复核。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "3D printed pocket + clamp ring or 2x M2 self-tap into printed boss"
+  notes: "自带腔体即声学负载，豁免外部大后腔（AUDIO-CAV-02 has_integrated_enclosure）。安装做 30.4×20.4 mm 开放浅槽 + 压环/双面泡棉固定，出音面正对网罩；严禁螺丝/热熔胶侵入腔体壁。"
+connector_keepout:
+  type: "2P 1.25mm pitch wire connector (common) or flying leads"
+  orientation: "side_radial"
+  clearance_mm: 4.0
+  notes: "常见配套 2P 1.25 mm 端子线（以实物为准），出线在短边一侧；壳体留 4 mm 出线通道，端子插拔方向不得顶壳壁。"
+electrical:
+  voltage_v: "Audio AC (BTL driven by MAX98357A / PAM8403)"
+  rated_ohm: 8
+  rated_w: 2.0
+  peak_current_ma: 750
+  sleep_current_ua: 0.0
+  interface: "2-wire SPK+ / SPK- (BTL differential, OUT- 严禁接地 AUDIO-PWR-03)"
+  recommended_trace_width_mm: 0.50
+  notes: "出厂密闭腔 F0 通常 700–900 Hz，低频下限出厂定死，外加大腔体无法改善；适合语音播报/提示音，不适合音乐低音。2W 额定：MAX98357A 5V/8Ω 约 1.8W 有效输出，0.8×1.8=1.44W <= 2W 成立（AUDIO-PWR-01）。峰值按 2W/8Ω 正弦峰值约 0.71 A 取整 0.75 A。"
+kicad_footprint:
+  name: "Connector_Molex:Molex_PicoBlade_53047-0210_1x02_P1.25mm_Vertical"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  pitch_mm: 1.25
+  row_spacing_mm: 0.0
+  drill_mm: 0.5
+  pad_mm: 0.85

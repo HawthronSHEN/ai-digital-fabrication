@@ -1,0 +1,166 @@
+# Domain Seed Pitfalls Ledger · acoustic-audio（扬声器音腔与麦克风阵列）
+# 目标入库路径：knowledge/domains/acoustic-audio/seed-pitfalls.yaml
+# 本稿产出于 tmp/audio-c-benchmark/（Track C），由总控三路交叉裁决后合并入库。
+#
+# 与 templates/pitfalls.yaml（fab-pitfalls/v1）同构，语义为「领域种子账本」：
+# 1. 种子条目（AUDIO-PIT-XXX）是该领域公开社区最高频真实失效的预防性沉淀，非本仓实测记录；
+#    证据等级只允许 E1_datasheet（器件规格）/ E2_calc，严禁标 E3_measured。
+# 2. 盲测/复刻项目一旦真实触发对应失效，按 Write-on-Fail 在项目 log/pitfalls.yaml 追加
+#    项目级 PIT-XXX，并用 seed_ref 引用本账本条目；修复前先补可执行回归检查。
+# 3. 改版必读（Read-before-Build）：上电/装配前通读 entries[].invariant_rule.statement，
+#    并运行 python3 tools/fab_gates/audio_gate.py <audio-spec.json> 确认 0 FAIL。
+# 4. check_rule_id 严格对齐公共契约：AUDIO-CAV-01..05 / AUDIO-MIC-01..05 /
+#    AUDIO-PWR-01..05（定义见 knowledge/domains/acoustic-audio/rules.md，Track A）。
+
+schema: fab-pitfalls/v1
+project: "acoustic-audio"   # 领域种子账本（domain seed），非单一项目日志
+updated: "2026-12-14"
+
+usage:
+  before_every_revision: "上电/装配前先通读 entries[].invariant_rule.statement，并运行 python3 tools/fab_gates/audio_gate.py <audio-spec.json> 确认 0 FAIL。"
+  at_project_close: "运行 python3 scripts/harvest_lessons.py <project_dir> --bundle 汇总 repo_candidate，经用户确认后回流主仓库。"
+  seed_semantics: "本账本为领域种子：项目真实踩坑时按 Write-on-Fail 追加项目级 PIT-XXX 并以 seed_ref 引用本条目。"
+  status_values: [open, fixed, watching, template]
+  scope_values: [project_only, repo_candidate]
+  target_asset_values: [lesson, catalog, gate, cockpit, template]
+  detected_by_values: [agent_gate, user_review, physical_test]
+  evidence_level_values: [E1_datasheet, E2_calc, E3_measured]   # 种子条目禁用 E3_measured
+
+entries:
+  - id: "AUDIO-PIT-001"
+    stage: "S3-CAD / S4-上电"
+    title: "裸喇叭直接贴壳体面板不做密封后腔，前后声波短路导致声音尖锐无低音"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "喇叭能响但低频几乎消失、声音单薄尖锐，音量开大更空洞；低音鼓点、人声胸腔共鸣感缺失，听起来像从塑料片里挤出来的声音。"
+    root_cause: "喇叭振膜前后声波相位相反，若没有密闭后腔把背面辐射封住，正反相声波在振膜边缘直接短路抵消，低频（波长长、绕射强）被大量抵消，只剩中高频。裸贴面板 + 无垫圈漏气会进一步加剧短路。"
+    fix: "为喇叭做独立密闭后腔（有效容积 ≥ 0.025 × speaker_dia_mm²，如 Ø40 mm 至少 40 cm³），振膜与壳体座之间加 2 mm 闭孔 EVA 垫圈压紧密封；用 `audio_gate.py` 复核 `acoustic_short_circuit_sealed` 与 `gasket_present`。"
+    prevention: "扬声器前后声波必须严格隔离：`acoustic_short_circuit_sealed == true` 且 `gasket_present == true`；压装密封用闭孔 EVA 垫圈（压缩率 20–35%），禁热熔胶直粘振膜；后腔气密性用嘴吹/压轻按振膜听音核验。"
+    check_rule_id: "AUDIO-CAV-01"
+    related_rule_ids: ["AUDIO-CAV-02", "AUDIO-CAV-04"]
+    invariant_rule:
+      statement: "任一 speaker 满足 acoustic_short_circuit_sealed != true 或 gasket_present != true → AUDIO-CAV-01 FAIL。"
+      kind: "spec_assert"
+      check: "speaker_acoustic_short_circuit_isolation"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "声学短路的相位抵消机理与最低密闭容积公式为 E2 推导；闭孔 EVA 垫圈密封为工艺级 E1 通识；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "AUDIO-PIT-002"
+    stage: "S3-CAD / S4-打印"
+    title: "3D 打印出音网孔过密过小（开孔率 < 30%），高频闷在腔内且喷嘴糊死网孔"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "播报声音发闷、高频细节（齿音、s/t 辅音）听不清，音量越大越憋；打印出来的网孔被挤出的料糊住，肉眼可见一半孔不通透，清孔费时且易划伤面板。"
+    root_cause: "出音网孔开孔率过低（< 35%）时，扬声器正面辐射被格栅大面积遮挡，高频衰减明显；0.4 mm 喷嘴打印过小孔（直径 < 1.8 mm）时挤料堆叠糊孔，实际开孔率进一步下降；栅格过厚还会形成二次管腔共振。"
+    fix: "重做网罩：改六方蜂窝圆孔阵列，单孔直径 ≥ 1.8 mm（本设计 Ø2.4 mm）、中心距 3.2 mm，实际开孔率 ≥ 45%（本设计 51%）；栅格厚度 ≤ 2.5 mm（本设计 2.0 mm）；打印后用针规/卡尺抽查孔通透率。"
+    prevention: "开孔率按 `open_area_ratio = (π/4·d²) / (√3/2·p²)` 精确计算并 ≥ 0.45；`hole_dia ≥ 1.8 mm`、`thickness ≤ 2.5 mm`；先打一块网罩试片测开孔率再打整件；避免用 < 1.8 mm 的圆形小孔或过窄条槽。"
+    check_rule_id: "AUDIO-CAV-03"
+    related_rule_ids: ["AUDIO-CAV-05"]
+    invariant_rule:
+      statement: "任一 speaker 满足 grille_open_area_ratio < 0.35 或 grille_hole_min_mm < 1.8 或 grille_thickness_mm > 2.5 → AUDIO-CAV-03 FAIL；0.35 ≤ ratio < 0.45 → WARN。"
+      kind: "spec_assert"
+      check: "speaker_grille_open_area_ratio"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "六方蜂窝开孔率与栅格遮挡/管腔共振的几何关系为 E2 推导；0.4 mm 喷嘴打印小孔糊孔为工艺级 E1 通识；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "AUDIO-PIT-003"
+    stage: "S3-CAD / S4-运行"
+    title: "底进音 INMP441 麦克风未加密封垫圈且紧邻喇叭，播报时壳内声波直灌引发剧烈回声啸叫"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "播报时出现尖锐啸叫/回声拖尾，识别被自己的播报反复触发（“回环”），说话声断断续续；用手堵住拾音孔啸叫明显变化。"
+    root_cause: "INMP441 为底进音 MEMS，若壳体拾音孔与 MEMS 进音孔之间没有密封垫圈，机内喇叭辐射的声波会从缝隙直接灌进麦克风；麦克风又紧邻喇叭（中心距 < 40 mm）且无独立减振/AEC，形成声学正反馈，引发啸叫与回声。"
+    fix: "为每个拾音孔加独立闭孔 EVA/硅胶密封垫圈（port_gasket_sealed == true），保证 MEMS 进音孔与壳体拾音孔同轴且密封；把麦克风移到距喇叭中心 ≥ 40 mm 的位置（本设计 57 mm）或做隔板减振；必要时开启软件 AEC。"
+    prevention: "麦-喇叭中心距 ≥ 40 mm，< 40 mm 必须同时声明独立减振 + AEC；拾音通道必须同轴（偏移 ≤ 0.5 mm）且密封；麦克风与喇叭分处不同面板并各自密封，避免共用未隔离刚性薄板。"
+    check_rule_id: "AUDIO-MIC-01"
+    related_rule_ids: ["AUDIO-MIC-03", "AUDIO-MIC-05"]
+    invariant_rule:
+      statement: "任一 microphone 满足 port_gasket_sealed != true 或 port_offset_mm > 0.5 → AUDIO-MIC-01 FAIL；mic_to_speaker_dist_mm < 40 且 aec_enabled != true → AUDIO-MIC-03 FAIL；shared_rigid_baffle_without_isolation == true → AUDIO-MIC-03 FAIL。"
+      kind: "spec_assert"
+      check: "mic_port_seal_and_speaker_isolation"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "声学正反馈与回环啸叫的机理、麦-喇叭最小距离的解析关系为 E2 推导；MEMS 底进音结构与密封垫圈为 datasheet/工艺级 E1；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "AUDIO-PIT-004"
+    stage: "S2-电源拓扑 / S4-上电"
+    title: "把 MAX98357A 3W 功放接到开发板 3.3V LDO 上，一播报大音量就拉塌电压导致 ESP32 重启"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "小声还行，音量一拉大或播报低音段，板子直接复位：串口反复打印启动日志、WiFi 掉线，甚至上电瞬间就打嗝；喇叭发出“噗噗”声后整板重启。"
+    root_cause: "MAX98357A 在 5V/4Ω 下可输出约 3 W，供电瞬态电流达数百 mA–0.8 A，远超开发板板载 3.3V LDO（通常 ≤ 300 mA–500 mA）能力；功放从 LDO 取电会把 3.3V 轨拉到欠压阈值以下，MCU 掉电复位，且功放自身也因电压不足失真。"
+    fix: "把功放 Vin 改接独立 5V 轨（USB-C 5V/2A 直供），绝不接 3.3V LDO；Vin 15 mm 内就近并 470 µF 电解 + 0.1 µF 陶瓷退耦；麦克风等低功耗逻辑仍走 3.3V；功放大电流地与逻辑地单点共地。"
+    prevention: "功放总输出 > 1 W 时严禁 `amp_on_mcu_3v3_ldo == true`；总峰值电流 ≤ 0.80 × 电源额定电流；就近配 ≥ 220 µF 电解 + ≥ 0.1 µF 陶瓷；上电前用万用表确认功放电源轨与 MCU 逻辑轨隔离。"
+    check_rule_id: "AUDIO-PWR-02"
+    related_rule_ids: ["AUDIO-PWR-05"]
+    invariant_rule:
+      statement: "amp_output_w > 1 且 amp_on_mcu_3v3_ldo == true → AUDIO-PWR-02 FAIL；(amp_peak_current_a + mcu_peak_a) > 0.80 * supply_max_a → FAIL；bulk_cap_uf < 220 或 decoupling_cap_uf < 0.1 → FAIL。"
+      kind: "spec_assert"
+      check: "amp_power_rail_and_decoupling_margin"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "MAX98357A 输出功率与峰值电流、开发板 LDO 输出能力为 datasheet 级规格（catalog/seeed-cots 卡）；退耦电容取值经验为工艺级 E1；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "AUDIO-PIT-005"
+    stage: "S2-接线 / S4-上电"
+    title: "把 BTL 功放（MAX98357A/PAM8403）的 OUT− 当作 GND 接到公共地或耳机座，上电即烧芯片"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "一上电功放芯片发烫、冒烟或有烧味，喇叭无声或轻微“啪”一声后彻底失效；用耳机/三线单端设备代替喇叭时尤其常见——把差分负端当接地线接到公共地。"
+    root_cause: "MAX98357A / PAM8403 为 BTL（桥接负载）D 类功放，SPK+/SPK− 是相位相反的差分输出，任一端对地短接或左右声道负端共地短接，都会让桥臂直接对地灌大电流，芯片瞬时过热烧毁。"
+    fix: "立即断电；确认功放输出为 BTL 差分，SPK+/SPK− 只能直接接喇叭两引脚，严禁任一端接 GND、公共地或耳机座；左右声道（立体声）各自独立差分对，负端不共地。"
+    prevention: "接线前核对功放拓扑：`topology == 'btl'` 时 `btl_output_grounded_or_shared == false`；只允许 SPK+ / SPK− 直接连喇叭端子；耳机/单端负载需加 BTL 转 SE 电路，MVP 一律用喇叭直连。"
+    check_rule_id: "AUDIO-PWR-03"
+    related_rule_ids: ["AUDIO-PWR-01"]
+    invariant_rule:
+      statement: "power_and_amp.topology == 'btl' 且 btl_output_grounded_or_shared == true → AUDIO-PWR-03 FAIL。"
+      kind: "spec_assert"
+      check: "btl_output_no_ground_or_shared"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E1_datasheet"
+    evidence: "BTL 桥接输出的差分结构与接地短接烧毁机理为 datasheet 级规格（MAX98357A/PAM8403）；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"
+
+  - id: "AUDIO-PIT-006"
+    stage: "S3-CAD / S4-运行"
+    title: "麦克风拾音孔做成细长深孔（L/D > 5），语音在中高频产生严重管腔共振失真"
+    date: "2026-12-14"
+    status: "watching"
+    symptom: "录到的语音带明显的“水桶音”/窄带共振，中高频某些频段被夸张放大或出现空洞，识别率明显下降；把拾音孔改短或加粗后共振消失。"
+    root_cause: "拾音通道是细长管腔时，会形成亥姆霍兹/管腔共振，在一阶共振频率附近引入明显的幅频尖峰与相位畸变；孔径越小、通道越长，共振越靠近语音中高频段，失真越严重。"
+    fix: "重新设计拾音通道：加粗拾音孔至 ≥ 1.5 mm（本设计 Ø2.0 mm）、缩短通道使长径比 L/D ≤ 3.0（本设计 1.9），必要时把 MEMS 模块贴得更靠近壳体面板以减少导管长度；用频响扫频/白噪声回放核验共振峰。"
+    prevention: "拾音通道长径比 `duct_length_mm / port_dia_mm ≤ 3.0` 且 `port_dia_mm ≥ 1.5 mm`；禁止 L/D > 4 或孔径 < 1.0 mm；优先短通道 + 密封垫圈，而非细长导管伸向机壳深处。"
+    check_rule_id: "AUDIO-MIC-02"
+    related_rule_ids: ["AUDIO-MIC-01"]
+    invariant_rule:
+      statement: "任一 microphone 满足 (duct_length_mm / port_dia_mm) > 4.0 或 port_dia_mm < 1.0 → AUDIO-MIC-02 FAIL；ratio > 3.0 → WARN。"
+      kind: "spec_assert"
+      check: "mic_duct_length_to_diameter_ratio"
+      automatable: true
+    scope: "repo_candidate"
+    target_asset: "gate"
+    target_path: "tools/fab_gates/audio_gate.py"
+    evidence_level: "E2_calc"
+    evidence: "亥姆霍兹/管腔共振频率与长径比的解析关系为 E2 推导；MEMS 拾音通道结构为 datasheet/工艺级 E1；公开社区高频失效案例（非本仓实测，禁标 E3）。"
+    detected_by: "physical_test"

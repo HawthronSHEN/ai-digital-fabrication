@@ -1,0 +1,42 @@
+id: speaker-28mm-8ohm-1w
+name: "28mm Round Mylar Speaker (8 Ohm 1W, 5.4mm Thin, Internal Magnet)"
+sku: "YD28-30 (Yueda) / generic 28mm 8R 1W mylar"
+source_url: "https://www.yuedaspeaker.com/Product/28mm-mylar-doorbell-speaker-with-good-bass-sound-2.html"
+verified_date: "2026-12-14"
+evidence_level: "E1_wiki_only"
+envelope_mm:
+  length: 28.0
+  width: 28.0
+  thickness_pcb: 5.4
+  max_height_with_components: 5.4
+  notes: "Ø28×5.4 mm 超薄内磁麦拉喇叭（Yueda YD28-30 标称）。同规格市售品厚度 5.0–6.3 mm 不等，盆架外径公差 ±0.5 mm；沉台建议 Ø28.4 mm 开放式压环设计，待实物卡尺复核后方可紧配。"
+mounting_holes:
+  pitch_mm: 0.0
+  diameter_mm: 0.0
+  recommended_screw: "3D printed clamp ring (3x M2.5 around OD=28.4mm seat)"
+  notes: "无自带安装耳；做 Ø28.4 mm 沉台 + 顶部压环（内孔 ≥ Ø23 mm 露出振膜）+ 2 mm 闭孔 EVA 垫圈压紧密封（AUDIO-CAV-01）。禁止热熔胶直粘振膜或堵死背面出声缝。"
+connector_keepout:
+  type: "Flying Leads (red/black) or 2-pin JST-PH 2.0mm"
+  orientation: "rear_radial"
+  clearance_mm: 4.0
+  notes: "焊盘位于盆架边缘一侧，背部中心为磁钢凸起；沉台侧壁留 4 mm 宽出线缺口，磁钢凸起高度待卡尺复核。"
+electrical:
+  voltage_v: "Audio AC (BTL driven by MAX98357A / PAM8403)"
+  rated_ohm: 8
+  rated_w: 1.0
+  impedance_tolerance: "+/-15%"
+  resonance_f0_hz: "430 +/-20%"
+  sensitivity_db: "90 +/-3 (0.1W / 0.1m)"
+  freq_range_hz: "400 - 20000"
+  peak_current_ma: 500
+  sleep_current_ua: 0.0
+  interface: "2-wire SPK+ / SPK- (BTL differential, OUT- 严禁接地 AUDIO-PWR-03)"
+  recommended_trace_width_mm: 0.50
+  notes: "最小密闭后腔 >= 19.6 cm3（AUDIO-CAV-02，取整 20 cm3）。1W 额定：MAX98357A 5V/8Ω 约 1.8W，0.8×1.8=1.44W > 1W，须 software_gain_limit_db <= -2 dB 压回（临界约 -1.6 dB，AUDIO-PWR-01）。F0 约 430 Hz，语音提示音够用，勿指望低音。"
+kicad_footprint:
+  name: "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical"
+  standard_fallback: "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical"
+  pitch_mm: 2.00
+  row_spacing_mm: 0.0
+  drill_mm: 0.8
+  pad_mm: 1.5
