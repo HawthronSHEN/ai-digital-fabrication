@@ -6,3 +6,6 @@ __pycache__/
 node_modules/
 site/
 tmp/
+
+# Shadow eval run artifacts (graded workspaces, diff packets, grades) — not tracked
+evals/fab-academy-shadow/runs/

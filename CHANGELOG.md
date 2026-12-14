@@ -4,6 +4,22 @@ All notable changes to the **AI Digital Fabrication** foundation are documented 
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses Semantic Versioning (`0.x.y` during E2 digital verification; `1.0.0` upon the first full E3 physical fabrication & caliper-calibrated loop).
 
+## [0.9.0] - 2026-12-13
+
+### Added
+- **Micro-UAV Domain Pack & Hardened Gates**:
+  - **`catalog/micro-uav/`**: 1S/2S 450 mAh batteries (BT2 / XT30), BetaFPV F4 1S 5A / 2–3S 20A AIO ELRS boards, 0802SE 19500KV / 1103 11000KV / 1204 5000KV motors, and 40/45/65 mm propeller envelope cards.
+  - **`knowledge/domains/micro-uav.md`**, **`research/RES-0017-micro-uav-benchmarks-and-thrust-data.md`**, and **`knowledge/lessons/LSN-0031-nonconvex-loft-disconnected-shells-and-uav-domain-pitfalls.md`**: 3.6 V/节带载推重比、机架净重红线与非凸放样/断连壳体避坑账本。
+  - **`tools/fab_gates/uav_gate.py`**: 微型多旋翼/护圈无人机专用门禁；**`tools/fab_gates/budget_gate.py`**: 跨文件重量与 BOM 一致性门禁；**`tools/fab_cad/primitives.py`** 增补基础体素；**`tools/fab_wiring/render_wiring.py`** 接线图加固；**`tools/fab_gates/dfm_gate.py`** DFM 检查增强。
+- **Power & LiPo Safety Domain Pack (Wave 1-1)** (`catalog/power-battery/`, `knowledge/domains/power-battery/`, `tools/fab_cad/power_primitives.py`, `tools/fab_gates/power_gate.py` + `test_power_gate.py`, `docs/benchmarks/power-battery-benchmark-prd.md`): 15 条域规则、8 张 COTS 卡（18650、JST-PH、XT30U、MP1584、18650 2S holder、IP5306、TP4056、USB-C PD 12V trigger）、电源/锂电安全门禁与基准 PRD；test10 回填 7 张 COTS 卡（2S 10A 平衡 BMS、Samsung 25R、2S 3A CN3722 充电器、LTC3780 升降压、18650 2S 大电流 holder、CH224K PD trigger、XIAO 1.47" 触屏），`power_gate` 新增省电输入电流检查。
+- **Laser-Enclosure Domain Pack (Wave 1-2)** (`catalog/laser-enclosure/`, `knowledge/domains/laser-enclosure/`, `tools/fab_cad/laser_primitives.py`, `tools/fab_gates/laser_gate.py` + `test_laser_gate.py`, `docs/benchmarks/laser-enclosure-benchmark-prd.md`): 胶合板 3/5mm、浇铸亚克力 3/5mm、M3 尼龙六角柱、M3 方形螺母 DIN562、30mm 亚克力平接合页、D8×3 磁吸扣 8 张卡与激光切割护罩域规则、门禁和基准 PRD；test11 盲测摩擦问题回填修复。
+- **Desktop-IoT Domain Pack (Wave 1-3)** (`catalog/desktop-iot/`, `knowledge/domains/desktop-iot/`, `tools/fab_cad/iot_primitives.py`, `tools/fab_gates/iot_gate.py` + `test_iot_gate.py`, `docs/benchmarks/desktop-iot-benchmark-prd.md`): 无源蜂鸣器 12095、注塑 USB-C 线、2.9" 墨水屏 SSD1680、1.3" OLED SH1106、M2.5 热熔螺母、SCD41 CO₂、SHT40 温湿度、侧边 6×6 轻触开关 8 张卡与桌面 IoT 域规则、门禁和基准 PRD；test12 盲测修复并收尾 Wave 1。
+- **Skill-Tree Harvest SOPs**: launched Wave 1-2 laser-enclosure, Wave 1-3 desktop-iot, and Wave 2-1 motion-mechanism three-track harvest prompts (`docs/harvest-prompts/*.md`); motion-mechanism catalog pack 待后续合入。
+- **Showcase**: added `guarded-micro-drone` (test9) multi-page cockpit; refreshed `knob-light-pomodoro` (test6); launched Wave 1 power-battery harvest SOP (`docs/harvest-prompts/power-battery-abc.md`, `templates/domain-pack-harvest.md`).
+
+### Changed
+- **WebGL 3D CAD engine v2.0 & interactive 1:1 section viewer** (`tools/fab_cockpit/build_cockpit.py`, `tools/fab_cad/profiles.py`, `manifest-schema.md`): upgraded 3D engine and section inspection; added COTS PCB reference mode, dynamic tooltip clamping, and section right-margin clearance fixes.
+
 ## [0.8.8] - 2026-12-12
 
 ### Added
