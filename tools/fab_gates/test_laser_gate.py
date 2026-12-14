@@ -592,6 +592,68 @@ class LaserPrimitiveTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             laser_primitives.living_hinge_pattern_spec(80, 2.0, bridge_mm=2.0)  # nothing left to cut
 
+    def test_29_living_hinge_open_slits_in_hinge_zone_pass_while_unmarked_open_fails(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="laser-hinge-zone-test-") as temp_dir:
+            root = Path(temp_dir)
+            hinge = laser_primitives.living_hinge_pattern_spec(80, 20)
+            panels = [
+                {"name": "bottom", "x_mm": 15, "y_mm": 15, "w_mm": 120, "h_mm": 80},
+                {"name": "lid", "x_mm": 150, "y_mm": 15, "w_mm": 120, "h_mm": 80},
+                {
+                    "name": "hinge_strip",
+                    "x_mm": 15,
+                    "y_mm": 110,
+                    "w_mm": 80,
+                    "h_mm": 20,
+                    "hinge_slits": hinge["slits"],
+                },
+            ]
+            svg_path = root / "hinge_open_slits.svg"
+            export = laser_primitives.export_panels_to_svg(panels, [600, 400], svg_path)
+            self.assertEqual(export["layer_counts"]["hinge_slit"], 44)
+            text = svg_path.read_text(encoding="utf-8")
+            self.assertIn('data-hinge-zone="true"', text)
+
+            report = check_laser_spec(pass_fixture(), svg_path=svg_path)
+            self.assertEqual(report["status"], "PASS", report)
+            svg_metrics = report["metrics"]["svg"]
+            self.assertEqual(svg_metrics["hinge_open_slit_count"], 44)
+            self.assertEqual(svg_metrics["open_cut_count"], 0)
+            self.assertEqual(svg_metrics["duplicate_cut_count"], 0)
+            self.assertTrue(svg_metrics["inner_before_outer"])
+
+            # Unmarked open line in inner_cut must still FAIL LASER-NEST-01.
+            unmarked_svg = root / "unmarked_open.svg"
+            unmarked_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                '<g id="layer-inner-cut" stroke="#0000FF"><line x1="25" y1="25" x2="25" y2="45"/></g>'
+                '<g id="layer-outer-cut" stroke="#FF0000"><path d="M 20 20 L 50 20 L 50 50 L 20 50 Z"/></g>'
+                '</svg>',
+                encoding="utf-8",
+            )
+            bad_report = check_laser_spec(pass_fixture(), svg_path=unmarked_svg)
+            self.assertEqual(bad_report["status"], "FAIL", bad_report)
+            self.assertIn("LASER-NEST-01", failure_rule_ids(bad_report))
+            self.assertEqual(bad_report["metrics"]["svg"]["open_cut_count"], 1)
+
+            # Duplicate open slit even inside hinge_zone must still FAIL LASER-NEST-01.
+            dup_hinge_svg = root / "dup_hinge.svg"
+            dup_hinge_svg.write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'
+                '<g id="layer-inner-cut" stroke="#0000FF">'
+                '<g data-hinge-zone="true">'
+                '<line x1="25" y1="25" x2="25" y2="45"/>'
+                '<line x1="25" y1="25" x2="25" y2="45"/>'
+                '</g></g>'
+                '<g id="layer-outer-cut" stroke="#FF0000"><path d="M 20 20 L 50 20 L 50 50 L 20 50 Z"/></g>'
+                '</svg>',
+                encoding="utf-8",
+            )
+            dup_report = check_laser_spec(pass_fixture(), svg_path=dup_hinge_svg)
+            self.assertEqual(dup_report["status"], "FAIL", dup_report)
+            self.assertIn("LASER-NEST-01", failure_rule_ids(dup_report))
+            self.assertEqual(dup_report["metrics"]["svg"]["duplicate_cut_count"], 1)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

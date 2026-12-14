@@ -951,21 +951,33 @@ def _walk_svg(
     stroke: str | None,
     panel: str | None,
     output: list[dict[str, Any]],
+    hinge_zone: bool = False,
 ) -> None:
     tag = element.tag.rsplit("}", 1)[-1].lower()
     stroke = _stroke_of(element) or stroke
     panel = element.get("data-panel") or panel
+    is_hinge = hinge_zone or (
+        str(element.get("data-hinge-zone", "")).strip().lower() in {"true", "1", "yes"}
+        or str(element.get("data-layer", "")).strip().lower() == "hinge_zone"
+    )
     element_id = element.get("id")
     if panel is None and element_id:
-        for prefix in ("panel-", "inner-", "outer-", "engrave-"):
+        for prefix in ("panel-", "inner-", "outer-", "engrave-", "hinge-"):
             if element_id.startswith(prefix):
                 panel = element_id[len(prefix):]
                 break
     if tag in SVG_CUT_TAGS:
         geometry = _element_geometry(element, tag)
-        output.append({"tag": tag, "stroke": stroke, "panel": panel, "geometry": geometry, "order": len(output)})
+        output.append({
+            "tag": tag,
+            "stroke": stroke,
+            "panel": panel,
+            "hinge_zone": is_hinge,
+            "geometry": geometry,
+            "order": len(output),
+        })
     for child in element:
-        _walk_svg(child, stroke, panel, output)
+        _walk_svg(child, stroke, panel, output, hinge_zone=is_hinge)
 
 
 def analyze_nesting_svg(svg_path: Path) -> dict[str, Any]:
@@ -1010,6 +1022,7 @@ def analyze_nesting_svg(svg_path: Path) -> dict[str, Any]:
                 "layer": layer,
                 "stroke": item["stroke"],
                 "panel": item["panel"],
+                "hinge_zone": bool(item.get("hinge_zone")),
                 "closed": closed,
                 "bbox": [min(xs), min(ys), max(xs), max(ys)],
                 "key": key,
@@ -1019,7 +1032,8 @@ def analyze_nesting_svg(svg_path: Path) -> dict[str, Any]:
     cuts = [item for item in elements if item["layer"] in ("inner_cut", "outer_cut")]
     inner = [item for item in cuts if item["layer"] == "inner_cut"]
     outer = [item for item in cuts if item["layer"] == "outer_cut"]
-    open_cuts = [item for item in cuts if not item["closed"]]
+    hinge_open_slits = [item for item in inner if not item["closed"] and item["hinge_zone"]]
+    open_cuts = [item for item in cuts if not item["closed"] and not (item["hinge_zone"] and item["layer"] == "inner_cut")]
 
     seen: dict[tuple[Any, ...], int] = {}
     duplicates = 0
@@ -1054,11 +1068,13 @@ def analyze_nesting_svg(svg_path: Path) -> dict[str, Any]:
             "counts": {
                 "inner_cut": len(inner),
                 "outer_cut": len(outer),
+                "hinge_slit": len(hinge_open_slits),
                 "engrave": sum(1 for item in elements if item["layer"] == "engrave"),
                 "unclassified": unclassified,
                 "unparsed": unparsed,
             },
             "open_cut_count": len(open_cuts),
+            "hinge_open_slit_count": len(hinge_open_slits),
             "duplicate_cut_count": duplicates,
             "inner_before_outer": order_ok,
             "panel_boxes": {name: [round(v, 6) for v in box] for name, box in panel_boxes.items()},

@@ -573,9 +573,14 @@ def compile_cockpit(manifest_path: Path, out_path: Path | None = None) -> Path:
             kind="pcb_ref" if is_ref else "stl",
         )
 
+    norm_badges = [
+        b if isinstance(b, dict) else {"label": str(b), "tone": "ok"}
+        for b in (badges if isinstance(badges, list) else [])
+        if (isinstance(b, dict) and b.get("label")) or (isinstance(b, str) and b.strip())
+    ]
     badge_html = "".join(
-        f'<span class="badge badge-{html.escape(b.get("tone","ok"))}">{html.escape(b.get("label",""))}</span>'
-        for b in badges
+        f'<span class="badge badge-{html.escape(str(b.get("tone","ok")))}">{html.escape(str(b.get("label","")))}</span>'
+        for b in norm_badges
     )
     equip_html = " · ".join(html.escape(str(x)) for x in msum.get("equipment", [])) or "FDM 3D 打印 / 2 层 PCB 打样"
     pins_html = "".join(

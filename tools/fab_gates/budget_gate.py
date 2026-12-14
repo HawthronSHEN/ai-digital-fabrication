@@ -67,7 +67,11 @@ def _parse_num(raw: Any) -> float | None:
         return None
 
 
-def run_budget_gate(project_dir: Path, density_g_cm3: float = 1.24) -> dict[str, Any]:
+def run_budget_gate(
+    project_dir: Path,
+    density_g_cm3: float = 1.24,
+    catalog_dir: Path | None = None,
+) -> dict[str, Any]:
     project_dir = project_dir.resolve()
     fails: list[str] = []
     warnings: list[str] = []
@@ -115,8 +119,11 @@ def run_budget_gate(project_dir: Path, density_g_cm3: float = 1.24) -> dict[str,
         checks["bom_rows"] = len(rows)
         bom_total = 0.0
         has_price = False
-        cat_dir = _find_catalog_dir(project_dir)
-        all_cat_names = {p.name for p in cat_dir.rglob("*.yaml")} if cat_dir else set()
+        cat_dir = catalog_dir.resolve() if catalog_dir is not None else _find_catalog_dir(project_dir)
+        all_cat_names = {p.name for p in cat_dir.rglob("*.yaml")} if (cat_dir and cat_dir.is_dir()) else set()
+        if catalog_dir is not None and not all_cat_names:
+            fails.append(f"CATALOG_DIR_EMPTY: --catalog-dir '{catalog_dir}' has no *.yaml files.")
+        skipped_yaml_refs: set[str] = set()
 
         for idx, r in enumerate(rows, start=2):
             qty = _parse_num(r.get("qty") or r.get("Qty") or r.get("quantity"))
@@ -129,11 +136,19 @@ def run_budget_gate(project_dir: Path, density_g_cm3: float = 1.24) -> dict[str,
                     fails.append(
                         f"BOM_ROW_MATH ({bom_path.name}:{idx}): qty({qty}) * unit({unit}) != subtotal({sub})"
                     )
+            blob = " ".join(str(v or "") for v in r.values())
+            yaml_refs = [tok for tok in re.findall(r"([a-z0-9][a-z0-9\-_]+\.yaml)", blob) if tok != "constraints.yaml"]
             if all_cat_names:
-                blob = " ".join(str(v or "") for v in r.values())
-                for tok in re.findall(r"([a-z0-9][a-z0-9\-_]+\.yaml)", blob):
-                    if tok not in all_cat_names and tok != "constraints.yaml":
+                for tok in yaml_refs:
+                    if tok not in all_cat_names:
                         fails.append(f"BOM_MISSING_CATALOG ({bom_path.name}:{idx}): '{tok}' not found in catalog/")
+            elif yaml_refs:
+                skipped_yaml_refs.update(yaml_refs)
+        if skipped_yaml_refs:
+            warnings.append(
+                f"BOM_CATALOG_SKIPPED: catalog/ not found above '{project_dir}'; "
+                f"{len(skipped_yaml_refs)} referenced *.yaml card(s) unverified (pass --catalog-dir to verify)."
+            )
         if has_price:
             checks["bom_subtotal_sum"] = round(bom_total, 2)
 
@@ -152,8 +167,9 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Cross-File Engineering Budget & BOM Consistency Gate (v0.9.0)")
     ap.add_argument("project_dir", help="Path to project directory (e.g. projects/my-device)")
     ap.add_argument("--density", type=float, default=1.24, help="Filament density in g/cm3 (PLA=1.24, PETG=1.27)")
+    ap.add_argument("--catalog-dir", type=Path, default=None, help="Explicit path to repo catalog/ dir for cross-repo blind tests")
     args = ap.parse_args()
-    res = run_budget_gate(Path(args.project_dir), density_g_cm3=args.density)
+    res = run_budget_gate(Path(args.project_dir), density_g_cm3=args.density, catalog_dir=args.catalog_dir)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0 if res["status"] == "PASS" else 1
 

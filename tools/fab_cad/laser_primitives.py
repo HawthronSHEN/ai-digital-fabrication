@@ -514,6 +514,37 @@ def export_panels_to_svg(panels: Sequence[dict[str, Any]], bed_mm: Sequence[floa
             inner_chunks.append("    </g>")
             counts["inner_cut"] += len(hole_chunks)
 
+        slit_chunks: list[str] = []
+        for slit_index, slit in enumerate(panel.get("hinge_slits", []) or []):
+            if not isinstance(slit, dict):
+                raise ValueError(f"{name}.hinge_slits[{slit_index}] must be an object")
+            label = f"{name}.hinge_slits[{slit_index}]"
+            if "x1_mm" in slit and "y1_mm" in slit and "x2_mm" in slit and "y2_mm" in slit:
+                sx1 = _positive(slit["x1_mm"], f"{label}.x1_mm", allow_zero=True)
+                sy1 = _positive(slit["y1_mm"], f"{label}.y1_mm", allow_zero=True)
+                sx2 = _positive(slit["x2_mm"], f"{label}.x2_mm", allow_zero=True)
+                sy2 = _positive(slit["y2_mm"], f"{label}.y2_mm", allow_zero=True)
+            elif "x_mm" in slit and "y_start_mm" in slit and "y_end_mm" in slit:
+                ox = float(slit.get("offset_x_mm", 0.0))
+                oy = float(slit.get("offset_y_mm", 0.0))
+                sx1 = _positive(float(slit["x_mm"]) + ox, f"{label}.x_mm", allow_zero=True)
+                sy1 = _positive(float(slit["y_start_mm"]) + oy, f"{label}.y_start_mm", allow_zero=True)
+                sx2 = sx1
+                sy2 = _positive(float(slit["y_end_mm"]) + oy, f"{label}.y_end_mm", allow_zero=True)
+            else:
+                raise ValueError(f"{label} needs (x1_mm, y1_mm, x2_mm, y2_mm) or (x_mm, y_start_mm, y_end_mm)")
+            slit_chunks.append(
+                f'<line x1="{_fmt(sx1 + x)}" y1="{_fmt(sy1 + y)}" x2="{_fmt(sx2 + x)}" y2="{_fmt(sy2 + y)}"/>'
+            )
+        if slit_chunks:
+            inner_chunks.append(
+                f'    <g id="hinge-{_xml_escape(name)}" data-panel="{_xml_escape(name)}" data-hinge-zone="true">'
+            )
+            inner_chunks.extend(f"      {chunk}" for chunk in slit_chunks)
+            inner_chunks.append("    </g>")
+            counts["inner_cut"] += len(slit_chunks)
+            counts["hinge_slit"] = counts.get("hinge_slit", 0) + len(slit_chunks)
+
         outer_chunks.append(f'    <g id="outer-{_xml_escape(name)}" data-panel="{_xml_escape(name)}">')
         outer_chunks.append(f'      <path d="{_polygon_path(outline_points, x, y)}"/>')
         outer_chunks.append("    </g>")
