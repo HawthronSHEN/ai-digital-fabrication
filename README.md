@@ -1,3 +1,13 @@
+# FORMSHOP Fab · 数字造物工作台
+
+**为真实的世界而教育。** 从一句设计意图出发，把设计值、可编辑的源文件、试制样件和现场记录放进同一个项目。
+
+[打开使用指南](formshop/README.md)　·　[Mac 启动脚本](formshop-fab.command)　·　[自定义板件示例](formshop/panel.json)
+
+本分支基于柴火创客空间 × Seeed Studio 的开源仓库，新增手机支架、折纸莲花冠和激光切割板件三条试制路径。自由课题由 Codex 接续设计。折纸莲仅完成花冠数字检查与固件主机测试，整机尚未通过实物验证。下方保留上游说明。
+
+---
+
 # AI Digital Fabrication｜AI 数字制造开源底座
 
 **简体中文** ｜ [English](README.en.md)
